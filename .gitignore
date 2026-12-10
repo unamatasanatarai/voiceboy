@@ -38,6 +38,10 @@ xcuserdata/
 # Uncomment if Package.resolved is intentionally local-only
 # Package.resolved
 
+# Python bytecode and caches (tools/)
+__pycache__/
+*.py[cod]
+
 # Local IDE settings
 .vscode/
 .idea/

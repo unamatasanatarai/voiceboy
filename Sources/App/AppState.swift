@@ -1,8 +1,23 @@
 import Cocoa
 import SwiftUI
 
+/// A spoken language that multilingual (Whisper) models can be forced to transcribe.
+/// To support another language, append an entry to `AppState.supportedLanguages`
+/// (`code` must be a Whisper language code, e.g. "de", "uk").
+public struct TranscriptionLanguage: Hashable {
+    public let code: String
+    public let name: String
+
+    public var shortLabel: String { code.uppercased() }
+}
+
 public class AppState: ObservableObject {
     public static let shared = AppState()
+
+    public static let supportedLanguages: [TranscriptionLanguage] = [
+        TranscriptionLanguage(code: "en", name: "English"),
+        TranscriptionLanguage(code: "pl", name: "Polish"),
+    ]
     
     @Published public var isRecording: Bool = false
     @Published public var liveText: String = ""
@@ -19,6 +34,19 @@ public class AppState: ObservableObject {
     private static let showDockIconDefaultsKey = "VoiceBoy_ShowDockIcon"
     private static let copyToClipboardDefaultsKey = "VoiceBoy_CopyToClipboard"
     private static let saveRecordingsToDiskDefaultsKey = "VoiceBoy_SaveRecordingsToDisk"
+    private static let languageDefaultsKey = "VoiceBoy_TranscriptionLanguage"
+
+    /// Language forced on multilingual models (ASR4ALL models are English-only and ignore it).
+    @Published public var transcriptionLanguage: String {
+        didSet {
+            UserDefaults.standard.set(transcriptionLanguage, forKey: AppState.languageDefaultsKey)
+        }
+    }
+
+    public var currentLanguage: TranscriptionLanguage {
+        AppState.supportedLanguages.first(where: { $0.code == transcriptionLanguage })
+            ?? AppState.supportedLanguages[0]
+    }
     
     // User-Defined Hotkey (Managed via KeyboardShortcuts, Default: Alt + [)
     @Published public var currentHotkey: HotkeyCombination {
@@ -54,17 +82,7 @@ public class AppState: ObservableObject {
     @Published public var showDockIcon: Bool {
         didSet {
             UserDefaults.standard.set(showDockIcon, forKey: AppState.showDockIconDefaultsKey)
-            let newPolicy: NSApplication.ActivationPolicy = showDockIcon ? .regular : .accessory
-            guard NSApp.activationPolicy() != newPolicy else { return }
-            
-            NSApp.setActivationPolicy(newPolicy)
-            if showDockIcon {
-                if let appIcon = Bundle.main.image(forResource: "AppIconMaster") ?? NSImage(contentsOfFile: "Resources/AppIconMaster.png") ?? Bundle.main.image(forResource: "AppIcon") {
-                    NSApp.applicationIconImage = appIcon
-                }
-            }
-            NSApp.activate(ignoringOtherApps: true)
-            AppDelegate.shared?.window?.makeKeyAndOrderFront(nil)
+            AppState.applyDockIconSetting(showDockIcon, to: NSAppDockIconHost())
         }
     }
     
@@ -77,20 +95,26 @@ public class AppState: ObservableObject {
     
     @Published public var statusMessage: String = "Press ⌥[ to dictate"
     @Published public var showQuitToast: Bool = false
-    
+
     private let streamer = LiveAudioStreamer()
     private var liveTimer: Timer?
-    private var isTranscribingChunk: Bool = false
-    private(set) public var activeSessionID: UUID?
-    
+    var isTranscribingChunk: Bool = false
+    public internal(set) var activeSessionID: UUID?
+
     // Sliding Window & Tail Audio Tracking state (Issues 7 & 9)
-    private var committedPrefixText: String = ""
-    private var committedSampleOffset: Int = 0
-    private var lastTranscribedSampleCount: Int = 0
-    private var liveSessionGeneration: UInt64 = 0
-    private var usingIncrementalAsr4allStream: Bool = false
-    private var asr4allStreamStartedForSession: Bool = false
-    private var asr4allLiveStreamDisabled: Bool = false
+    var committedPrefixText: String = ""
+    var committedSampleOffset: Int = 0
+    var lastTranscribedSampleCount: Int = 0
+    var liveSessionGeneration: UInt64 = 0
+    var usingIncrementalAsr4allStream: Bool = false
+    var asr4allStreamStartedForSession: Bool = false
+    var asr4allLiveStreamDisabled: Bool = false
+
+    /// Transcribes one prepared slice of audio (injected so the live / final pipelines can be tested without a model).
+    typealias SliceTranscriber = (AudioData) throws -> TranscriptionResult
+
+    static let sampleRate = 16000
+    static let silenceMarker = "[Silence / No speech detected]"
 
     /// Whether stopRecording may paste the live text directly instead of running a final pass.
     /// ASR4ALL streams always need finish(): the engine holds up to one window of unprocessed audio
@@ -114,55 +138,127 @@ public class AppState: ObservableObject {
         return true
     }
 
-    private init() {
-        let initialHotkey = KeyboardShortcuts.getShortcut(for: .toggleDictation) ?? .default
-        self.currentHotkey = initialHotkey
-        
+    // MARK: - Pure helpers
+
+    /// Live cycles only run once at least 0.5 s of new audio is available.
+    static func hasEnoughNewAudio(_ sampleCount: Int) -> Bool {
+        Double(sampleCount) / Double(sampleRate) >= 0.5
+    }
+
+    /// Joins the committed (stabilised) prefix with the text of the active window.
+    static func joinTranscript(prefix: String, active: String) -> String {
+        if prefix.isEmpty { return active }
+        if active.isEmpty { return prefix }
+        return "\(prefix) \(active)"
+    }
+
+    /// Whether a final transcript holds real speech worth pasting.
+    static func isPasteableTranscript(_ text: String) -> Bool {
+        !text.isEmpty && text != silenceMarker
+    }
+
+    /// Wraps a slice in AudioData with leading/trailing silence stripped (falling back to the raw slice when all of it is silence).
+    static func trimmedAudio(_ slice: [Float]) -> AudioData {
+        let dur = Double(slice.count) / Double(sampleRate)
+        let (trimmed, trimmedDur) = AudioLoader.stripLeadingAndTrailingSilence(samples: slice, sampleRate: sampleRate)
+        return AudioData(
+            samples: trimmed.isEmpty ? slice : trimmed,
+            originalDurationSec: dur,
+            trimmedDurationSec: trimmed.isEmpty ? dur : trimmedDur,
+            sampleRate: sampleRate
+        )
+    }
+
+    /// Samples from `offset` to the end (empty once the offset reaches the end).
+    static func sampleTail(_ samples: [Float], from offset: Int) -> [Float] {
+        guard offset < samples.count else { return [] }
+        return Array(samples[offset..<samples.count])
+    }
+
+    /// Audio the Whisper final pass still has to transcribe, and the committed prefix to prepend to its text.
+    static func finalTranscriptionWindow(samples: [Float], committedOffset: Int, committedPrefix: String) -> (samples: [Float], prefix: String) {
+        guard committedOffset > 0, !committedPrefix.isEmpty, committedOffset < samples.count else { return (samples, "") }
+        return (Array(samples[committedOffset..<samples.count]), committedPrefix)
+    }
+
+    /// Transcribes a prefix slice verbatim; nil when transcription fails or yields no words.
+    static func transcribePrefix(_ slice: [Float], with transcribe: SliceTranscriber) -> String? {
+        let dur = Double(slice.count) / Double(sampleRate)
+        let audio = AudioData(samples: slice, originalDurationSec: dur, trimmedDurationSec: dur, sampleRate: sampleRate)
+        guard let result = try? transcribe(audio) else { return nil }
+        let trimmed = result.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
+    }
+
+    static func finalPassErrorMessage(_ error: Error) -> String {
+        if case TranscriberError.transcriptionCancelled = error { return "Transcription cancelled" }
+        return "Transcription failed: \(error.localizedDescription)"
+    }
+
+    // MARK: - Settings restore helpers
+
+    static func storedBool(_ key: String, default fallback: Bool, in defaults: UserDefaults = .standard) -> Bool {
+        defaults.object(forKey: key) != nil ? defaults.bool(forKey: key) : fallback
+    }
+
+    static func initialLanguage(stored: String?) -> String {
+        supportedLanguages.contains(where: { $0.code == stored }) ? stored! : supportedLanguages[0].code
+    }
+
+    static func defaultRecordingsDirectory() -> URL {
         let musicURL = FileManager.default.urls(for: .musicDirectory, in: .userDomainMask).first ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Music")
-        let defaultVaultBoyDir = musicURL.appendingPathComponent("VaultBoy-Recordings")
-        
-        if let savedDir = UserDefaults.standard.string(forKey: AppState.recordingsDirDefaultsKey) {
-            self.recordingsDirectory = URL(fileURLWithPath: savedDir)
-        } else {
-            self.recordingsDirectory = defaultVaultBoyDir
-        }
-        
-        if UserDefaults.standard.object(forKey: AppState.finalizingDefaultsKey) != nil {
-            self.enableFinalizing = UserDefaults.standard.bool(forKey: AppState.finalizingDefaultsKey)
-        } else {
-            self.enableFinalizing = false
-        }
-        
-        if UserDefaults.standard.object(forKey: AppState.showDockIconDefaultsKey) != nil {
-            self.showDockIcon = UserDefaults.standard.bool(forKey: AppState.showDockIconDefaultsKey)
-        } else {
-            self.showDockIcon = false
-        }
-        
-        let storedModel = UserDefaults.standard.string(forKey: AppState.selectedModelDefaultsKey)
-        let validStoredModel = storedModel.flatMap { name in
+        return musicURL.appendingPathComponent("VaultBoy-Recordings")
+    }
+
+    static func initialRecordingsDirectory(saved: String?, fallback: URL) -> URL {
+        saved.map { URL(fileURLWithPath: $0) } ?? fallback
+    }
+
+    /// The stored model when it is still a known model, otherwise the default.
+    static func initialModelName(stored: String?) -> String {
+        let validStoredModel = stored.flatMap { name in
             AudioTranscriber.knownModels.contains(where: { $0.filename == name }) ? name : nil
         }
-        let initialModel = validStoredModel ?? "asr4all-s"
-        if let resolved = AudioTranscriber.resolveModelPath(named: initialModel) {
-            let actualName = URL(fileURLWithPath: resolved).lastPathComponent
-            self.selectedModel = actualName
-        } else {
-            self.selectedModel = initialModel
-        }
-        
-        if UserDefaults.standard.object(forKey: AppState.copyToClipboardDefaultsKey) != nil {
-            self.copyToClipboard = UserDefaults.standard.bool(forKey: AppState.copyToClipboardDefaultsKey)
-        } else {
-            self.copyToClipboard = true
-        }
-        
-        if UserDefaults.standard.object(forKey: AppState.saveRecordingsToDiskDefaultsKey) != nil {
-            self.saveRecordingsToDisk = UserDefaults.standard.bool(forKey: AppState.saveRecordingsToDiskDefaultsKey)
-        } else {
-            self.saveRecordingsToDisk = false
-        }
-        
+        return validStoredModel ?? "asr4all-s"
+    }
+
+    /// The on-disk name a model resolves to, or the name itself when nothing resolves.
+    static func resolvedModelName(_ name: String) -> String {
+        AudioTranscriber.resolveModelPath(named: name).map { URL(fileURLWithPath: $0).lastPathComponent } ?? name
+    }
+
+    // MARK: - Dock icon
+
+    static func activationPolicy(showDockIcon: Bool) -> NSApplication.ActivationPolicy {
+        showDockIcon ? .regular : .accessory
+    }
+
+    static func loadAppIcon() -> NSImage? {
+        Bundle.main.image(forResource: "AppIconMaster") ?? NSImage(contentsOfFile: "Resources/AppIconMaster.png") ?? Bundle.main.image(forResource: "AppIcon")
+    }
+
+    static func applyDockIconSetting(_ show: Bool, to host: DockIconHost) {
+        let newPolicy = activationPolicy(showDockIcon: show)
+        guard host.activationPolicy() != newPolicy else { return }
+        host.setActivationPolicy(newPolicy)
+        if show { host.applyAppIcon() }
+        host.activateAndShowMainWindow()
+    }
+
+    private init() {
+        self.currentHotkey = KeyboardShortcuts.getShortcut(for: .toggleDictation) ?? .default
+        self.transcriptionLanguage = AppState.initialLanguage(stored: UserDefaults.standard.string(forKey: AppState.languageDefaultsKey))
+        self.recordingsDirectory = AppState.initialRecordingsDirectory(
+            saved: UserDefaults.standard.string(forKey: AppState.recordingsDirDefaultsKey),
+            fallback: AppState.defaultRecordingsDirectory()
+        )
+        self.enableFinalizing = AppState.storedBool(AppState.finalizingDefaultsKey, default: false)
+        self.showDockIcon = AppState.storedBool(AppState.showDockIconDefaultsKey, default: false)
+        let initialModel = AppState.initialModelName(stored: UserDefaults.standard.string(forKey: AppState.selectedModelDefaultsKey))
+        self.selectedModel = AppState.resolvedModelName(initialModel)
+        self.copyToClipboard = AppState.storedBool(AppState.copyToClipboardDefaultsKey, default: true)
+        self.saveRecordingsToDisk = AppState.storedBool(AppState.saveRecordingsToDiskDefaultsKey, default: false)
+
         GlobalHotkeyManager.shared.onHotkeyPressed = { [weak self] in
             self?.toggleRecording()
         }
@@ -172,31 +268,38 @@ public class AppState: ObservableObject {
         GlobalHotkeyManager.shared.register(combination: currentHotkey)
         updateStatusPrompt()
     }
-    
+
     public func changeRecordingsDirectory() {
+        let panel = AppState.makeRecordingsDirectoryPanel(current: recordingsDirectory)
+        applyChosenRecordingsDirectory(panel.runModal() == .OK ? panel.url : nil)
+    }
+
+    static func makeRecordingsDirectoryPanel(current: URL) -> NSOpenPanel {
         let panel = NSOpenPanel()
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         panel.canCreateDirectories = true
         panel.allowsMultipleSelection = false
         panel.prompt = "Choose Folder"
-        panel.directoryURL = recordingsDirectory
-        
-        if panel.runModal() == .OK, let selectedURL = panel.url {
-            self.recordingsDirectory = selectedURL
-            try? FileManager.default.createDirectory(at: selectedURL, withIntermediateDirectories: true)
-        }
+        panel.directoryURL = current
+        return panel
     }
-    
+
+    func applyChosenRecordingsDirectory(_ url: URL?) {
+        guard let selectedURL = url else { return }
+        self.recordingsDirectory = selectedURL
+        try? FileManager.default.createDirectory(at: selectedURL, withIntermediateDirectories: true)
+    }
+
     public func openRecordingsDirectory() {
         try? FileManager.default.createDirectory(at: recordingsDirectory, withIntermediateDirectories: true)
         NSWorkspace.shared.open(recordingsDirectory)
     }
-    
+
     public func updateStatusPrompt() {
         statusMessage = "Press \(currentHotkey.displayString) to dictate"
     }
-    
+
     public func toggleRecording() {
         if isRecording {
             stopRecording()
@@ -204,253 +307,288 @@ public class AppState: ObservableObject {
             startRecording()
         }
     }
-    
+
+    // MARK: - Session helpers
+
+    /// Whether `sessionID` is still the live, recording session (stale callbacks must drop their results).
+    func isLiveSession(_ sessionID: UUID) -> Bool {
+        activeSessionID == sessionID && isRecording
+    }
+
+    func showDictatingToast(text: String, audioLevel: Float) {
+        ToastWindowController.shared.showToast(
+            status: "Dictating (\(currentHotkey.displayString) finish • Esc cancel)",
+            text: text,
+            audioLevel: audioLevel
+        )
+    }
+
+    /// Sets the status, shows an error toast and hides it again after 2.5 s.
+    func showTransientError(status: String, toastStatus: String, text: String) {
+        statusMessage = status
+        ToastWindowController.shared.showToast(status: toastStatus, text: text, audioLevel: 0.0)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { ToastWindowController.shared.hideToast() }
+    }
+
+    // MARK: - Start
+
     public func startRecording() {
         LiveAudioStreamer.requestPermission { [weak self] granted in
-            guard let self = self else { return }
-            guard granted else {
-                self.statusMessage = "Microphone access denied"
-                ToastWindowController.shared.showToast(status: "Microphone Access Denied", text: "Please enable microphone permission in System Settings.", audioLevel: 0.0)
-                DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { ToastWindowController.shared.hideToast() }
-                return
-            }
-            
-            guard let resolvedModel = AudioTranscriber.resolveModelPath(named: self.selectedModel) else {
-                self.statusMessage = "No speech model found"
-                ToastWindowController.shared.showToast(status: "No speech model installed", text: "Open VoiceBoy settings to download a speech model.", audioLevel: 0.0)
-                DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { ToastWindowController.shared.hideToast() }
-                return
-            }
-            
-            let actualModelName = URL(fileURLWithPath: resolvedModel).lastPathComponent
-            if self.selectedModel != actualModelName {
-                self.selectedModel = actualModelName
-            }
-            
-            do {
-                let sessionID = UUID()
-                self.activeSessionID = sessionID
-                let sessionGen = AudioTranscriber.shared.abortAndAdvanceGeneration()
-                _ = AudioTranscriber.shared.resetAbort(ifMatchingGeneration: sessionGen)
-                self.liveSessionGeneration = sessionGen
-                self.usingIncrementalAsr4allStream = AudioTranscriber.isAsr4allBundle(at: resolvedModel)
-                self.asr4allStreamStartedForSession = false
-                self.asr4allLiveStreamDisabled = false
-                self.liveText = ""
-                self.statusMessage = "Recording..."
-                self.isRecording = true
-                
-                // Monitor Escape key to allow instant dictation cancellation
-                GlobalHotkeyManager.shared.startEscapeMonitoring()
-                
-                self.streamer.onVolumeChanged = { [weak self] level in
-                    DispatchQueue.main.async {
-                        guard let self = self, self.activeSessionID == sessionID, self.isRecording else { return }
-                        ToastWindowController.shared.showToast(
-                            status: "Dictating (\(self.currentHotkey.displayString) finish • Esc cancel)",
-                            text: self.liveText,
-                            audioLevel: level
-                        )
-                    }
-                }
-                
-                self.streamer.onConfigurationChange = { [weak self] error in
-                    DispatchQueue.main.async {
-                        guard let self = self, self.activeSessionID == sessionID, self.isRecording else { return }
-                        if let err = error {
-                            self.statusMessage = "Audio device disconnected: \(err.localizedDescription)"
-                            self.cancelRecording()
-                        } else {
-                            self.statusMessage = "Audio device changed, recovered"
-                        }
-                    }
-                }
-                
-                try self.streamer.start()
-                
-                self.committedPrefixText = ""
-                self.committedSampleOffset = 0
-                self.lastTranscribedSampleCount = 0
-                
-                // Show initial toast top-center
-                ToastWindowController.shared.showToast(
-                    status: "Dictating (\(self.currentHotkey.displayString) finish • Esc cancel)",
-                    text: "",
-                    audioLevel: 0.1
-                )
-                
-                // Start incremental live transcription timer
-                self.liveTimer?.invalidate()
-                self.liveTimer = Timer.scheduledTimer(withTimeInterval: 0.7, repeats: true) { [weak self] _ in
-                    self?.runLiveCycle()
-                }
-            } catch {
-                self.statusMessage = "Microphone error: \(error.localizedDescription)"
-                self.isRecording = false
-                self.activeSessionID = nil
-            }
+            self?.beginRecording(permissionGranted: granted)
         }
     }
-    
-    private func runLiveCycle() {
-        guard isRecording, !isTranscribingChunk else { return }
-        guard let sessionID = self.activeSessionID else { return }
-        let sessionGen = self.liveSessionGeneration
-        
-        if usingIncrementalAsr4allStream {
-            guard !asr4allLiveStreamDisabled else { return }
-            let (_, totalCount) = streamer.drainSamples(since: Int.max)
-            guard Double(totalCount - lastTranscribedSampleCount) / 16000.0 >= 0.5 else { return }
-            
-            let needsRestart = !asr4allStreamStartedForSession
-            asr4allStreamStartedForSession = true
-            isTranscribingChunk = true
-            
-            DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-                guard let self = self else { return }
-                guard let modelPath = AudioTranscriber.resolveModelPath(named: self.selectedModel) else {
-                    DispatchQueue.main.async { self.isTranscribingChunk = false }
-                    return
-                }
-                do {
-                    let (fullText, _) = try AudioTranscriber.shared.stepAsr4allStream(
-                        modelPath: modelPath,
-                        tierName: "stream_c16r4",
-                        restartStream: needsRestart,
-                        expectedGeneration: sessionGen,
-                        sampleSliceProvider: { [weak self] fromOffset in
-                            guard let self = self else { return [] }
-                            return self.streamer.drainSamples(since: fromOffset).chunk
-                        }
-                    )
-                    DispatchQueue.main.async {
-                        guard self.activeSessionID == sessionID, self.isRecording else {
-                            self.isTranscribingChunk = false
-                            return
-                        }
-                        self.liveText = fullText
-                        self.lastTranscribedSampleCount = self.streamer.drainSamples(since: Int.max).totalCount
-                        ToastWindowController.shared.showToast(
-                            status: "Dictating (\(self.currentHotkey.displayString) finish • Esc cancel)",
-                            text: fullText,
-                            audioLevel: 0.2
-                        )
-                        self.isTranscribingChunk = false
-                    }
-                } catch {
-                    let fatal = AppState.isFatalLiveStreamError(error)
-                    DispatchQueue.main.async {
-                        self.isTranscribingChunk = false
-                        guard fatal, self.activeSessionID == sessionID, self.isRecording else { return }
-                        // Stop retrying (each retry re-runs model load + integrity hashing); stop() reports via finish.
-                        self.asr4allLiveStreamDisabled = true
-                        self.statusMessage = "Live preview unavailable: \(error.localizedDescription)"
-                    }
-                }
-            }
+
+    func beginRecording(permissionGranted granted: Bool) {
+        guard granted else {
+            showTransientError(status: "Microphone access denied", toastStatus: "Microphone Access Denied", text: "Please enable microphone permission in System Settings.")
             return
         }
-        
-        let samples = streamer.getSamplesSnapshot()
-        let totalCount = samples.count
-        let uncommittedCount = totalCount - committedSampleOffset
-        guard Double(uncommittedCount) / 16000.0 >= 0.5 else { return }
+        guard let resolvedModel = AudioTranscriber.resolveModelPath(named: selectedModel) else {
+            showTransientError(status: "No speech model found", toastStatus: "No speech model installed", text: "Open VoiceBoy settings to download a speech model.")
+            return
+        }
+        adoptResolvedModelName(resolvedModel)
+        startLiveSessionOrReportError(resolvedModel: resolvedModel)
+    }
 
-        // Track the active window start locally: the prefix commit below updates
-        // committedSampleOffset asynchronously on main, so reading it back here would
-        // re-transcribe (and duplicate) the just-committed prefix.
-        var activeStart = committedSampleOffset
-
-        isTranscribingChunk = true
-        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            guard let self = self else { return }
-            guard let modelPath = AudioTranscriber.resolveModelPath(named: self.selectedModel) else {
-                DispatchQueue.main.async { self.isTranscribingChunk = false }
-                return
-            }
-            
-            // Issue 9: Sliding window & prefix stabilization ($O(1)$ computation per tick)
-            // If active uncommitted audio exceeds ~6 seconds, find a natural pause and commit prefix
-            if uncommittedCount >= 16000 * 6 {
-                let searchStart = activeStart + 16000 * 3
-                let searchEnd = activeStart + 16000 * 5
-                if let splitPoint = AudioLoader.findSilenceSplitPoint(samples: samples, sampleRate: 16000, searchStart: searchStart, searchEnd: searchEnd) {
-                    let prefixSlice = Array(samples[activeStart..<splitPoint])
-                    let prefixDur = Double(prefixSlice.count) / 16000.0
-                    let prefixAudio = AudioData(samples: prefixSlice, originalDurationSec: prefixDur, trimmedDurationSec: prefixDur, sampleRate: 16000)
-                    if let prefixRes = try? AudioTranscriber.shared.transcribe(audioData: prefixAudio, modelPath: modelPath, useDynamicContext: true, language: "auto", expectedGeneration: sessionGen) {
-                        let trimmedPrefix = prefixRes.text.trimmingCharacters(in: .whitespacesAndNewlines)
-                        if !trimmedPrefix.isEmpty {
-                            activeStart = splitPoint
-                            DispatchQueue.main.async {
-                                guard self.activeSessionID == sessionID, self.isRecording else { return }
-                                self.committedPrefixText = self.committedPrefixText.isEmpty ? trimmedPrefix : "\(self.committedPrefixText) \(trimmedPrefix)"
-                                self.committedSampleOffset = splitPoint
-                            }
-                        }
-                    }
-                }
-            }
-            
-            // Transcribe active slice from committedSampleOffset to totalCount
-            let activeSlice = Array(samples[activeStart..<totalCount])
-            let dur = Double(activeSlice.count) / 16000.0
-            let (trimmed, trimmedDur) = AudioLoader.stripLeadingAndTrailingSilence(samples: activeSlice, sampleRate: 16000)
-            let audio = AudioData(
-                samples: trimmed.isEmpty ? activeSlice : trimmed,
-                originalDurationSec: dur,
-                trimmedDurationSec: trimmed.isEmpty ? dur : trimmedDur,
-                sampleRate: 16000
-            )
-            
-            do {
-                let result = try AudioTranscriber.shared.transcribe(
-                    audioData: audio,
-                    modelPath: modelPath,
-                    useDynamicContext: true,
-                    language: "auto",
-                    expectedGeneration: sessionGen
-                )
-                
-                DispatchQueue.main.async {
-                    guard self.activeSessionID == sessionID, self.isRecording else {
-                        self.isTranscribingChunk = false
-                        return
-                    }
-                    let activeText = result.text.trimmingCharacters(in: .whitespacesAndNewlines)
-                    let fullText: String
-                    if self.committedPrefixText.isEmpty {
-                        fullText = activeText
-                    } else if activeText.isEmpty {
-                        fullText = self.committedPrefixText
-                    } else {
-                        fullText = "\(self.committedPrefixText) \(activeText)"
-                    }
-                    
-                    self.liveText = fullText
-                    self.lastTranscribedSampleCount = totalCount
-                    
-                    ToastWindowController.shared.showToast(
-                        status: "Dictating (\(self.currentHotkey.displayString) finish • Esc cancel)",
-                        text: fullText,
-                        audioLevel: 0.2
-                    )
-                    self.isTranscribingChunk = false
-                }
-            } catch {
-                DispatchQueue.main.async {
-                    self.isTranscribingChunk = false
-                }
-            }
+    func adoptResolvedModelName(_ resolvedModel: String) {
+        let actualModelName = URL(fileURLWithPath: resolvedModel).lastPathComponent
+        if selectedModel != actualModelName {
+            selectedModel = actualModelName
         }
     }
-    
+
+    func startLiveSessionOrReportError(resolvedModel: String) {
+        do {
+            try startLiveSession(resolvedModel: resolvedModel)
+        } catch {
+            statusMessage = "Microphone error: \(error.localizedDescription)"
+            isRecording = false
+            activeSessionID = nil
+        }
+    }
+
+    private func startLiveSession(resolvedModel: String) throws {
+        let sessionID = UUID()
+        activeSessionID = sessionID
+        let sessionGen = AudioTranscriber.shared.abortAndAdvanceGeneration()
+        _ = AudioTranscriber.shared.resetAbort(ifMatchingGeneration: sessionGen)
+        liveSessionGeneration = sessionGen
+        usingIncrementalAsr4allStream = AudioTranscriber.isAsr4allBundle(at: resolvedModel)
+        asr4allStreamStartedForSession = false
+        asr4allLiveStreamDisabled = false
+        liveText = ""
+        statusMessage = "Recording..."
+        isRecording = true
+
+        // Monitor Escape key to allow instant dictation cancellation
+        GlobalHotkeyManager.shared.startEscapeMonitoring()
+
+        streamer.onVolumeChanged = { [weak self] level in
+            DispatchQueue.main.async { self?.handleVolumeChange(level, sessionID: sessionID) }
+        }
+        streamer.onConfigurationChange = { [weak self] error in
+            DispatchQueue.main.async { self?.handleAudioConfigurationChange(error, sessionID: sessionID) }
+        }
+
+        try streamer.start()
+
+        committedPrefixText = ""
+        committedSampleOffset = 0
+        lastTranscribedSampleCount = 0
+
+        // Show initial toast top-center
+        showDictatingToast(text: "", audioLevel: 0.1)
+
+        // Start incremental live transcription timer
+        liveTimer?.invalidate()
+        liveTimer = Timer.scheduledTimer(withTimeInterval: 0.7, repeats: true) { [weak self] _ in
+            self?.runLiveCycle()
+        }
+    }
+
+    func handleVolumeChange(_ level: Float, sessionID: UUID) {
+        guard isLiveSession(sessionID) else { return }
+        showDictatingToast(text: liveText, audioLevel: level)
+    }
+
+    func handleAudioConfigurationChange(_ error: Error?, sessionID: UUID) {
+        guard isLiveSession(sessionID) else { return }
+        if let err = error {
+            statusMessage = "Audio device disconnected: \(err.localizedDescription)"
+            cancelRecording()
+        } else {
+            statusMessage = "Audio device changed, recovered"
+        }
+    }
+
+    // MARK: - Live cycle
+
+    /// The session a live tick should work for, or nil when recording stopped or a chunk is still in flight.
+    func liveCycleSessionID() -> UUID? {
+        guard isRecording, !isTranscribingChunk else { return nil }
+        return activeSessionID
+    }
+
+    func runLiveCycle() {
+        guard let sessionID = liveCycleSessionID() else { return }
+        if usingIncrementalAsr4allStream {
+            runAsr4allLiveCycle(sessionID: sessionID)
+        } else {
+            runWhisperLiveCycle(sessionID: sessionID)
+        }
+    }
+
+    func runAsr4allLiveCycle(sessionID: UUID) {
+        let sessionGen = liveSessionGeneration
+        guard !asr4allLiveStreamDisabled else { return }
+        let totalCount = streamer.drainSamples(since: Int.max).totalCount
+        guard AppState.hasEnoughNewAudio(totalCount - lastTranscribedSampleCount) else { return }
+
+        let needsRestart = !asr4allStreamStartedForSession
+        asr4allStreamStartedForSession = true
+        isTranscribingChunk = true
+
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            self?.performAsr4allLiveStep(sessionID: sessionID, sessionGen: sessionGen, needsRestart: needsRestart)
+        }
+    }
+
+    /// Background: advances the incremental ASR4ALL stream by the newly recorded audio.
+    private func performAsr4allLiveStep(sessionID: UUID, sessionGen: UInt64, needsRestart: Bool) {
+        guard let modelPath = AudioTranscriber.resolveModelPath(named: selectedModel) else {
+            DispatchQueue.main.async { self.isTranscribingChunk = false }
+            return
+        }
+        deliverAsr4allLiveStep(sessionID: sessionID) {
+            try AudioTranscriber.shared.stepAsr4allStream(
+                modelPath: modelPath,
+                tierName: "stream_c16r4",
+                restartStream: needsRestart,
+                expectedGeneration: sessionGen,
+                sampleSliceProvider: { [weak self] fromOffset in
+                    guard let self = self else { return [] }
+                    return self.streamer.drainSamples(since: fromOffset).chunk
+                }
+            ).0
+        }
+    }
+
+    /// Background: runs one live step and hands its text (or error) to the main thread.
+    func deliverAsr4allLiveStep(sessionID: UUID, step: () throws -> String) {
+        do {
+            let fullText = try step()
+            DispatchQueue.main.async { self.applyAsr4allLiveText(fullText, sessionID: sessionID) }
+        } catch {
+            let fatal = AppState.isFatalLiveStreamError(error)
+            DispatchQueue.main.async { self.handleAsr4allLiveError(error, fatal: fatal, sessionID: sessionID) }
+        }
+    }
+
+    func applyAsr4allLiveText(_ fullText: String, sessionID: UUID) {
+        guard isLiveSession(sessionID) else {
+            isTranscribingChunk = false
+            return
+        }
+        liveText = fullText
+        lastTranscribedSampleCount = streamer.drainSamples(since: Int.max).totalCount
+        showDictatingToast(text: fullText, audioLevel: 0.2)
+        isTranscribingChunk = false
+    }
+
+    func handleAsr4allLiveError(_ error: Error, fatal: Bool, sessionID: UUID) {
+        isTranscribingChunk = false
+        guard fatal, isLiveSession(sessionID) else { return }
+        // Stop retrying (each retry re-runs model load + integrity hashing); stop() reports via finish.
+        asr4allLiveStreamDisabled = true
+        statusMessage = "Live preview unavailable: \(error.localizedDescription)"
+    }
+
+    func runWhisperLiveCycle(sessionID: UUID) {
+        let sessionGen = liveSessionGeneration
+        let samples = streamer.getSamplesSnapshot()
+        // Track the active window start locally: the prefix commit updates committedSampleOffset
+        // asynchronously on main, so reading it back later would re-transcribe (and duplicate)
+        // the just-committed prefix.
+        let activeStart = committedSampleOffset
+        guard AppState.hasEnoughNewAudio(samples.count - activeStart) else { return }
+
+        isTranscribingChunk = true
+        let language = transcriptionLanguage
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            self?.performWhisperLiveStep(samples: samples, activeStart: activeStart, sessionID: sessionID, sessionGen: sessionGen, language: language)
+        }
+    }
+
+    /// Background: transcribes the active sliding window with the selected Whisper model.
+    private func performWhisperLiveStep(samples: [Float], activeStart: Int, sessionID: UUID, sessionGen: UInt64, language: String) {
+        guard let modelPath = AudioTranscriber.resolveModelPath(named: selectedModel) else {
+            DispatchQueue.main.async { self.isTranscribingChunk = false }
+            return
+        }
+        runWhisperLiveStep(samples: samples, activeStart: activeStart, sessionID: sessionID) { audio in
+            try AudioTranscriber.shared.transcribe(
+                audioData: audio,
+                modelPath: modelPath,
+                useDynamicContext: true,
+                language: language,
+                expectedGeneration: sessionGen
+            )
+        }
+    }
+
+    /// Background: commits a stable prefix if the window grew long, then transcribes the rest and posts it to main.
+    func runWhisperLiveStep(samples: [Float], activeStart: Int, sessionID: UUID, transcribe: SliceTranscriber) {
+        let windowStart = commitStablePrefixIfNeeded(samples: samples, activeStart: activeStart, sessionID: sessionID, transcribe: transcribe)
+        let audio = AppState.trimmedAudio(Array(samples[windowStart..<samples.count]))
+        do {
+            let result = try transcribe(audio)
+            DispatchQueue.main.async { self.applyWhisperLiveResult(result.text, totalCount: samples.count, sessionID: sessionID) }
+        } catch {
+            DispatchQueue.main.async { self.isTranscribingChunk = false }
+        }
+    }
+
+    /// Issue 9: Sliding window & prefix stabilization.
+    /// If active uncommitted audio exceeds ~6 seconds, find a natural pause and commit the prefix before it.
+    /// Returns the start of the window still to transcribe (the split point once a prefix was committed).
+    func commitStablePrefixIfNeeded(samples: [Float], activeStart: Int, sessionID: UUID, transcribe: SliceTranscriber) -> Int {
+        let rate = AppState.sampleRate
+        guard samples.count - activeStart >= rate * 6,
+              let splitPoint = AudioLoader.findSilenceSplitPoint(samples: samples, sampleRate: rate, searchStart: activeStart + rate * 3, searchEnd: activeStart + rate * 5)
+        else { return activeStart }
+        guard let prefix = AppState.transcribePrefix(Array(samples[activeStart..<splitPoint]), with: transcribe) else { return activeStart }
+        DispatchQueue.main.async { self.commitPrefix(prefix, splitPoint: splitPoint, sessionID: sessionID) }
+        return splitPoint
+    }
+
+    func commitPrefix(_ prefix: String, splitPoint: Int, sessionID: UUID) {
+        guard isLiveSession(sessionID) else { return }
+        committedPrefixText = AppState.joinTranscript(prefix: committedPrefixText, active: prefix)
+        committedSampleOffset = splitPoint
+    }
+
+    func applyWhisperLiveResult(_ text: String, totalCount: Int, sessionID: UUID) {
+        guard isLiveSession(sessionID) else {
+            isTranscribingChunk = false
+            return
+        }
+        let activeText = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let fullText = AppState.joinTranscript(prefix: committedPrefixText, active: activeText)
+        liveText = fullText
+        lastTranscribedSampleCount = totalCount
+        showDictatingToast(text: fullText, audioLevel: 0.2)
+        isTranscribingChunk = false
+    }
+
+    // MARK: - Cancel
+
     public func cancelRecording() {
         guard isRecording || activeSessionID != nil else { return }
         self.activeSessionID = nil
         self.liveSessionGeneration = AudioTranscriber.shared.abortAndAdvanceGeneration()
         AudioTranscriber.shared.cancelAsr4allStreamAsync()
-        
+
         GlobalHotkeyManager.shared.stopEscapeMonitoring()
         liveTimer?.invalidate()
         liveTimer = nil
@@ -467,21 +605,28 @@ public class AppState: ObservableObject {
 
         statusMessage = "Dictation cancelled (Esc)"
         ToastWindowController.shared.showToast(status: "Cancelled", text: "", audioLevel: 0.0)
-        
+
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
             ToastWindowController.shared.hideToast()
         }
     }
-    
+
+    // MARK: - Stop & finalize
+
     public func stopRecording() {
         guard isRecording, let sessionID = self.activeSessionID else { return }
-        
+        let finalizeGen = haltLiveCapture()
+        finishStoppedSession(samples: streamer.getSamplesSnapshot(), sessionID: sessionID, finalizeGen: finalizeGen)
+    }
+
+    /// Stops capture and the live timer and advances the generation token; returns the token for the final pass.
+    private func haltLiveCapture() -> UInt64 {
         GlobalHotkeyManager.shared.stopEscapeMonitoring()
         liveTimer?.invalidate()
         liveTimer = nil
         streamer.stop()
         isRecording = false
-        
+
         // Advance generation token so stale queued live chunks reject themselves cleanly inside queue.sync.
         // ASR4ALL streams must NOT abort an in-flight step: aborting discards the incremental stream and forces
         // finish() to re-feed the whole recording (O(N)); letting the step complete keeps finish() O(tail).
@@ -489,156 +634,186 @@ public class AppState: ObservableObject {
         let finalizeGen = usingIncrementalAsr4allStream
             ? AudioTranscriber.shared.advanceGenerationWithoutAbort()
             : AudioTranscriber.shared.abortAndAdvanceGeneration()
-        self.liveSessionGeneration = finalizeGen
+        liveSessionGeneration = finalizeGen
         isTranscribingChunk = false
-        
-        let samples = streamer.getSamplesSnapshot()
-        
-        // Save recording in chosen recordings directory only if explicitly enabled (Issue 10)
+        return finalizeGen
+    }
+
+    func finishStoppedSession(samples: [Float], sessionID: UUID, finalizeGen: UInt64) {
+        persistRecordingIfEnabled(samples)
+        // Guard against zero recorded audio
+        guard !samples.isEmpty else {
+            finishWithoutAudio()
+            return
+        }
+        guard !handOffLivePreviewOnStop(totalSamples: samples.count) else { return }
+        startFinalPass(samples: samples, sessionID: sessionID, finalizeGen: finalizeGen)
+    }
+
+    /// Save recording in chosen recordings directory only if explicitly enabled (Issue 10)
+    func persistRecordingIfEnabled(_ samples: [Float]) {
         if saveRecordingsToDisk && !samples.isEmpty {
             _ = streamer.saveWav(samples: samples, to: self.recordingsDirectory)
         }
-        
-        // Guard against zero recorded audio
-        guard !samples.isEmpty else {
-            self.activeSessionID = nil
-            AudioTranscriber.shared.cancelAsr4allStreamAsync()
-            ToastWindowController.shared.hideToast()
-            statusMessage = "No audio detected"
-            return
-        }
-        
+    }
+
+    private func finishWithoutAudio() {
+        activeSessionID = nil
+        AudioTranscriber.shared.cancelAsr4allStreamAsync()
+        ToastWindowController.shared.hideToast()
+        statusMessage = "No audio detected"
+    }
+
+    /// When Post-processing is OFF (!enableFinalizing): pastes the live transcript instantly if it already covers
+    /// all recorded audio and returns true. Otherwise the words spoken after the last live cycle would be dropped,
+    /// so the caller flushes the uncommitted tail (fast: at most a few seconds of audio) without the "Finalizing..." UI.
+    /// When Post-processing is ON: shows the "Finalizing..." UI and returns false so a full final pass runs.
+    func handOffLivePreviewOnStop(totalSamples: Int) -> Bool {
         let currentLive = liveText.trimmingCharacters(in: .whitespacesAndNewlines)
-        
-        // When Post-processing is OFF (!enableFinalizing):
-        // Paste the live transcript instantly only if it already covers all recorded audio.
-        // Otherwise the words spoken after the last live cycle would be dropped, so flush the
-        // uncommitted tail below (fast: at most a few seconds of audio) without the "Finalizing..." UI.
-        if !enableFinalizing {
-            if AppState.shouldPasteLivePreviewOnStop(
-                enableFinalizing: enableFinalizing,
-                usingIncrementalAsr4allStream: usingIncrementalAsr4allStream,
-                totalSamples: samples.count,
-                lastTranscribedSampleCount: lastTranscribedSampleCount,
-                liveText: currentLive
-            ) {
-                self.activeSessionID = nil
-                AudioTranscriber.shared.cancelAsr4allStreamAsync()
-                self.lastTranscript = currentLive
-                self.statusMessage = "Pasted live transcript"
-                ToastWindowController.shared.hideToast {
-                    TextPaster.paste(text: currentLive, copyToClipboard: self.copyToClipboard)
-                }
-                return
-            }
-        } else {
-            // When Post-processing is ON (enableFinalizing == true):
-            // Run full post-processing / finalizing pass for maximum accuracy:
+        guard !enableFinalizing else {
             statusMessage = "Processing final transcript..."
             ToastWindowController.shared.showToast(status: "Finalizing...", text: liveText, audioLevel: 0.0)
+            return false
         }
-        
-        // Run finalizing/flush pass asynchronously; expectedGeneration: finalizeGen safely resets abort inside queue.sync.
+        guard AppState.shouldPasteLivePreviewOnStop(
+            enableFinalizing: enableFinalizing,
+            usingIncrementalAsr4allStream: usingIncrementalAsr4allStream,
+            totalSamples: totalSamples,
+            lastTranscribedSampleCount: lastTranscribedSampleCount,
+            liveText: currentLive
+        ) else { return false }
+        activeSessionID = nil
+        AudioTranscriber.shared.cancelAsr4allStreamAsync()
+        lastTranscript = currentLive
+        statusMessage = "Pasted live transcript"
+        ToastWindowController.shared.hideToast {
+            TextPaster.paste(text: currentLive, copyToClipboard: self.copyToClipboard)
+        }
+        return true
+    }
+
+    /// Runs the finalizing/flush pass asynchronously; expectedGeneration: finalizeGen safely resets abort inside queue.sync.
+    private func startFinalPass(samples: [Float], sessionID: UUID, finalizeGen: UInt64) {
+        let language = transcriptionLanguage
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            guard let self = self else { return }
-            guard let modelPath = AudioTranscriber.resolveModelPath(named: self.selectedModel) else {
-                DispatchQueue.main.async {
-                    guard self.activeSessionID == sessionID else { return }
-                    self.activeSessionID = nil
-                    self.statusMessage = "No speech model found"
-                    ToastWindowController.shared.showToast(status: "No speech model found", text: "Download a model in settings to enable dictation.", audioLevel: 0.0)
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { ToastWindowController.shared.hideToast() }
-                }
-                return
+            self?.performFinalPass(samples: samples, sessionID: sessionID, finalizeGen: finalizeGen, language: language)
+        }
+    }
+
+    /// Background: resolves the model and computes the final transcript.
+    private func performFinalPass(samples: [Float], sessionID: UUID, finalizeGen: UInt64, language: String) {
+        guard let modelPath = AudioTranscriber.resolveModelPath(named: selectedModel) else {
+            DispatchQueue.main.async { self.reportMissingModelOnStop(sessionID: sessionID) }
+            return
+        }
+        deliverFinalPass(sessionID: sessionID) {
+            try self.finalTranscript(samples: samples, modelPath: modelPath, finalizeGen: finalizeGen, language: language)
+        }
+    }
+
+    /// Background: runs the final pass and hands its transcript (or error) to the main thread.
+    func deliverFinalPass(sessionID: UUID, compute: () throws -> (text: String, result: TranscriptionResult)) {
+        do {
+            let output = try compute()
+            DispatchQueue.main.async { self.deliverFinalTranscript(output.text, result: output.result, sessionID: sessionID) }
+        } catch {
+            DispatchQueue.main.async { self.handleFinalPassError(error, sessionID: sessionID) }
+        }
+    }
+
+    private func finalTranscript(samples: [Float], modelPath: String, finalizeGen: UInt64, language: String) throws -> (text: String, result: TranscriptionResult) {
+        if AudioTranscriber.isAsr4allBundle(at: modelPath) {
+            return try finishAsr4allFinalPass(samples: samples, modelPath: modelPath, finalizeGen: finalizeGen)
+        }
+        return try whisperFinalTranscript(samples: samples) { audio in
+            try AudioTranscriber.shared.transcribe(
+                audioData: audio,
+                modelPath: modelPath,
+                useDynamicContext: true,
+                language: language,
+                expectedGeneration: finalizeGen
+            )
+        }
+    }
+
+    private func finishAsr4allFinalPass(samples: [Float], modelPath: String, finalizeGen: UInt64) throws -> (text: String, result: TranscriptionResult) {
+        let dur = Double(samples.count) / Double(AppState.sampleRate)
+        let result = try AudioTranscriber.shared.finishAsr4allStream(
+            modelPath: modelPath,
+            tierName: "stream_c16r4",
+            originalDurationSec: dur,
+            trimmedDurationSec: dur,
+            expectedGeneration: finalizeGen,
+            sampleSliceProvider: { fromOffset in AppState.sampleTail(samples, from: fromOffset) }
+        )
+        return (result.text.trimmingCharacters(in: .whitespacesAndNewlines), result)
+    }
+
+    /// Whisper final pass: with a committed prefix only the remaining uncommitted tail audio is transcribed.
+    func whisperFinalTranscript(samples: [Float], transcribe: SliceTranscriber) throws -> (text: String, result: TranscriptionResult) {
+        let window = AppState.finalTranscriptionWindow(samples: samples, committedOffset: committedSampleOffset, committedPrefix: committedPrefixText)
+        let result = try transcribe(AppState.trimmedAudio(window.samples))
+        let activeText = result.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return (AppState.joinTranscript(prefix: window.prefix, active: activeText), result)
+    }
+
+    func reportMissingModelOnStop(sessionID: UUID) {
+        guard activeSessionID == sessionID else { return }
+        activeSessionID = nil
+        showTransientError(status: "No speech model found", toastStatus: "No speech model found", text: "Download a model in settings to enable dictation.")
+    }
+
+    func deliverFinalTranscript(_ finalText: String, result: TranscriptionResult, sessionID: UUID) {
+        guard activeSessionID == sessionID else { return }
+        activeSessionID = nil
+        lastTranscript = finalText
+
+        if AppState.isPasteableTranscript(finalText) {
+            statusMessage = "Done • \(result.humanReadableLatency) (\(result.humanReadableDuration))"
+            // Close the toast BEFORE typing/pasting text into the active app
+            ToastWindowController.shared.hideToast {
+                TextPaster.paste(text: finalText, copyToClipboard: self.copyToClipboard)
             }
-            
-            do {
-                let finalText: String
-                let result: TranscriptionResult
-                if AudioTranscriber.isAsr4allBundle(at: modelPath) {
-                    let dur = Double(samples.count) / 16000.0
-                    result = try AudioTranscriber.shared.finishAsr4allStream(
-                        modelPath: modelPath,
-                        tierName: "stream_c16r4",
-                        originalDurationSec: dur,
-                        trimmedDurationSec: dur,
-                        expectedGeneration: finalizeGen,
-                        sampleSliceProvider: { fromOffset in
-                            guard fromOffset < samples.count else { return [] }
-                            return Array(samples[fromOffset..<samples.count])
-                        }
-                    )
-                    finalText = result.text.trimmingCharacters(in: .whitespacesAndNewlines)
-                } else {
-                    // If we have a committed prefix, only transcribe the remaining uncommitted tail audio
-                    let samplesToTranscribe: [Float]
-                    let prefixToPrepend: String
-                    if self.committedSampleOffset > 0 && !self.committedPrefixText.isEmpty && self.committedSampleOffset < samples.count {
-                        samplesToTranscribe = Array(samples[self.committedSampleOffset..<samples.count])
-                        prefixToPrepend = self.committedPrefixText
-                    } else {
-                        samplesToTranscribe = samples
-                        prefixToPrepend = ""
-                    }
-                    
-                    let dur = Double(samplesToTranscribe.count) / 16000.0
-                    let (trimmed, trimmedDur) = AudioLoader.stripLeadingAndTrailingSilence(samples: samplesToTranscribe, sampleRate: 16000)
-                    let audio = AudioData(
-                        samples: trimmed.isEmpty ? samplesToTranscribe : trimmed,
-                        originalDurationSec: dur,
-                        trimmedDurationSec: trimmed.isEmpty ? dur : trimmedDur,
-                        sampleRate: 16000
-                    )
-                    
-                    result = try AudioTranscriber.shared.transcribe(
-                        audioData: audio,
-                        modelPath: modelPath,
-                        useDynamicContext: true,
-                        language: "auto",
-                        expectedGeneration: finalizeGen
-                    )
-                    
-                    let activeText = result.text.trimmingCharacters(in: .whitespacesAndNewlines)
-                    if prefixToPrepend.isEmpty {
-                        finalText = activeText
-                    } else if activeText.isEmpty {
-                        finalText = prefixToPrepend
-                    } else {
-                        finalText = "\(prefixToPrepend) \(activeText)"
-                    }
-                }
-                
-                DispatchQueue.main.async {
-                    guard self.activeSessionID == sessionID else { return }
-                    self.activeSessionID = nil
-                    self.lastTranscript = finalText
-                    
-                    if !finalText.isEmpty && finalText != "[Silence / No speech detected]" {
-                        self.statusMessage = "Done • \(result.humanReadableLatency) (\(result.humanReadableDuration))"
-                        // Close the toast BEFORE typing/pasting text into the active app
-                        ToastWindowController.shared.hideToast {
-                            TextPaster.paste(text: finalText, copyToClipboard: self.copyToClipboard)
-                        }
-                    } else {
-                        self.statusMessage = "No speech detected"
-                        ToastWindowController.shared.showToast(status: "No speech detected", text: "", audioLevel: 0.0)
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-                            ToastWindowController.shared.hideToast()
-                        }
-                    }
-                }
-            } catch {
-                DispatchQueue.main.async {
-                    guard self.activeSessionID == sessionID else { return }
-                    self.activeSessionID = nil
-                    ToastWindowController.shared.hideToast()
-                    if case TranscriberError.transcriptionCancelled = error {
-                        self.statusMessage = "Transcription cancelled"
-                    } else {
-                        self.statusMessage = "Transcription failed: \(error.localizedDescription)"
-                    }
-                }
+        } else {
+            statusMessage = "No speech detected"
+            ToastWindowController.shared.showToast(status: "No speech detected", text: "", audioLevel: 0.0)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                ToastWindowController.shared.hideToast()
             }
         }
+    }
+
+    func handleFinalPassError(_ error: Error, sessionID: UUID) {
+        guard activeSessionID == sessionID else { return }
+        activeSessionID = nil
+        ToastWindowController.shared.hideToast()
+        statusMessage = AppState.finalPassErrorMessage(error)
+    }
+}
+
+/// The application-wide effects of the "Show Dock icon" setting (NSApp in the app, a fake in tests).
+protocol DockIconHost {
+    func activationPolicy() -> NSApplication.ActivationPolicy
+    func setActivationPolicy(_ policy: NSApplication.ActivationPolicy)
+    func applyAppIcon()
+    func activateAndShowMainWindow()
+}
+
+struct NSAppDockIconHost: DockIconHost {
+    func activationPolicy() -> NSApplication.ActivationPolicy { NSApp.activationPolicy() }
+
+    func setActivationPolicy(_ policy: NSApplication.ActivationPolicy) {
+        NSApp.setActivationPolicy(policy)
+    }
+
+    func applyAppIcon() {
+        if let appIcon = AppState.loadAppIcon() {
+            NSApp.applicationIconImage = appIcon
+        }
+    }
+
+    func activateAndShowMainWindow() {
+        NSApp.activate(ignoringOtherApps: true)
+        AppDelegate.shared?.window?.makeKeyAndOrderFront(nil)
     }
 }

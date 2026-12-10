@@ -53,29 +53,7 @@ public final class GlobalHotkeyManager {
         eventType.eventKind = OSType(kEventHotKeyPressed)
         
         let handler: EventHandlerUPP = { _, event, _ -> OSStatus in
-            guard let event = event else { return noErr }
-            var hotKeyID = EventHotKeyID()
-            let status = GetEventParameter(
-                event,
-                EventParamName(kEventParamDirectObject),
-                EventParamType(typeEventHotKeyID),
-                nil,
-                MemoryLayout<EventHotKeyID>.size,
-                nil,
-                &hotKeyID
-            )
-            if status == noErr {
-                if hotKeyID.id == 1 {
-                    DispatchQueue.main.async {
-                        GlobalHotkeyManager.shared.onHotkeyPressed?()
-                    }
-                } else if hotKeyID.id == 2 {
-                    DispatchQueue.main.async {
-                        GlobalHotkeyManager.shared.onCancelPressed?()
-                    }
-                }
-            }
-            return noErr
+            GlobalHotkeyManager.handleCarbonEvent(event)
         }
         
         InstallEventHandler(GetApplicationEventTarget(), handler, 1, &eventType, nil, &eventHandler)
@@ -93,47 +71,81 @@ public final class GlobalHotkeyManager {
         
         // 2. Local monitor if VoiceBoy is the frontmost application
         localEscMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-            if event.keyCode == UInt16(kVK_Escape) && event.modifierFlags.intersection([.command, .control, .option, .shift]).isEmpty {
-                self?.onCancelPressed?()
-                return nil
-            }
-            return event
+            guard GlobalHotkeyManager.isBareEscape(event) else { return event }
+            self?.onCancelPressed?()
+            return nil
         }
         
         // 3. Global monitor as an additional fallback
         globalEscMonitor = NSEvent.addGlobalMonitorForEvents(matching: .keyDown) { [weak self] event in
-            if event.keyCode == UInt16(kVK_Escape) && event.modifierFlags.intersection([.command, .control, .option, .shift]).isEmpty {
-                DispatchQueue.main.async {
-                    self?.onCancelPressed?()
-                }
+            guard GlobalHotkeyManager.isBareEscape(event) else { return }
+            DispatchQueue.main.async {
+                self?.onCancelPressed?()
             }
         }
     }
     
+    // MARK: - Event decoding
+    
+    /// Hotkey ID → the callback it fires (1: dictation hotkey, 2: Escape/cancel).
+    static let callbacks: [UInt32: KeyPath<GlobalHotkeyManager, (() -> Void)?>] = [
+        1: \.onHotkeyPressed,
+        2: \.onCancelPressed
+    ]
+    
+    static func callback(forHotKeyID id: UInt32?) -> KeyPath<GlobalHotkeyManager, (() -> Void)?>? {
+        id.flatMap { callbacks[$0] }
+    }
+    
+    static func handleCarbonEvent(_ event: EventRef?) -> OSStatus {
+        guard let event = event else { return noErr }
+        dispatch(callback(forHotKeyID: hotKeyID(from: event)))
+        return noErr
+    }
+    
+    static func hotKeyID(from event: EventRef) -> UInt32? {
+        var hotKeyID = EventHotKeyID()
+        let status = GetEventParameter(
+            event,
+            EventParamName(kEventParamDirectObject),
+            EventParamType(typeEventHotKeyID),
+            nil,
+            MemoryLayout<EventHotKeyID>.size,
+            nil,
+            &hotKeyID
+        )
+        return status == noErr ? hotKeyID.id : nil
+    }
+    
+    static func dispatch(_ callback: KeyPath<GlobalHotkeyManager, (() -> Void)?>?) {
+        guard let callback = callback else { return }
+        DispatchQueue.main.async {
+            GlobalHotkeyManager.shared[keyPath: callback]?()
+        }
+    }
+    
+    static func isBareEscape(_ event: NSEvent) -> Bool {
+        isBareEscape(keyCode: event.keyCode, modifierFlags: event.modifierFlags)
+    }
+    
+    static func isBareEscape(keyCode: UInt16, modifierFlags: NSEvent.ModifierFlags) -> Bool {
+        keyCode == UInt16(kVK_Escape) && modifierFlags.intersection([.command, .control, .option, .shift]).isEmpty
+    }
+    
     public func stopEscapeMonitoring() {
-        if let esc = escHotKeyRef {
-            UnregisterEventHotKey(esc)
-            escHotKeyRef = nil
-        }
-        if let monitor = localEscMonitor {
-            NSEvent.removeMonitor(monitor)
-            localEscMonitor = nil
-        }
-        if let monitor = globalEscMonitor {
-            NSEvent.removeMonitor(monitor)
-            globalEscMonitor = nil
-        }
+        _ = escHotKeyRef.map { UnregisterEventHotKey($0) }
+        escHotKeyRef = nil
+        localEscMonitor.map { NSEvent.removeMonitor($0) }
+        localEscMonitor = nil
+        globalEscMonitor.map { NSEvent.removeMonitor($0) }
+        globalEscMonitor = nil
     }
     
     public func unregister() {
         stopEscapeMonitoring()
-        if let hotKey = hotKeyRef {
-            UnregisterEventHotKey(hotKey)
-            hotKeyRef = nil
-        }
-        if let handler = eventHandler {
-            RemoveEventHandler(handler)
-            eventHandler = nil
-        }
+        _ = hotKeyRef.map { UnregisterEventHotKey($0) }
+        hotKeyRef = nil
+        _ = eventHandler.map { RemoveEventHandler($0) }
+        eventHandler = nil
     }
 }

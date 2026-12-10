@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help build run kill test release revoke clean
+.PHONY: help build run kill test coverage crap crap-baseline dmg release revoke clean
 
 APP_NAME  ?= $(shell bash -c 'source ./scripts/config.sh && echo "$$APP_NAME"')
 BUNDLE_ID ?= $(shell bash -c 'source ./scripts/config.sh && echo "$$BUNDLE_ID"')
@@ -30,6 +30,19 @@ kill:
 ## test: Run native Swift unit test suite
 test:
 	@./scripts/test.sh
+
+## coverage: Run the Swift tests with code coverage (report in build/coverage/)
+coverage:
+	@./scripts/coverage.sh
+
+## crap: CRAP risk scores; fails on functions over the threshold that are new or worse than the baseline
+crap:
+	@python3 tools/crap/test_crap.py
+	@./tools/crap/run.sh --recompute
+
+## crap-baseline: Accept the current CRAP scores as the new baseline (tools/crap/baseline.*)
+crap-baseline:
+	@./tools/crap/run.sh --recompute --baseline
 
 ## dmg: Build styled DMG distribution package
 dmg:

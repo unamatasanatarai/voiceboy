@@ -8,114 +8,116 @@ public enum HotkeyValidationError: LocalizedError {
     case shiftOnly
     case noKey
     
+    private static let messages: [HotkeyValidationError: String] = [
+        .noModifier: "Must use a modifier key (⌘ Command, ⌃ Control, or ⌥ Option).",
+        .shiftOnly: "Shift (⇧) alone is not allowed. Shift must be accompanied by another modifier key (⌘, ⌃, or ⌥).",
+        .noKey: "Please press a key together with your modifier."
+    ]
+    
     public var errorDescription: String? {
-        switch self {
-        case .noModifier:
-            return "Must use a modifier key (⌘ Command, ⌃ Control, or ⌥ Option)."
-        case .shiftOnly:
-            return "Shift (⇧) alone is not allowed. Shift must be accompanied by another modifier key (⌘, ⌃, or ⌥)."
-        case .noKey:
-            return "Please press a key together with your modifier."
-        }
+        Self.messages[self]
     }
 }
 
 public struct HotkeyValidator {
+    /// The modifier keys that take part in a hotkey.
+    static let relevantModifiers: NSEvent.ModifierFlags = [.command, .control, .option, .shift]
+    
+    /// Modifier flag → Carbon modifier bit and display symbol, in display order (⌃⌥⌘⇧).
+    static let modifierTable: [(flag: NSEvent.ModifierFlags, carbon: UInt32, symbol: String)] = [
+        (.control, UInt32(controlKey), "⌃"),
+        (.option, UInt32(optionKey), "⌥"),
+        (.command, UInt32(cmdKey), "⌘"),
+        (.shift, UInt32(shiftKey), "⇧")
+    ]
+    
+    /// Display names for keys whose characters are not a good label.
+    static let keyNames: [Int: String] = [
+        kVK_ANSI_LeftBracket: "[",
+        kVK_ANSI_RightBracket: "]",
+        kVK_ANSI_Backslash: "\\",
+        kVK_ANSI_Semicolon: ";",
+        kVK_ANSI_Quote: "'",
+        kVK_ANSI_Comma: ",",
+        kVK_ANSI_Period: ".",
+        kVK_ANSI_Slash: "/",
+        kVK_ANSI_Equal: "=",
+        kVK_ANSI_Minus: "-",
+        kVK_ANSI_Grave: "`",
+        kVK_Space: "Space",
+        kVK_Return: "Return",
+        kVK_Tab: "Tab",
+        kVK_Escape: "Esc",
+        kVK_Delete: "Delete",
+        kVK_ForwardDelete: "FwdDel",
+        kVK_LeftArrow: "←",
+        kVK_RightArrow: "→",
+        kVK_UpArrow: "↑",
+        kVK_DownArrow: "↓",
+        kVK_F1: "F1",
+        kVK_F2: "F2",
+        kVK_F3: "F3",
+        kVK_F4: "F4",
+        kVK_F5: "F5",
+        kVK_F6: "F6",
+        kVK_F7: "F7",
+        kVK_F8: "F8",
+        kVK_F9: "F9",
+        kVK_F10: "F10",
+        kVK_F11: "F11",
+        kVK_F12: "F12"
+    ]
+    
     public static func validateAndBuild(event: NSEvent) -> Result<HotkeyCombination, HotkeyValidationError> {
-        let flags = event.modifierFlags.intersection([.command, .control, .option, .shift])
-        
-        let hasCmd = flags.contains(.command)
-        let hasCtrl = flags.contains(.control)
-        let hasAlt = flags.contains(.option)
-        let hasShift = flags.contains(.shift)
-        
-        // Rule: Must use a modifier key
-        if !hasCmd && !hasCtrl && !hasAlt && !hasShift {
-            return .failure(.noModifier)
+        build(keyCode: event.keyCode, modifierFlags: event.modifierFlags, characters: event.charactersIgnoringModifiers)
+    }
+    
+    static func build(keyCode: UInt16, modifierFlags: NSEvent.ModifierFlags, characters: String?) -> Result<HotkeyCombination, HotkeyValidationError> {
+        let flags = modifierFlags.intersection(relevantModifiers)
+        if let error = modifierError(flags) {
+            return .failure(error)
         }
-        
-        // Rule: Shift alone is forbidden! Shift must be accompanied by another modifier (Cmd, Ctrl, or Alt)
-        if hasShift && !hasCmd && !hasCtrl && !hasAlt {
-            return .failure(.shiftOnly)
-        }
-        
-        let keyCode = UInt32(event.keyCode)
-        
-        var carbonMods: UInt32 = 0
-        var displayMods = ""
-        
-        if hasCtrl {
-            carbonMods |= UInt32(controlKey)
-            displayMods += "⌃"
-        }
-        if hasAlt {
-            carbonMods |= UInt32(optionKey)
-            displayMods += "⌥"
-        }
-        if hasCmd {
-            carbonMods |= UInt32(cmdKey)
-            displayMods += "⌘"
-        }
-        if hasShift {
-            carbonMods |= UInt32(shiftKey)
-            displayMods += "⇧"
-        }
-        
-        let keyChar = keycodeToString(keyCode: event.keyCode, characters: event.charactersIgnoringModifiers)
+        let keyChar = keycodeToString(keyCode: keyCode, characters: characters)
         guard !keyChar.isEmpty else {
             return .failure(.noKey)
         }
-        
-        let formattedKey = (keyChar.count == 1) ? keyChar.uppercased() : keyChar
-        let combo = HotkeyCombination(
-            keyCode: keyCode,
-            carbonModifiers: carbonMods,
-            characters: "\(displayMods)\(formattedKey)"
-        )
-        return .success(combo)
+        let mods = carbonModifiers(flags)
+        return .success(HotkeyCombination(
+            keyCode: UInt32(keyCode),
+            carbonModifiers: mods.carbon,
+            characters: mods.display + formatKey(keyChar)
+        ))
     }
     
-    private static func keycodeToString(keyCode: UInt16, characters: String?) -> String {
-        switch Int(keyCode) {
-        case kVK_ANSI_LeftBracket: return "["
-        case kVK_ANSI_RightBracket: return "]"
-        case kVK_ANSI_Backslash: return "\\"
-        case kVK_ANSI_Semicolon: return ";"
-        case kVK_ANSI_Quote: return "'"
-        case kVK_ANSI_Comma: return ","
-        case kVK_ANSI_Period: return "."
-        case kVK_ANSI_Slash: return "/"
-        case kVK_ANSI_Equal: return "="
-        case kVK_ANSI_Minus: return "-"
-        case kVK_ANSI_Grave: return "`"
-        case kVK_Space: return "Space"
-        case kVK_Return: return "Return"
-        case kVK_Tab: return "Tab"
-        case kVK_Escape: return "Esc"
-        case kVK_Delete: return "Delete"
-        case kVK_ForwardDelete: return "FwdDel"
-        case kVK_LeftArrow: return "←"
-        case kVK_RightArrow: return "→"
-        case kVK_UpArrow: return "↑"
-        case kVK_DownArrow: return "↓"
-        case kVK_F1: return "F1"
-        case kVK_F2: return "F2"
-        case kVK_F3: return "F3"
-        case kVK_F4: return "F4"
-        case kVK_F5: return "F5"
-        case kVK_F6: return "F6"
-        case kVK_F7: return "F7"
-        case kVK_F8: return "F8"
-        case kVK_F9: return "F9"
-        case kVK_F10: return "F10"
-        case kVK_F11: return "F11"
-        case kVK_F12: return "F12"
-        default:
-            if let chars = characters, !chars.isEmpty {
-                return chars
-            }
-            return "Key(\(keyCode))"
+    /// Rule: a modifier is required, and Shift must be accompanied by ⌘, ⌃ or ⌥.
+    /// `flags` must already be limited to `relevantModifiers`.
+    static func modifierError(_ flags: NSEvent.ModifierFlags) -> HotkeyValidationError? {
+        if flags.isEmpty {
+            return .noModifier
         }
+        return flags == .shift ? .shiftOnly : nil
+    }
+    
+    static func carbonModifiers(_ flags: NSEvent.ModifierFlags) -> (carbon: UInt32, display: String) {
+        var carbon: UInt32 = 0
+        var display = ""
+        for entry in modifierTable where flags.contains(entry.flag) {
+            carbon |= entry.carbon
+            display += entry.symbol
+        }
+        return (carbon, display)
+    }
+    
+    static func formatKey(_ keyChar: String) -> String {
+        keyChar.count == 1 ? keyChar.uppercased() : keyChar
+    }
+    
+    static func keycodeToString(keyCode: UInt16, characters: String?) -> String {
+        keyNames[Int(keyCode)] ?? nonEmpty(characters) ?? "Key(\(keyCode))"
+    }
+    
+    static func nonEmpty(_ text: String?) -> String? {
+        text?.isEmpty == false ? text : nil
     }
 }
 
@@ -141,13 +143,17 @@ public enum KeyboardShortcuts {
     public static func setShortcut(_ shortcut: Shortcut?, for name: Name) {
         let key = "KeyboardShortcut_\(name.rawValue)"
         if let shortcut = shortcut {
-            if let data = try? JSONEncoder().encode(shortcut) {
-                UserDefaults.standard.set(data, forKey: key)
-            }
+            store(shortcut, forKey: key)
         } else {
             UserDefaults.standard.removeObject(forKey: key)
         }
         NotificationCenter.default.post(name: .keyboardShortcutDidChange, object: name)
+    }
+    
+    private static func store(_ shortcut: Shortcut, forKey key: String) {
+        if let data = try? JSONEncoder().encode(shortcut) {
+            UserDefaults.standard.set(data, forKey: key)
+        }
     }
     
     public static func reset(name: Name) {
@@ -208,27 +214,40 @@ extension KeyboardShortcuts {
             bezelStyle = .roundedBezel
             textColor = NSColor(white: 0.60, alpha: 1.0)
             
-            // In the style of sindresorhus/KeyboardShortcuts: Remove search and cancel buttons
+            stripSearchCellButtons()
+            observeShortcutChanges()
+            updateUI()
+        }
+        
+        /// In the style of sindresorhus/KeyboardShortcuts: Remove search and cancel buttons
+        private func stripSearchCellButtons() {
             if let searchCell = cell as? NSSearchFieldCell {
                 searchCell.searchButtonCell = nil
                 searchCell.cancelButtonCell = nil
                 searchCell.isBordered = false
                 searchCell.backgroundColor = .clear
             }
-            
-            if let name = shortcutName {
-                currentShortcut = KeyboardShortcuts.getShortcut(for: name) ?? defaultShortcut
-                notificationObserver = NotificationCenter.default.addObserver(
-                    forName: .keyboardShortcutDidChange,
-                    object: nil,
-                    queue: .main
-                ) { [weak self] notif in
-                    guard let self = self, let changedName = notif.object as? Name, changedName == name else { return }
-                    self.currentShortcut = KeyboardShortcuts.getShortcut(for: name)
-                    self.updateUI()
-                }
+        }
+        
+        private func observeShortcutChanges() {
+            guard let name = shortcutName else { return }
+            currentShortcut = storedShortcut(for: name)
+            notificationObserver = NotificationCenter.default.addObserver(
+                forName: .keyboardShortcutDidChange,
+                object: nil,
+                queue: .main
+            ) { [weak self] notif in
+                self?.shortcutDidChange(notif, watching: name)
             }
-            
+        }
+        
+        private func storedShortcut(for name: Name) -> Shortcut? {
+            KeyboardShortcuts.getShortcut(for: name) ?? defaultShortcut
+        }
+        
+        func shortcutDidChange(_ notification: Notification, watching name: Name) {
+            guard notification.object as? Name == name else { return }
+            currentShortcut = KeyboardShortcuts.getShortcut(for: name)
             updateUI()
         }
         
@@ -236,39 +255,19 @@ extension KeyboardShortcuts {
             NSSize(width: NSView.noIntrinsicMetric, height: 18)
         }
         
-        private var showsCancelButton: Bool {
-            get { false }
-            set {}
+        /// What the field shows: (stringValue, placeholderString).
+        static func displayText(isRecording: Bool, current: Shortcut?, fallback: Shortcut) -> (text: String, placeholder: String) {
+            isRecording ? ("", "Press shortcut…") : ((current ?? fallback).displayString, "")
         }
         
         private func updateUI() {
             textColor = NSColor(white: 0.60, alpha: 1.0)
-            if isRecording {
-                stringValue = ""
-                placeholderString = "Press shortcut…"
-                showsCancelButton = false
-            } else if let shortcut = currentShortcut {
-                stringValue = shortcut.displayString
-                placeholderString = ""
-                showsCancelButton = false
-            } else {
-                stringValue = defaultShortcut.displayString
-                placeholderString = ""
-                showsCancelButton = false
-            }
+            let display = Self.displayText(isRecording: isRecording, current: currentShortcut, fallback: defaultShortcut)
+            stringValue = display.text
+            placeholderString = display.placeholder
         }
         
         override public func mouseDown(with event: NSEvent) {
-            // Check if user clicked the cancel (x) button to reset
-            if let searchCell = cell as? NSSearchFieldCell, showsCancelButton, let cancelCell = searchCell.cancelButtonCell {
-                let cancelRect = cancelCell.drawingRect(forBounds: bounds)
-                let clickPoint = convert(event.locationInWindow, from: nil)
-                if cancelRect.contains(clickPoint) {
-                    resetToDefault()
-                    return
-                }
-            }
-            
             if !isRecording {
                 window?.makeFirstResponder(self)
                 startRecording()
@@ -287,50 +286,87 @@ extension KeyboardShortcuts {
             applyShortcut(defaultShortcut)
         }
         
+        /// What a key event does while recording.
+        enum RecordingAction: Equatable {
+            case cancel
+            case resetToDefault
+            case apply(Shortcut)
+            case reject
+        }
+        
+        /// Bare (unmodified) keys with a special meaning while recording.
+        static let bareKeyActions: [Int: RecordingAction] = [
+            kVK_Escape: .cancel,                 // Escape cancels recording
+            kVK_Delete: .resetToDefault,         // Delete or Backspace resets to default
+            kVK_ForwardDelete: .resetToDefault
+        ]
+        
+        /// nil means the event is not consumed (passed through).
+        static func recordingAction(type: NSEvent.EventType, keyCode: UInt16, modifierFlags: NSEvent.ModifierFlags, characters: String?) -> RecordingAction? {
+            guard type == .keyDown else { return nil }
+            if let action = bareKeyAction(keyCode: keyCode, modifierFlags: modifierFlags) {
+                return action
+            }
+            let result = HotkeyValidator.build(keyCode: keyCode, modifierFlags: modifierFlags, characters: characters)
+            return (try? result.get()).map(RecordingAction.apply) ?? .reject
+        }
+        
+        static func bareKeyAction(keyCode: UInt16, modifierFlags: NSEvent.ModifierFlags) -> RecordingAction? {
+            guard modifierFlags.intersection(HotkeyValidator.relevantModifiers).isEmpty else { return nil }
+            return bareKeyActions[Int(keyCode)]
+        }
+        
+        static func recordingAction(for event: NSEvent) -> RecordingAction? {
+            guard event.type == .keyDown else { return nil }
+            return recordingAction(type: event.type, keyCode: event.keyCode, modifierFlags: event.modifierFlags, characters: event.charactersIgnoringModifiers)
+        }
+        
+        /// Plays the error sound for a rejected shortcut (replaceable in tests).
+        var beep: () -> Void = { NSSound.beep() }
+        
         public func startRecording() {
             guard !isRecording else { return }
             isRecording = true
             updateUI()
             
             localMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .flagsChanged]) { [weak self] event in
-                guard let self = self, self.isRecording else { return event }
-                
-                if event.type == .keyDown {
-                    // Escape cancels recording
-                    if event.keyCode == UInt16(kVK_Escape) && event.modifierFlags.intersection([.command, .control, .option, .shift]).isEmpty {
-                        self.stopRecording(restore: true)
-                        return nil
-                    }
-                    
-                    // Delete or Backspace resets to default
-                    if (event.keyCode == UInt16(kVK_Delete) || event.keyCode == UInt16(kVK_ForwardDelete)) && event.modifierFlags.intersection([.command, .control, .option, .shift]).isEmpty {
-                        self.resetToDefault()
-                        self.stopRecording()
-                        return nil
-                    }
-                    
-                    // Validate shortcut
-                    switch HotkeyValidator.validateAndBuild(event: event) {
-                    case .success(let combination):
-                        self.applyShortcut(combination)
-                        self.stopRecording()
-                        return nil
-                    case .failure:
-                        NSSound.beep()
-                        return nil
-                    }
-                }
-                return event
+                RecorderCocoa.route(event, to: self)
+            }
+        }
+        
+        /// A deallocated recorder lets the event through untouched.
+        static func route(_ event: NSEvent, to recorder: RecorderCocoa?) -> NSEvent? {
+            guard let recorder = recorder else { return event }
+            return recorder.handleRecordingEvent(event)
+        }
+        
+        /// Returns nil when the event was consumed by the recorder.
+        func handleRecordingEvent(_ event: NSEvent) -> NSEvent? {
+            guard isRecording, let action = Self.recordingAction(for: event) else { return event }
+            perform(action)
+            return nil
+        }
+        
+        func perform(_ action: RecordingAction) {
+            switch action {
+            case .cancel:
+                stopRecording(restore: true)
+            case .resetToDefault:
+                resetToDefault()
+                stopRecording()
+            case .apply(let combination):
+                applyShortcut(combination)
+                stopRecording()
+            case .reject:
+                beep()
             }
         }
         
         public func stopRecording(restore: Bool = false) {
             guard isRecording else { return }
             isRecording = false
-            if let monitor = localMonitor {
-                NSEvent.removeMonitor(monitor)
-                localMonitor = nil
-            }
+            localMonitor.map { NSEvent.removeMonitor($0) }
+            localMonitor = nil
             updateUI()
             window?.makeFirstResponder(nil)
         }

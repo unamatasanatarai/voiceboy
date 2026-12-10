@@ -3,20 +3,41 @@ import SwiftUI
 
 public class AppDelegate: NSObject, NSApplicationDelegate {
     public static var shared: AppDelegate?
-    
+
     var window: NSWindow?
     private var lastQuitAttemptTime: Date?
     private let quitIntervalThreshold: TimeInterval = 2.0
     private var keyMonitor: Any?
-    
+
     public func applicationDidFinishLaunching(_ notification: Notification) {
         AppDelegate.shared = self
-        
-        let contentView = MinimalMainView()
-        
+
+        let win = Self.makeMainWindow(rootView: MinimalMainView())
+        win.makeKeyAndOrderFront(nil)
+
+        self.window = win
+
+        // Activation policy: regular shows dock icon, accessory hides dock icon
+        applyActivationPolicy(Self.activationPolicy(showDockIcon: AppState.shared.showDockIcon))
+
+        // Initialize Status Bar controller
+        StatusBarController.shared.setup()
+
+        // Set up standard Main Menu (Edit menu for cut/copy/paste responder chain)
+        setupMainMenu()
+
+        // Intercept Cmd+Q for "double cmd+q to quit"
+        setupDoubleCmdQInterceptor()
+
+        // Immediately request Microphone and Accessibility permissions on launch
+        checkAndRequestPermissions()
+    }
+
+    /// Builds the chromeless, fixed-size main window, centered but not yet shown.
+    static func makeMainWindow<Content: View>(rootView: Content) -> NSWindow {
         let win = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 460, height: 470),
-            styleMask: [.titled, .closable, .miniaturizable],
+            styleMask: [.titled, .closable, .miniaturizable, .fullSizeContentView],
             backing: .buffered,
             defer: false
         )
@@ -24,42 +45,61 @@ public class AppDelegate: NSObject, NSApplicationDelegate {
         win.maxSize = NSSize(width: 460, height: 470)
         win.level = .normal
         win.title = "VoiceBoy"
-        win.titleVisibility = .visible
-        win.center()
+        // Chromeless popup: keep .titled so the window can become key (shortcut recorder needs keystrokes)
+        // and keeps rounded corners/shadow, but hide the title, traffic lights and title bar background.
+        win.titleVisibility = .hidden
+        win.titlebarAppearsTransparent = true
+        // The UI is always dark; in system Light mode the window rim would otherwise be drawn
+        // as a bright line along the top edge.
+        win.appearance = NSAppearance(named: .darkAqua)
+        win.isMovableByWindowBackground = true
+        for button in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
+            win.standardWindowButton(button)?.isHidden = true
+        }
         win.isReleasedWhenClosed = false
         win.hidesOnDeactivate = false
-        win.contentViewController = NSHostingController(rootView: contentView)
-        win.setContentSize(NSSize(width: 460, height: 470))
-        win.makeKeyAndOrderFront(nil)
-        
-        self.window = win
-        
-        // Activation policy: regular shows dock icon, accessory hides dock icon
-        let policy: NSApplication.ActivationPolicy = AppState.shared.showDockIcon ? .regular : .accessory
+        // Host SwiftUI inside a plain container with autoresizing instead of making it the window's
+        // content (view controller). Otherwise its size constraints ("view + hidden title bar
+        // safe area") grow the window by ~32pt and leave an empty strip at the bottom.
+        let frame = NSRect(x: 0, y: 0, width: 460, height: 470)
+        let container = NSView(frame: frame)
+        let hostingView = NSHostingView(rootView: rootView)
+        hostingView.frame = frame
+        hostingView.autoresizingMask = [.width, .height]
+        container.addSubview(hostingView)
+        win.contentView = container
+        // Size the *frame*, not the content rect: with a hidden title bar, setContentSize would add
+        // the title bar height (~32pt) on top and leave an empty strip at the bottom.
+        win.setFrame(NSRect(x: 0, y: 0, width: 460, height: 470), display: false)
+        win.center()
+        return win
+    }
+
+    static func activationPolicy(showDockIcon: Bool) -> NSApplication.ActivationPolicy {
+        return showDockIcon ? .regular : .accessory
+    }
+
+    static func loadAppIcon() -> NSImage? {
+        return Bundle.main.image(forResource: "AppIconMaster") ?? NSImage(contentsOfFile: "Resources/AppIconMaster.png") ?? Bundle.main.image(forResource: "AppIcon")
+    }
+
+    private func applyActivationPolicy(_ policy: NSApplication.ActivationPolicy) {
         NSApp.setActivationPolicy(policy)
-        if let appIcon = Bundle.main.image(forResource: "AppIconMaster") ?? NSImage(contentsOfFile: "Resources/AppIconMaster.png") ?? Bundle.main.image(forResource: "AppIcon") {
-            NSApp.applicationIconImage = appIcon
-        }
+        applyAppIcon()
         if policy == .regular {
             NSApp.activate(ignoringOtherApps: true)
         }
-        
-        // Initialize Status Bar controller
-        StatusBarController.shared.setup()
-        
-        // Set up standard Main Menu (Edit menu for cut/copy/paste responder chain)
-        setupMainMenu()
-        
-        // Intercept Cmd+Q for "double cmd+q to quit"
-        setupDoubleCmdQInterceptor()
-        
-        // Immediately request Microphone and Accessibility permissions on launch
-        checkAndRequestPermissions()
     }
-    
+
+    private func applyAppIcon() {
+        if let appIcon = Self.loadAppIcon() {
+            NSApp.applicationIconImage = appIcon
+        }
+    }
+
     private func setupMainMenu() {
         let mainMenu = NSMenu()
-        
+
         // App Menu
         let appMenuItem = NSMenuItem()
         let appMenu = NSMenu()
@@ -70,7 +110,7 @@ public class AppDelegate: NSObject, NSApplicationDelegate {
         appMenu.addItem(quitItem)
         appMenuItem.submenu = appMenu
         mainMenu.addItem(appMenuItem)
-        
+
         // Edit Menu (Enables standard responder chain for Cut, Copy, Paste, Select All)
         let editMenuItem = NSMenuItem()
         let editMenu = NSMenu(title: "Edit")
@@ -83,7 +123,7 @@ public class AppDelegate: NSObject, NSApplicationDelegate {
         editMenu.addItem(withTitle: "Select All", action: #selector(NSStandardKeyBindingResponding.selectAll(_:)), keyEquivalent: "a")
         editMenuItem.submenu = editMenu
         mainMenu.addItem(editMenuItem)
-        
+
         // Window Menu (Enables standard responder chain for Cmd+W / Close Window)
         let windowMenuItem = NSMenuItem()
         let windowMenu = NSMenu(title: "Window")
@@ -92,84 +132,109 @@ public class AppDelegate: NSObject, NSApplicationDelegate {
         windowMenu.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
         windowMenuItem.submenu = windowMenu
         mainMenu.addItem(windowMenuItem)
-        
+
         NSApp.mainMenu = mainMenu
         NSApp.windowsMenu = windowMenu
     }
-    
+
     public func showMainWindow() {
         guard let win = self.window else { return }
+        Self.bringToFront(win)
+    }
+
+    static func bringToFront(_ win: NSWindow) {
         if win.isMiniaturized {
             win.deminiaturize(nil)
         }
         win.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
     }
-    
+
     public func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         if !flag {
             showMainWindow()
         }
         return true
     }
-    
+
     private func setupDoubleCmdQInterceptor() {
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             guard let self = self else { return event }
-            
-            // Check for Command+Q
-            let modifiers = event.modifierFlags.intersection([.command, .control, .option, .shift])
-            if modifiers == [.command], let chars = event.charactersIgnoringModifiers, chars.lowercased() == "q" {
-                if self.handleQuitRequest() {
-                    self.directQuit()
-                }
-                return nil // Consume event to prevent default immediate termination
-            }
-            return event
+            return self.handleKeyDown(event)
         }
     }
-    
+
+    /// Returns the event to pass on, or nil when Cmd+Q was consumed (prevents default immediate termination).
+    func handleKeyDown(_ event: NSEvent) -> NSEvent? {
+        guard Self.isQuitShortcut(modifiers: event.modifierFlags, characters: event.charactersIgnoringModifiers) else { return event }
+        if self.handleQuitRequest() {
+            self.directQuit()
+        }
+        return nil
+    }
+
+    /// Exactly Command (no Control/Option/Shift) + Q.
+    static func isQuitShortcut(modifiers: NSEvent.ModifierFlags, characters: String?) -> Bool {
+        guard modifiers.intersection([.command, .control, .option, .shift]) == [.command] else { return false }
+        return characters?.lowercased() == "q"
+    }
+
     @objc public func directQuit() {
         NSApp.terminate(nil)
     }
-    
+
+    /// True when a previous Cmd+Q happened at most `threshold` seconds before `now`.
+    static func isWithinQuitWindow(lastAttempt: Date?, now: Date, threshold: TimeInterval) -> Bool {
+        guard let last = lastAttempt else { return false }
+        return now.timeIntervalSince(last) <= threshold
+    }
+
+    /// True when a pending Cmd+Q attempt is at least `threshold` seconds old.
+    static func hasQuitAttemptExpired(lastAttempt: Date?, now: Date, threshold: TimeInterval) -> Bool {
+        guard let last = lastAttempt else { return false }
+        return now.timeIntervalSince(last) >= threshold
+    }
+
     @discardableResult
     public func handleQuitRequest() -> Bool {
         let now = Date()
-        if let last = lastQuitAttemptTime, now.timeIntervalSince(last) <= quitIntervalThreshold {
+        if Self.isWithinQuitWindow(lastAttempt: lastQuitAttemptTime, now: now, threshold: quitIntervalThreshold) {
             lastQuitAttemptTime = nil
             AppState.shared.showQuitToast = false
             return true
         }
-        
+
         lastQuitAttemptTime = now
         showMainWindow()
-        
+
         withAnimation(.easeInOut(duration: 0.15)) {
             AppState.shared.showQuitToast = true
         }
-        
+
         DispatchQueue.main.asyncAfter(deadline: .now() + quitIntervalThreshold) { [weak self] in
-            guard let self = self else { return }
-            if let last = self.lastQuitAttemptTime, Date().timeIntervalSince(last) >= self.quitIntervalThreshold {
-                self.lastQuitAttemptTime = nil
-                withAnimation(.easeInOut(duration: 0.15)) {
-                    AppState.shared.showQuitToast = false
-                }
-            }
+            self?.expireQuitAttemptIfStale(now: Date())
         }
         return false
     }
-    
+
+    /// Hides the "press Cmd+Q again" toast once the double-press window has passed.
+    func expireQuitAttemptIfStale(now: Date) {
+        guard Self.hasQuitAttemptExpired(lastAttempt: lastQuitAttemptTime, now: now, threshold: quitIntervalThreshold) else { return }
+        lastQuitAttemptTime = nil
+        withAnimation(.easeInOut(duration: 0.15)) {
+            AppState.shared.showQuitToast = false
+        }
+    }
+
     public func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         return .terminateNow
     }
-    
+
     public func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         // App continues running in status bar (and dock if enabled) when window is closed
         return false
     }
-    
+
     private func checkAndRequestPermissions() {
         // 1. Microphone Permission
         LiveAudioStreamer.requestPermission { granted in
@@ -177,7 +242,7 @@ public class AppDelegate: NSObject, NSApplicationDelegate {
                 print("Warning: Microphone access was not granted.")
             }
         }
-        
+
         // 2. Accessibility Permission (Required for typing text into active input boxes)
         let checkOptPrompt = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as NSString
         let options = [checkOptPrompt: true] as CFDictionary
@@ -186,7 +251,7 @@ public class AppDelegate: NSObject, NSApplicationDelegate {
             print("Note: Prompting user for Accessibility permissions to enable auto-typing.")
         }
     }
-    
+
     deinit {
         if let mon = keyMonitor {
             NSEvent.removeMonitor(mon)

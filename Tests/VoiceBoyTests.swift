@@ -18,6 +18,10 @@ struct VoiceBoyTests {
     }
     
     static func main() async {
+        // Keep the test run away from the user's desktop: no ⌘V into the frontmost app, no clipboard clobbering.
+        TextPaster.postsKeystrokes = false
+        TextPaster.pasteboard = NSPasteboard(name: NSPasteboard.Name("VoiceBoyTests-\(UUID().uuidString)"))
+        defer { TextPaster.pasteboard.releaseGlobally() }
         print("\n==================================================")
         print("VoiceBoy Native Audit Test Runner")
         print("==================================================")
@@ -52,6 +56,14 @@ struct VoiceBoyTests {
         testAsr4allModelsCatalogAndInference()
         testSecurityAndConcurrencyHardening()
         testHostileReviewFixes()
+
+        // Per-area suites (Tests/<Area>Tests.swift)
+        runHotkeyTests()
+        runTranscriberTests()
+        runAppStateTests()
+        runMainViewTests()
+        runDownloadsTests()
+        runAudioPasteTests()
 
         print("\n--------------------------------------------------")
         print("Test Summary: \(passed) passed, \(failed) failed")
@@ -281,22 +293,23 @@ struct VoiceBoyTests {
     static func testIssue6_ContinuousAudioOver30Seconds() {
         print("\n[Issue 6] Testing Continuous Audio Over 30 Seconds Handling...")
         
-        // Test short duration <= 30s
-        let shortDur = 15.0
-        let isShortLong = shortDur > 30.0
-        let shortCtx = min(1500, max(64, Int(shortDur * 50.0)))
-        assert(!isShortLong, "Audio <= 30s correctly identified as single segment candidate")
-        assert(shortCtx == 750, "Short audio receives scaled dynamic context (750 frames)")
+        // Short clip: dynamic context = ceil(dur * 50) + 32 frames, single segment
+        let short = AudioTranscriber.whisperWindow(sampleCount: 16000 * 15, useDynamicContext: true)
+        assert(short.singleSegment, "Audio <= 30s is decoded as a single segment")
+        assert(short.audioContext == 782, "15 s audio gets dynamic context of 750 + 32 margin frames (got \(short.audioContext))")
         
-        // Test continuous utterance > 30s (e.g. 35s, 45s)
-        let longDur = 35.0
-        let isLongAudio = longDur > 30.0
-        let longCtx: Int32 = isLongAudio ? 0 : Int32(min(1500, max(64, Int(longDur * 50.0))))
-        let singleSegment = !isLongAudio
+        // Very short clip is clamped to the 64-frame minimum (+ margin)
+        let tiny = AudioTranscriber.whisperWindow(sampleCount: 1600, useDynamicContext: true)
+        assert(tiny.audioContext == 64, "0.1 s audio (5 + 32 frames) is raised to the 64-frame minimum (got \(tiny.audioContext))")
         
-        assert(isLongAudio, "Audio > 30s correctly identified as long continuous utterance")
-        assert(longCtx == 0, "Long continuous audio unlocks full context (0) for multi-window sliding")
-        assert(!singleSegment, "single_segment set to false for long audio, preventing truncation")
+        // Dynamic context off: full window
+        let fixed = AudioTranscriber.whisperWindow(sampleCount: 16000 * 15, useDynamicContext: false)
+        assert(fixed.audioContext == 0 && fixed.singleSegment, "Without dynamic context, short audio uses the full window")
+        
+        // Continuous utterance > 30s (e.g. 35 s)
+        let long = AudioTranscriber.whisperWindow(sampleCount: 16000 * 35, useDynamicContext: true)
+        assert(long.audioContext == 0, "Long continuous audio unlocks full context (0) for multi-window sliding")
+        assert(!long.singleSegment, "single_segment set to false for long audio, preventing truncation")
     }
     
     // MARK: - Issue 8: Phantom Output on Pure Silence
@@ -506,6 +519,24 @@ struct VoiceBoyTests {
         // 4. Test simulatePaste execution
         TextPaster.simulatePaste()
         assert(true, "simulatePaste executes cleanly and dispatches synthetic paste sequence")
+
+        // 5. The real paste sequence, built (not posted): modifiers released first, then a clean ⌘V
+        let events = TextPaster.makeEvents(TextPaster.pasteKeystrokes, source: src)
+        let modifierCount = TextPaster.allModifierKeyCodes.count
+        assert(events.count == modifierCount + 4, "Paste sequence builds one event per keystroke (got \(events.count))")
+        let releases = events.prefix(modifierCount)
+        // Modifier-key events are .flagsChanged (not keyDown/keyUp), so check key codes and flags.
+        assert(releases.map { CGKeyCode($0.getIntegerValueField(.keyboardEventKeycode)) } == TextPaster.allModifierKeyCodes
+               && releases.allSatisfy { $0.flags.isEmpty }, "Every modifier is released with empty flags before ⌘V")
+        let tail = events.suffix(4).map { ($0.getIntegerValueField(.keyboardEventKeycode), $0.type, $0.flags) }
+        assert(tail.map { $0.0 } == [55, 9, 9, 55], "Paste tail is ⌘ down, V down, V up, ⌘ up")
+        assert(tail[1].1 == .keyDown && tail[2].1 == .keyUp, "V is pressed, then released")
+        assert(tail[0].2 == .maskCommand && tail[1].2 == .maskCommand && tail[2].2 == .maskCommand,
+               "⌘ and V events carry exactly .maskCommand (no lingering Shift/Option/Control)")
+        assert(tail[3].2.isEmpty, "⌘ up clears all modifier flags")
+        TextPaster.releaseAllModifiers(source: src)
+        assert(TextPaster.makeEvents(TextPaster.modifierReleaseKeystrokes, source: src).count == modifierCount,
+               "Modifier release builds one key-up per modifier key")
     }
     
     // MARK: - Post Processing Toggle Behavior
@@ -536,7 +567,7 @@ struct VoiceBoyTests {
         let sampleText = "Unique paste payload \(UUID().uuidString)"
         TextPaster.paste(text: sampleText, copyToClipboard: true)
         
-        let pboard = NSPasteboard.general
+        let pboard = TextPaster.pasteboard
         assert(pboard.string(forType: .string) == sampleText, "TextPaster.paste sets clipboard string accurately")
         
         // 3. Test debounce: Rapid duplicate invocation with identical text within debounce window is ignored
@@ -598,7 +629,7 @@ struct VoiceBoyTests {
     // MARK: - Issue 15: Pasteboard Race Condition & ChangeCount Protection
     static func testIssue15_PasteboardRaceCondition() {
         print("\n[Issue 15] Testing Pasteboard Race Condition & ChangeCount Protection...")
-        let pboard = NSPasteboard.general
+        let pboard = TextPaster.pasteboard
         
         // 1. Record baseline changeCount
         let initialCount = pboard.changeCount
@@ -644,7 +675,7 @@ struct VoiceBoyTests {
     // MARK: - Issue 19: Unicode Canonical NFC Normalization & Emoji Fidelity
     static func testIssue19_UnicodeNormalizationAndEmojiFidelity() {
         print("\n[Issue 19] Testing Unicode Canonical NFC Normalization & Emoji Fidelity...")
-        let pboard = NSPasteboard.general
+        let pboard = TextPaster.pasteboard
         
         // 1. Decomposed NFD string ("cafe" + combining acute accent "\u{0301}")
         let nfdString = "cafe\u{0301} 🚀 🌍 日本語"
@@ -1163,7 +1194,7 @@ struct VoiceBoyTests {
         _ = TextPaster.isTargetSecureInput()
         assert(true, "TextPaster.isTargetSecureInput completes safely without AX permission")
         if !AXIsProcessTrusted() {
-            let pb = NSPasteboard.general
+            let pb = TextPaster.pasteboard
             let sentinel = "voiceboy-clipboard-sentinel-\(UUID().uuidString)"
             pb.clearContents()
             pb.setString(sentinel, forType: .string)
@@ -1292,7 +1323,7 @@ struct VoiceBoyTests {
         assert(AppState.isFatalLiveStreamError(TranscriberError.modelNotFound("/x")), "F4: missing model is fatal")
 
         // F5: when paste is blocked by secure input, the text is not lost if the user allows clipboard copies.
-        let pb = NSPasteboard.general
+        let pb = TextPaster.pasteboard
         TextPaster.secureInputOverrideForTesting = .globalSecureEventInput
         TextPaster.resetDebounceForTesting()
         pb.clearContents()

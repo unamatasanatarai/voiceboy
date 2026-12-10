@@ -8,11 +8,20 @@ public class StatusBarController: NSObject, NSMenuDelegate {
     private var statusItem: NSStatusItem?
     private var cancellables = Set<AnyCancellable>()
     
+    /// What a click on the status bar button does.
+    enum ClickAction: Equatable {
+        case showWindow
+        case showMenu
+    }
+    
     public func setup() {
-        if statusItem != nil { return }
-        
-        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        guard let button = statusItem?.button else { return }
+        guard statusItem == nil else { return }
+        install(NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength))
+    }
+    
+    private func install(_ item: NSStatusItem) {
+        statusItem = item
+        guard let button = item.button else { return }
         
         button.toolTip = "VoiceBoy — Live Dictation"
         updateIcon(isRecording: AppState.shared.isRecording)
@@ -30,66 +39,92 @@ public class StatusBarController: NSObject, NSMenuDelegate {
             .store(in: &cancellables)
     }
     
+    /// Right-click (or control-click) opens the context menu; anything else, or no event at all, opens the window.
+    static func clickAction(for event: NSEvent?) -> ClickAction {
+        guard let event = event else { return .showWindow }
+        return isContextClick(type: event.type, modifiers: event.modifierFlags) ? .showMenu : .showWindow
+    }
+    
+    static func isContextClick(type: NSEvent.EventType, modifiers: NSEvent.ModifierFlags) -> Bool {
+        type == .rightMouseUp || modifiers.contains(.control)
+    }
+    
     @objc private func statusBarButtonClicked(_ sender: NSStatusBarButton) {
-        guard let event = NSApp.currentEvent else {
-            AppDelegate.shared?.showMainWindow()
-            return
-        }
-        
-        if event.type == .rightMouseUp || event.modifierFlags.contains(.control) {
-            // Right-click: display contextual menu
-            let menu = buildContextMenu()
-            statusItem?.menu = menu
-            statusItem?.button?.performClick(nil)
-            // Reset menu so future left clicks trigger button.action directly
-            DispatchQueue.main.async { [weak self] in
-                self?.statusItem?.menu = nil
-            }
+        if Self.clickAction(for: NSApp.currentEvent) == .showMenu {
+            showContextMenu()
         } else {
             // Left-click: toggle/open main window
             AppDelegate.shared?.showMainWindow()
         }
     }
     
+    private func showContextMenu() {
+        // Right-click: display contextual menu
+        let menu = buildContextMenu()
+        statusItem?.menu = menu
+        statusItem?.button?.performClick(nil)
+        // Reset menu so future left clicks trigger button.action directly
+        DispatchQueue.main.async { [weak self] in
+            self?.statusItem?.menu = nil
+        }
+    }
+    
     public func updateIcon(isRecording: Bool) {
         guard let button = statusItem?.button else { return }
-        let icon = loadVoiceBoyIcon(isRecording: isRecording)
-        button.image = icon
+        Self.applyIcon(to: button, isRecording: isRecording)
+    }
+    
+    static func applyIcon(to button: NSButton, isRecording: Bool) {
+        button.image = loadVoiceBoyIcon(isRecording: isRecording)
         button.contentTintColor = isRecording ? .systemRed : nil
     }
     
-    private func loadVoiceBoyIcon(isRecording: Bool) -> NSImage {
-        let name = isRecording ? "StatusBarIcon-Recording" : "StatusBarIcon"
-        
-        // 1. Try from Bundle Resources (automatically pairs 1x and @2x representations)
-        if let img = Bundle.main.image(forResource: NSImage.Name(name)) ?? NSImage(named: NSImage.Name(name)) {
-            img.size = NSSize(width: 18, height: 18)
-            img.isTemplate = !isRecording
-            return img
+    static func iconName(isRecording: Bool) -> String {
+        isRecording ? "StatusBarIcon-Recording" : "StatusBarIcon"
+    }
+    
+    static func fallbackSymbolName(isRecording: Bool) -> String {
+        isRecording ? "record.circle.fill" : "waveform"
+    }
+    
+    /// Status bar icon: bundled resource, else the dev `Resources/` folder, else an SF Symbol.
+    static func loadVoiceBoyIcon(isRecording: Bool, bundle: Bundle = .main, resourcesDir: String = "Resources") -> NSImage {
+        let name = iconName(isRecording: isRecording)
+        let image = (bundledIcon(named: name, in: bundle) ?? localIcon(named: name, in: resourcesDir))
+            .map(sizedForStatusBar)
+            ?? fallbackIcon(isRecording: isRecording)
+        image.isTemplate = !isRecording
+        return image
+    }
+    
+    /// 1. Bundle Resources (automatically pairs 1x and @2x representations).
+    static func bundledIcon(named name: String, in bundle: Bundle) -> NSImage? {
+        bundle.image(forResource: NSImage.Name(name)) ?? NSImage(named: NSImage.Name(name))
+    }
+    
+    /// 2. Local Resources/ folder (for CLI / dev), adding the @2x representation when present.
+    static func localIcon(named name: String, in directory: String) -> NSImage? {
+        guard let img = fileData(at: "\(directory)/\(name).png").flatMap({ NSImage(data: $0) }) else { return nil }
+        if let rep2x = fileData(at: "\(directory)/\(name)@2x.png").flatMap({ NSBitmapImageRep(data: $0) }) {
+            rep2x.size = NSSize(width: 18, height: 18)
+            img.addRepresentation(rep2x)
         }
-        
-        // 2. Fallback to local Resources/ folder (for CLI / dev)
-        let localPath = "Resources/\(name).png"
-        let localPath2x = "Resources/\(name)@2x.png"
-        if FileManager.default.fileExists(atPath: localPath),
-           let data = try? Data(contentsOf: URL(fileURLWithPath: localPath)),
-           let img = NSImage(data: data) {
-            if FileManager.default.fileExists(atPath: localPath2x),
-               let data2x = try? Data(contentsOf: URL(fileURLWithPath: localPath2x)),
-               let rep2x = NSBitmapImageRep(data: data2x) {
-                rep2x.size = NSSize(width: 18, height: 18)
-                img.addRepresentation(rep2x)
-            }
-            img.size = NSSize(width: 18, height: 18)
-            img.isTemplate = !isRecording
-            return img
-        }
-        
-        // 3. Fallback to system symbol
-        let fallbackName = isRecording ? "record.circle.fill" : "waveform"
-        let fallback = NSImage(systemSymbolName: fallbackName, accessibilityDescription: "VoiceBoy") ?? NSImage()
-        fallback.isTemplate = !isRecording
-        return fallback
+        return img
+    }
+    
+    /// 3. System symbol.
+    static func fallbackIcon(isRecording: Bool) -> NSImage {
+        NSImage(systemSymbolName: fallbackSymbolName(isRecording: isRecording), accessibilityDescription: "VoiceBoy") ?? NSImage()
+    }
+    
+    static func sizedForStatusBar(_ image: NSImage) -> NSImage {
+        image.size = NSSize(width: 18, height: 18)
+        return image
+    }
+    
+    static func fileData(at path: String) -> Data? {
+        guard FileManager.default.fileExists(atPath: path) else { return nil }
+        return try? Data(contentsOf: URL(fileURLWithPath: path))
     }
     
     public func buildContextMenu() -> NSMenu {

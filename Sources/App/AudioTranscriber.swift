@@ -14,30 +14,32 @@ public struct TranscriptionResult {
     
     /// Formats seconds into human-readable text (e.g. "14.2s", "1m 24s", "2h 15m")
     public static func formatHumanDuration(seconds: Double) -> String {
-        guard !seconds.isNaN && !seconds.isInfinite && seconds >= 0 else { return "0s" }
-        if seconds < 1.0 {
-            return String(format: "%dms", Int(round(seconds * 1000.0)))
-        } else if seconds < 60.0 {
-            return String(format: "%.1fs", seconds)
-        } else if seconds < 3600.0 {
-            let mins = Int(seconds) / 60
-            let remSecs = Int(seconds) % 60
-            return remSecs > 0 ? "\(mins)m \(remSecs)s" : "\(mins)m"
-        } else {
-            let hours = Int(seconds) / 3600
-            let mins = (Int(seconds) % 3600) / 60
-            return mins > 0 ? "\(hours)h \(mins)m" : "\(hours)h"
-        }
+        guard seconds.isFinite && seconds >= 0 else { return "0s" }
+        return seconds < 60.0 ? _formatSubMinute(seconds) : _formatMinutesOrHours(seconds)
+    }
+
+    /// "142ms" below one second, otherwise "14.2s".
+    static func _formatSubMinute(_ seconds: Double) -> String {
+        return seconds < 1.0 ? String(format: "%dms", Int(round(seconds * 1000.0))) : String(format: "%.1fs", seconds)
+    }
+
+    /// "1m 24s" / "1m" below one hour, otherwise "2h 15m" / "2h".
+    static func _formatMinutesOrHours(_ seconds: Double) -> String {
+        let whole = Int(seconds)
+        return seconds < 3600.0
+            ? _joinUnits(whole / 60, "m", whole % 60, "s")
+            : _joinUnits(whole / 3600, "h", (whole % 3600) / 60, "m")
+    }
+
+    /// Joins a major and minor unit, dropping the minor one when it is zero.
+    static func _joinUnits(_ major: Int, _ majorUnit: String, _ minor: Int, _ minorUnit: String) -> String {
+        return minor > 0 ? "\(major)\(majorUnit) \(minor)\(minorUnit)" : "\(major)\(majorUnit)"
     }
     
     /// Formats latency milliseconds into human-readable text (e.g. "142ms", "1.24s", "3.5s")
     public static func formatHumanLatency(ms: Double) -> String {
-        guard !ms.isNaN && !ms.isInfinite && ms >= 0 else { return "0ms" }
-        if ms < 1000.0 {
-            return String(format: "%.0fms", ms)
-        } else {
-            return String(format: "%.2fs", ms / 1000.0)
-        }
+        guard ms.isFinite && ms >= 0 else { return "0ms" }
+        return ms < 1000.0 ? String(format: "%.0fms", ms) : String(format: "%.2fs", ms / 1000.0)
     }
     
     public var humanReadableDuration: String {
@@ -106,17 +108,10 @@ public final class AudioTranscriber {
     }
     
     deinit {
-        if let stream = activeAsr4allStream {
-            asr4all_stream_free(stream)
-            activeAsr4allStream = nil
-            activeStreamPath = nil
-        }
-        if let ctx = context {
-            whisper_free(ctx)
-        }
-        if let asrCtx = asr4allContext {
-            asr4all_free(asrCtx)
-        }
+        // Free order matters: the stream borrows the ASR4ALL context, so it goes first.
+        _ = activeAsr4allStream.map { asr4all_stream_free($0) }
+        _ = context.map { whisper_free($0) }
+        _ = asr4allContext.map { asr4all_free($0) }
         abortFlagPtr.deallocate()
     }
     
@@ -494,93 +489,127 @@ public final class AudioTranscriber {
     public static func isModelInstalled(_ model: ModelInfo, at path: String) -> Bool {
         switch model.engine {
         case .whisper:
-            var isDir: ObjCBool = false
-            return FileManager.default.fileExists(atPath: path, isDirectory: &isDir) && !isDir.boolValue
+            return isRegularFile(atPath: path)
         case .asr4all:
-            guard isAsr4allBundle(at: path) else { return false }
-            for file in model.bundleFiles {
-                let filePath = (path as NSString).appendingPathComponent(file.relativePath)
-                if !FileManager.default.fileExists(atPath: filePath) {
-                    return false
-                }
+            return isAsr4allBundle(at: path) && model.bundleFiles.allSatisfy {
+                FileManager.default.fileExists(atPath: (path as NSString).appendingPathComponent($0.relativePath))
             }
-            return true
         }
     }
-    
-    /// Resolves the absolute path for a model file name or returns a standard fallback.
-    public static func resolveModelPath(named name: String = "asr4all-s", language: String? = nil) -> String? {
-        // Path traversal sanitization: reject attempts containing relative dots or invalid paths
-        let isPathTraversal = name.contains("..") || (name.contains("/") && !name.hasPrefix("/"))
-        if isPathTraversal {
-            return nil
-        }
-        
-        // 1. Direct path or exact name lookup
-        if name.hasPrefix("/") {
-            var isDir: ObjCBool = false
-            if FileManager.default.fileExists(atPath: name, isDirectory: &isDir) {
-                if !isDir.boolValue || isAsr4allBundle(at: name) {
-                    return name
-                }
+
+    /// True if `path` exists and is not a directory.
+    static func isRegularFile(atPath path: String) -> Bool {
+        var isDir: ObjCBool = false
+        return FileManager.default.fileExists(atPath: path, isDirectory: &isDir) && !isDir.boolValue
+    }
+
+    /// True if `path` is a usable model of unknown name: a regular file or an ASR4ALL bundle directory.
+    static func isUsableModelPath(_ path: String) -> Bool {
+        var isDir: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: path, isDirectory: &isDir) else { return false }
+        return !isDir.boolValue || isAsr4allBundle(at: path)
+    }
+
+    /// Path traversal sanitization: rejects names containing relative dots or relative sub-paths.
+    static func isPathTraversal(_ name: String) -> Bool {
+        return name.contains("..") || (name.contains("/") && !name.hasPrefix("/"))
+    }
+
+    /// A last path component that can safely be looked up in the model directories.
+    static func isLookupableName(_ safeName: String) -> Bool {
+        return !safeName.isEmpty && safeName != "." && safeName != ".."
+    }
+
+    /// True for a language code that asks for a non-English model ("en", "auto", empty or nil do not).
+    static func isNonEnglishLanguage(_ language: String?) -> Bool {
+        guard let lang = language?.lowercased() else { return false }
+        return !lang.isEmpty && lang != "en" && lang != "auto"
+    }
+
+    static let nonEnglishFallbackOrder = [
+        "voice-input-multilingual-74.bin",
+        "voice-input-multilingual-244.bin",
+        "asr4all-s",
+        "asr4all-m",
+        "asr4all-l"
+    ]
+
+    static let englishFallbackOrder = [
+        "asr4all-s",
+        "asr4all-m",
+        "asr4all-l",
+        "asr4all-s-plus",
+        "asr4all-m-plus",
+        "asr4all-l-plus",
+        "voice-input-multilingual-74.bin",
+        "voice-input-multilingual-244.bin"
+    ]
+
+    /// Order in which installed models are tried when the requested one is not on disk.
+    static func fallbackModelOrder(language: String?) -> [String] {
+        return isNonEnglishLanguage(language) ? nonEnglishFallbackOrder : englishFallbackOrder
+    }
+
+    /// Returns the first non-nil `transform` result, in order, without evaluating later items.
+    static func firstNonNil(_ items: [String], _ transform: (String) -> String?) -> String? {
+        for item in items {
+            if let value = transform(item) {
+                return value
             }
         }
-        
-        let safeName = URL(fileURLWithPath: name).lastPathComponent
-        if !safeName.isEmpty && safeName != "." && safeName != ".." {
-            if let found = findModelOnDisk(named: safeName) {
-                return found
-            }
-        }
-        
-        // 2. Intelligent fallback to available models if exact requested model is not downloaded
-        let isNonEnglish = (language != nil && !language!.isEmpty && language!.lowercased() != "en" && language!.lowercased() != "auto")
-        let fallbackOrder: [String]
-        if isNonEnglish {
-            fallbackOrder = [
-                "voice-input-multilingual-74.bin",
-                "voice-input-multilingual-244.bin",
-                "asr4all-s",
-                "asr4all-m",
-                "asr4all-l"
-            ]
-        } else {
-            fallbackOrder = [
-                "asr4all-s",
-                "asr4all-m",
-                "asr4all-l",
-                "asr4all-s-plus",
-                "asr4all-m-plus",
-                "asr4all-l-plus",
-                "voice-input-multilingual-74.bin",
-                "voice-input-multilingual-244.bin"
-            ]
-        }
-        
-        for candidate in fallbackOrder {
-            if let found = findModelOnDisk(named: candidate) {
-                return found
-            }
-        }
-        
-        // 3. Check for any valid .bin model or ASR4ALL bundle in xdgModelsDirectory
-        if let contents = try? FileManager.default.contentsOfDirectory(atPath: xdgModelsDirectory.path) {
-            for file in contents.sorted() where !file.hasPrefix(".") {
-                let fullPath = xdgModelsDirectory.appendingPathComponent(file).path
-                if file.hasSuffix(".bin"), FileManager.default.fileExists(atPath: fullPath) {
-                    return fullPath
-                }
-                if isAsr4allBundle(at: fullPath) {
-                    return fullPath
-                }
-            }
-        }
-        
         return nil
     }
+
+    /// Resolves the absolute path for a model file name or returns a standard fallback.
+    public static func resolveModelPath(named name: String = "asr4all-s", language: String? = nil) -> String? {
+        guard !isPathTraversal(name) else { return nil }
+        // 1. Direct path or exact name lookup; 2. installed fallbacks; 3. anything usable in the XDG directory.
+        return resolveExactModel(named: name)
+            ?? firstNonNil(fallbackModelOrder(language: language)) { findModelOnDisk(named: $0) }
+            ?? firstModelInDirectory(xdgModelsDirectory)
+    }
+
+    /// Step 1 of `resolveModelPath`: an absolute path to a usable model, or the model's own name on disk.
+    static func resolveExactModel(named name: String) -> String? {
+        if name.hasPrefix("/") && isUsableModelPath(name) {
+            return name
+        }
+        let safeName = URL(fileURLWithPath: name).lastPathComponent
+        guard isLookupableName(safeName) else { return nil }
+        return findModelOnDisk(named: safeName)
+    }
+
+    /// Step 3 of `resolveModelPath`: the first (sorted, non-hidden) `.bin` model or ASR4ALL bundle in `dir`.
+    static func firstModelInDirectory(_ dir: URL) -> String? {
+        guard let contents = try? FileManager.default.contentsOfDirectory(atPath: dir.path) else { return nil }
+        let visible = contents.sorted().filter { !$0.hasPrefix(".") }
+        return firstNonNil(visible) { directoryModelCandidate(in: dir, file: $0) }
+    }
+
+    /// The full path of `file` in `dir` if it is an existing `.bin` model or an ASR4ALL bundle.
+    static func directoryModelCandidate(in dir: URL, file: String) -> String? {
+        let fullPath = dir.appendingPathComponent(file).path
+        let isBinModel = file.hasSuffix(".bin") && FileManager.default.fileExists(atPath: fullPath)
+        return (isBinModel || isAsr4allBundle(at: fullPath)) ? fullPath : nil
+    }
+
+    /// Whisper encoder window for a clip of 16 kHz samples (Issue 6).
+    /// Up to 30 s: a dynamic audio context shrinks the encoder window to the clip (rounded up plus a
+    /// 32-frame margin, since truncating to exactly dur*50 drops the final frames and clips the last word),
+    /// decoded as a single segment. Over 30 s: full context (0) and multi-segment decoding, so whisper.cpp
+    /// slides over the whole clip and trailing audio is not truncated.
+    public static func whisperWindow(sampleCount: Int, useDynamicContext: Bool) -> (audioContext: Int32, singleSegment: Bool) {
+        let dur = Double(sampleCount) / 16000.0
+        let isLongAudio = dur > 30.0
+        guard useDynamicContext && !isLongAudio else {
+            return (0, !isLongAudio)
+        }
+        return (Int32(min(1500, max(64, Int((dur * 50.0).rounded(.up)) + 32))), true)
+    }
     
-    public static func findModelOnDisk(named safeName: String) -> String? {
-        let candidates = [
+    /// Locations searched for a model named `safeName`, in priority order.
+    static func modelSearchCandidates(for safeName: String) -> [String] {
+        let candidateList: [String?] = [
             // 1. XDG Models Directory (~/.local/share/voiceboy/models)
             xdgModelsDirectory.appendingPathComponent(safeName).path,
             // 2. Bundle Resources
@@ -593,26 +622,21 @@ public final class AudioTranscriber {
             // 4. Relative to binary
             Bundle.main.bundleURL.deletingLastPathComponent().appendingPathComponent("models/\(safeName)").path,
             Bundle.main.bundleURL.deletingLastPathComponent().appendingPathComponent("../Resources/models/\(safeName)").path
-        ].compactMap { $0 }
-        
-        let known = knownModels.first(where: { $0.filename == safeName })
-        for candidate in candidates {
-            if let known {
-                if isModelInstalled(known, at: candidate) {
-                    return candidate
-                }
-            } else {
-                var isDir: ObjCBool = false
-                if FileManager.default.fileExists(atPath: candidate, isDirectory: &isDir) {
-                    if !isDir.boolValue || isAsr4allBundle(at: candidate) {
-                        return candidate
-                    }
-                }
-            }
-        }
-        return nil
+        ]
+        return candidateList.compactMap { $0 }
     }
-    
+
+    /// A known model must be completely installed; an unknown name only has to be a usable file or bundle.
+    static func isCandidateInstalled(_ path: String, known: ModelInfo?) -> Bool {
+        guard let known = known else { return isUsableModelPath(path) }
+        return isModelInstalled(known, at: path)
+    }
+
+    public static func findModelOnDisk(named safeName: String) -> String? {
+        let known = knownModels.first(where: { $0.filename == safeName })
+        return firstNonNil(modelSearchCandidates(for: safeName)) { isCandidateInstalled($0, known: known) ? $0 : nil }
+    }
+
     // MARK: - Integrity Verification (Shared SHA-256 & Size Check)
     public static func computeSHA256(of url: URL) throws -> String {
         let handle = try FileHandle(forReadingFrom: url)
@@ -681,26 +705,35 @@ public final class AudioTranscriber {
 
     /// Verifies a model file, skipping the full SHA-256 when this exact file (same inode, size, mtime, ctime)
     /// already passed in this process. Only successes are cached.
-    private static func _verifyFileIntegrityMemoized(at url: URL, expectedSize: Int64, expectedSHA256: String) -> (isValid: Bool, error: String?) {
+    static func _verifyFileIntegrityMemoized(at url: URL, expectedSize: Int64, expectedSHA256: String) -> (isValid: Bool, error: String?) {
         let key = url.standardizedFileURL.path
         let before = _fileIdentity(of: url, expectedSHA256: expectedSHA256)
-        if let before = before {
-            verifiedFilesLock.lock()
-            let cached = verifiedFiles[key]
-            verifiedFilesLock.unlock()
-            if cached == before {
-                return (true, nil)
-            }
+        if _isVerifiedInCache(key: key, identity: before) {
+            return (true, nil)
         }
         let result = verifyFileIntegrity(at: url, expectedSize: expectedSize, expectedSHA256: expectedSHA256)
+        _recordVerification(key: key, isValid: result.isValid, before: before, url: url, expectedSHA256: expectedSHA256)
+        return result
+    }
+
+    /// True when this exact file identity already passed verification in this process.
+    private static func _isVerifiedInCache(key: String, identity: FileIdentity?) -> Bool {
+        guard let identity = identity else { return false }
         verifiedFilesLock.lock()
-        if result.isValid, let before = before, _fileIdentity(of: url, expectedSHA256: expectedSHA256) == before {
+        let cached = verifiedFiles[key]
+        verifiedFilesLock.unlock()
+        return cached == identity
+    }
+
+    /// Caches a success only if the file did not change during hashing; anything else evicts the entry.
+    private static func _recordVerification(key: String, isValid: Bool, before: FileIdentity?, url: URL, expectedSHA256: String) {
+        verifiedFilesLock.lock()
+        if isValid, let before = before, _fileIdentity(of: url, expectedSHA256: expectedSHA256) == before {
             verifiedFiles[key] = before
         } else {
             verifiedFiles.removeValue(forKey: key)
         }
         verifiedFilesLock.unlock()
-        return result
     }
 
     public static func verifyKnownModelIntegrityIfMatched(at path: String) -> (isValid: Bool, error: String?) {
@@ -712,18 +745,23 @@ public final class AudioTranscriber {
         case .whisper:
             return _verifyFileIntegrityMemoized(at: URL(fileURLWithPath: path), expectedSize: model.expectedSizeBytes, expectedSHA256: model.sha256)
         case .asr4all:
-            let baseURL = URL(fileURLWithPath: path, isDirectory: true)
-            for file in model.bundleFiles {
-                let fileURL = baseURL.appendingPathComponent(file.relativePath)
-                let check = _verifyFileIntegrityMemoized(at: fileURL, expectedSize: file.expectedSizeBytes, expectedSHA256: file.sha256)
-                if !check.isValid {
-                    return check
-                }
-            }
-            return (true, nil)
+            return _verifyBundleIntegrity(of: model, at: path)
         }
     }
-    
+
+    /// Verifies every file of an ASR4ALL bundle, returning the first failure.
+    private static func _verifyBundleIntegrity(of model: ModelInfo, at path: String) -> (isValid: Bool, error: String?) {
+        let baseURL = URL(fileURLWithPath: path, isDirectory: true)
+        for file in model.bundleFiles {
+            let fileURL = baseURL.appendingPathComponent(file.relativePath)
+            let check = _verifyFileIntegrityMemoized(at: fileURL, expectedSize: file.expectedSizeBytes, expectedSHA256: file.sha256)
+            if !check.isValid {
+                return check
+            }
+        }
+        return (true, nil)
+    }
+
     private func _freeActiveStreamUnlocked() {
         stateLock.lock()
         let oldStream = activeAsr4allStream
@@ -736,13 +774,17 @@ public final class AudioTranscriber {
         }
     }
     
-    private func _freeAllContextsUnlocked() {
-        _freeActiveStreamUnlocked()
+    private func _freeWhisperContextUnlocked() {
         if let ctx = context {
             whisper_free(ctx)
             context = nil
             currentModelPath = nil
         }
+    }
+
+    private func _freeAllContextsUnlocked() {
+        _freeActiveStreamUnlocked()
+        _freeWhisperContextUnlocked()
         stateLock.lock()
         let oldAsrCtx = asr4allContext
         asr4allContext = nil
@@ -752,51 +794,185 @@ public final class AudioTranscriber {
             asr4all_free(asrCtx)
         }
     }
-    
+
+    // MARK: - Pure decision helpers (engine-independent, unit-tested)
+
+    /// Returns `value`, or throws `error` when it is nil.
+    static func _require<T>(_ value: T?, orThrow error: Error) throws -> T {
+        guard let value = value else { throw error }
+        return value
+    }
+
+    /// Throws `error` when `condition` holds.
+    static func _throwIf(_ condition: Bool, _ error: Error) throws {
+        if condition {
+            throw error
+        }
+    }
+
+    /// A model context must be (re)loaded unless one is loaded for exactly `requestedPath`.
+    static func needsModelLoad(hasContext: Bool, currentPath: String?, requestedPath: String) -> Bool {
+        return !hasContext || currentPath != requestedPath
+    }
+
+    /// The incremental stream is rebuilt on request, when none exists, or when it belongs to another model.
+    static func shouldRestartStream(restart: Bool, hasStream: Bool, activePath: String?, requestedPath: String) -> Bool {
+        return restart || !hasStream || activePath != requestedPath
+    }
+
+    /// Converts a failed integrity check into `contextInitializationFailed`.
+    static func requireIntegrity(_ integrity: (isValid: Bool, error: String?), fallback: String) throws {
+        guard integrity.isValid else {
+            throw TranscriberError.contextInitializationFailed(integrity.error ?? fallback)
+        }
+    }
+
+    /// The NUL-terminated native error message in `errBuf`, or `fallback` when it is empty.
+    static func nativeErrorMessage(_ errBuf: [CChar], fallback: String) -> String {
+        let msg = String(cString: errBuf)
+        return msg.isEmpty ? fallback : msg
+    }
+
+    /// Picks the model for a transcription: explicit path, then the loaded model, then auto-detection.
+    static func selectModelPath(requested: String?, loadedWhisper: String?, loadedAsr4all: String?, detect: () -> String?) throws -> String {
+        return try _require(
+            requested ?? loadedWhisper ?? loadedAsr4all ?? detect(),
+            orThrow: TranscriberError.modelNotFound("No FUTO model found. Please verify an ASR4ALL or multilingual model exists in models directory.")
+        )
+    }
+
+    /// Streaming tier for one-shot ASR4ALL decoding: small chunks for short dynamic clips, wide context otherwise.
+    static func asr4allTierName(sampleCount: Int, useDynamicContext: Bool) -> String {
+        guard useDynamicContext else { return "stream_c256r32" }
+        return Double(sampleCount) / 16000.0 <= 2.5 ? "stream_c16r4" : "stream_c32r8"
+    }
+
+    /// Maps an ASR4ALL return code to cleaned text, or to cancellation (abort / rc -2) or failure (any other rc).
+    static func interpretAsr4allResult(rc: Int32, aborted: Bool, recognized: String?) throws -> String {
+        try _throwIf(aborted || rc == -2, TranscriberError.transcriptionCancelled)
+        try _throwIf(rc != 0, TranscriberError.transcriptionFailed(rc))
+        return _cleanAsr4allText(recognized ?? "")
+    }
+
+    /// True when every sample is exactly zero (no signal at all).
+    static func isDigitalSilence(_ samples: [Float]) -> Bool {
+        return samples.allSatisfy { $0 == 0 }
+    }
+
+    /// Whisper inference failed when it was aborted or returned non-zero.
+    static func whisperFailed(aborted: Bool, status: Int32) -> Bool {
+        return aborted || status != 0
+    }
+
+    /// The error reported for a failed whisper inference.
+    static func whisperFailureError(aborted: Bool, status: Int32) -> TranscriberError {
+        return aborted ? .transcriptionCancelled : .transcriptionFailed(status)
+    }
+
+    /// Language code handed to whisper: "auto" (detect) for an empty or "auto" setting.
+    static func whisperLanguageCode(_ language: String) -> String {
+        return (language.isEmpty || language.lowercased() == "auto") ? "auto" : language
+    }
+
+    /// Raw UTF-8 bytes of a whisper segment (empty for a null segment pointer).
+    static func segmentBytes(_ segPtr: UnsafePointer<CChar>?) -> [UInt8] {
+        guard let segPtr = segPtr else { return [] }
+        return Array(UnsafeBufferPointer(start: UnsafeRawPointer(segPtr).assumingMemoryBound(to: UInt8.self), count: strlen(segPtr)))
+    }
+
+    /// Issue 8 Fix: Strip [BLANK_AUDIO]-style annotations and do NOT inject diagnostic messages
+    /// into recognized output text. Silent audio returns empty text so it never pastes into apps.
+    /// Also drop U+FFFD replacement chars left by incomplete UTF-8 sequences when decoding
+    /// stops mid-character (shows up as garbage symbols at the end of the text).
+    static func _cleanWhisperText(_ recognized: String) -> String {
+        return recognized
+            .replacingOccurrences(of: "\\[[^\\]]*\\]", with: "", options: .regularExpression)
+            .replacingOccurrences(of: "\u{FFFD}", with: "")
+            .replacingOccurrences(of: "\\s{2,}", with: " ", options: .regularExpression)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// Real-time factor of an inference (0 for a zero-length clip).
+    static func realTimeFactor(elapsedMs: Double, durationSec: Double) -> Double {
+        return durationSec > 0 ? (elapsedMs / 1000.0) / durationSec : 0.0
+    }
+
+    /// Milliseconds elapsed since `start`.
+    static func _elapsedMs(since start: DispatchTime) -> Double {
+        return Double(DispatchTime.now().uptimeNanoseconds - start.uptimeNanoseconds) / 1_000_000.0
+    }
+
+    /// Assembles a transcription result; silence is an empty cleaned text.
+    static func makeResult(text: String, originalDurationSec: Double, trimmedDurationSec: Double,
+                           elapsedMs: Double, audioContextSize: Int, modelPath: String) -> TranscriptionResult {
+        return TranscriptionResult(
+            text: text,
+            originalDurationSec: originalDurationSec,
+            processedDurationSec: trimmedDurationSec,
+            inferenceDurationMs: elapsedMs,
+            realTimeFactor: realTimeFactor(elapsedMs: elapsedMs, durationSec: originalDurationSec),
+            audioContextSize: audioContextSize,
+            modelPath: modelPath,
+            modelName: URL(fileURLWithPath: modelPath).lastPathComponent,
+            isSilence: text.isEmpty
+        )
+    }
+
+    /// Subsystem E: Bind thread count to physical cores on Intel to prevent hyperthreading cache thrashing
+    static var inferenceThreadCount: Int32 {
+        return Int32(min(8, max(1, physicalCoreCount)))
+    }
+
+    // MARK: - Model loading
+
+    /// Checks that a whisper model file exists and, when its name is known, matches its size and SHA-256.
+    static func validateWhisperModel(at path: String) throws {
+        try _throwIf(!FileManager.default.fileExists(atPath: path), TranscriberError.modelNotFound(path))
+        try requireIntegrity(verifyKnownModelIntegrityIfMatched(at: path), fallback: "Model integrity check failed")
+    }
+
+    /// Checks that `path` is an ASR4ALL bundle and, when its name is known, that every file is intact.
+    static func validateAsr4allBundle(at path: String) throws {
+        try _throwIf(!isAsr4allBundle(at: path), TranscriberError.modelNotFound(path))
+        try requireIntegrity(verifyKnownModelIntegrityIfMatched(at: path), fallback: "ASR4ALL bundle integrity check failed")
+    }
+
     private func _loadModelUnlocked(at path: String) throws {
-        if context != nil && currentModelPath == path {
+        guard Self.needsModelLoad(hasContext: context != nil, currentPath: currentModelPath, requestedPath: path) else {
             return // Already loaded
         }
         _freeAllContextsUnlocked()
-        
-        guard FileManager.default.fileExists(atPath: path) else {
-            throw TranscriberError.modelNotFound(path)
-        }
-        let integrity = Self.verifyKnownModelIntegrityIfMatched(at: path)
-        guard integrity.isValid else {
-            throw TranscriberError.contextInitializationFailed(integrity.error ?? "Model integrity check failed")
-        }
-        
+        try Self.validateWhisperModel(at: path)
+
         var cparams = whisper_context_default_params()
         cparams.use_gpu = false
         cparams.flash_attn = false
-        
-        guard let newCtx = whisper_init_from_file_with_params(path, cparams) else {
-            throw TranscriberError.contextInitializationFailed("whisper_init_from_file_with_params returned null for \(path)")
-        }
-        self.context = newCtx
+
+        self.context = try Self._require(
+            whisper_init_from_file_with_params(path, cparams),
+            orThrow: TranscriberError.contextInitializationFailed("whisper_init_from_file_with_params returned null for \(path)")
+        )
         self.currentModelPath = path
     }
-    
+
     private func _loadAsr4allUnlocked(at path: String, threads: Int32) throws {
-        if asr4allContext != nil && currentAsr4allPath == path {
+        guard Self.needsModelLoad(hasContext: asr4allContext != nil, currentPath: currentAsr4allPath, requestedPath: path) else {
             return
         }
         _freeAllContextsUnlocked()
-        
-        guard Self.isAsr4allBundle(at: path) else {
-            throw TranscriberError.modelNotFound(path)
-        }
-        let integrity = Self.verifyKnownModelIntegrityIfMatched(at: path)
-        guard integrity.isValid else {
-            throw TranscriberError.contextInitializationFailed(integrity.error ?? "ASR4ALL bundle integrity check failed")
-        }
-        
+        try Self.validateAsr4allBundle(at: path)
+
         var errBuf = [CChar](repeating: 0, count: 512)
-        guard let newCtx = asr4all_init(path, threads, &errBuf, errBuf.count) else {
-            let msg = String(cString: errBuf)
-            throw TranscriberError.contextInitializationFailed(msg.isEmpty ? "asr4all_init failed for \(path)" : msg)
-        }
+        let created = asr4all_init(path, threads, &errBuf, errBuf.count)
+        let newCtx = try Self._require(
+            created,
+            orThrow: TranscriberError.contextInitializationFailed(Self.nativeErrorMessage(errBuf, fallback: "asr4all_init failed for \(path)"))
+        )
+        _installAsr4allContext(newCtx, path: path)
+    }
+
+    /// Publishes a freshly created ASR4ALL context, aborting it at once if a cancellation is already pending.
+    private func _installAsr4allContext(_ newCtx: OpaquePointer, path: String) {
         stateLock.lock()
         if self.isAborted {
             asr4all_abort(newCtx)
@@ -805,7 +981,13 @@ public final class AudioTranscriber {
         self.currentAsr4allPath = path
         stateLock.unlock()
     }
-    
+
+    /// Loads (if needed) the ASR4ALL bundle at `modelPath` and returns its context.
+    private func _ensureAsr4allContextUnlocked(modelPath: String, threads: Int32) throws -> OpaquePointer {
+        try self._loadAsr4allUnlocked(at: modelPath, threads: threads)
+        return try Self._require(asr4allContext, orThrow: TranscriberError.contextInitializationFailed("No active ASR4ALL context"))
+    }
+
     /// Peak-normalizes quiet input so low-gain microphones produce usable log-mel features.
     /// Gain is capped to avoid amplifying pure background noise into phantom speech.
     static func normalizeGain(_ samples: [Float], targetPeak: Float = 0.9, maxGain: Float = 10.0) -> [Float] {
@@ -824,6 +1006,24 @@ public final class AudioTranscriber {
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    // MARK: - Transcription
+
+    /// Rejects work minted with a stale generation token, clearing the abort flag otherwise.
+    private func _requireGeneration(_ expectedGeneration: UInt64) throws {
+        guard self.resetAbort(ifMatchingGeneration: expectedGeneration) else {
+            throw TranscriberError.transcriptionCancelled
+        }
+    }
+
+    /// With a generation token, admits only matching work; without one, rejects work while aborted.
+    private func _admit(expectedGeneration: UInt64?) throws {
+        if let expectedGen = expectedGeneration {
+            try _requireGeneration(expectedGen)
+        } else {
+            try Self._throwIf(self.isAborted, TranscriberError.transcriptionCancelled)
+        }
+    }
+
     /// Transcribes audio samples using FUTO Whisper ACFT or ASR4ALL ONNX models without translation.
     public func transcribe(audioData: AudioData,
                            modelPath: String? = nil,
@@ -831,33 +1031,29 @@ public final class AudioTranscriber {
                            language: String = "auto",
                            expectedGeneration: UInt64? = nil) throws -> TranscriptionResult {
         return try queue.sync {
-            if let expectedGen = expectedGeneration {
-                guard self.resetAbort(ifMatchingGeneration: expectedGen) else {
-                    throw TranscriberError.transcriptionCancelled
-                }
-            } else if self.isAborted {
-                throw TranscriberError.transcriptionCancelled
-            }
-            
-            let activeModelPath: String
-            if let customPath = modelPath {
-                activeModelPath = customPath
-            } else if let cached = currentModelPath ?? currentAsr4allPath {
-                activeModelPath = cached
-            } else if let detected = AudioTranscriber.resolveModelPath() {
-                activeModelPath = detected
-            } else {
-                throw TranscriberError.modelNotFound("No FUTO model found. Please verify an ASR4ALL or multilingual model exists in models directory.")
-            }
-            
-            guard !audioData.samples.isEmpty else {
-                throw TranscriberError.emptyAudio
+            try self._admit(expectedGeneration: expectedGeneration)
+            let activeModelPath = try Self.selectModelPath(
+                requested: modelPath,
+                loadedWhisper: self.currentModelPath,
+                loadedAsr4all: self.currentAsr4allPath,
+                detect: { AudioTranscriber.resolveModelPath() }
+            )
+            try Self._throwIf(audioData.samples.isEmpty, TranscriberError.emptyAudio)
+            // Issue 8: pure digital silence (e.g. a muted input) holds no speech, and whisper hallucinates
+            // words such as "you" on all-zero input, so it is reported as silence without running inference.
+            if Self.isDigitalSilence(audioData.samples) {
+                return Self.makeResult(
+                    text: "",
+                    originalDurationSec: audioData.originalDurationSec,
+                    trimmedDurationSec: audioData.trimmedDurationSec,
+                    elapsedMs: 0,
+                    audioContextSize: 0,
+                    modelPath: activeModelPath
+                )
             }
             let samples = AudioTranscriber.normalizeGain(audioData.samples)
-            
-            // Subsystem E: Bind thread count to physical cores on Intel to prevent hyperthreading cache thrashing
-            let threads = Int32(min(8, max(1, AudioTranscriber.physicalCoreCount)))
-            
+            let threads = Self.inferenceThreadCount
+
             if AudioTranscriber.isAsr4allBundle(at: activeModelPath) {
                 return try self._transcribeAsr4allUnlocked(
                     samples: samples,
@@ -867,129 +1063,90 @@ public final class AudioTranscriber {
                     threads: threads
                 )
             }
-            
-            if context == nil || currentModelPath != activeModelPath {
-                try self._loadModelUnlocked(at: activeModelPath)
-            }
-            guard let ctx = context else {
-                throw TranscriberError.contextInitializationFailed("No active context")
-            }
-            
-            let dur = Double(samples.count) / 16000.0
-            let isLongAudio = dur > 30.0
-            
-            // Issue 6 Fix:
-            // For utterances <= 30s, dynamic audio context shrinks the encoder compute window to match actual duration.
-            // For continuous utterances > 30s, targetCtx is set to 0 (full 30s context) and single_segment is false,
-            // enabling whisper.cpp standard multi-segment sliding window processing so trailing audio is not truncated.
-            let targetCtx: Int32
-            if useDynamicContext && !isLongAudio {
-                // Round up and add a safety margin: truncating to exactly dur*50 drops the final
-                // encoder frames, which clips the last word of the utterance.
-                targetCtx = Int32(min(1500, max(64, Int((dur * 50.0).rounded(.up)) + 32)))
-            } else {
-                targetCtx = 0 // whisper.cpp default: standard 30s context window
-            }
-            
-            var wparams = whisper_full_default_params(WHISPER_SAMPLING_GREEDY)
-            wparams.print_realtime = false
-            wparams.print_progress = false
-            wparams.print_timestamps = false
-            wparams.print_special = false
-            wparams.translate = false
-            wparams.n_threads = threads
-            wparams.no_context = true
-            wparams.single_segment = !isLongAudio
-            wparams.audio_ctx = targetCtx
-            // Suppress non-speech tokens (♪, *, brackets, etc.) that show up as stray symbols
-            wparams.suppress_nst = true
-            
-            // Issue 5 Fix: Hook ggml_abort_callback with atomic reads to enable instant race-free cancellation
-            if self.isAborted {
-                throw TranscriberError.transcriptionCancelled
-            }
-            wparams.abort_callback = { userData in
-                guard let ptr = userData?.assumingMemoryBound(to: Int32.self) else { return false }
-                return asr4all_atomic_load_i32(ptr) != 0
-            }
-            wparams.abort_callback_user_data = UnsafeMutableRawPointer(self.abortFlagPtr)
-            
-            let resolvedLang: String? = (language.isEmpty || language.lowercased() == "auto") ? nil : language
-            
-            let start = DispatchTime.now()
-            var status: Int32 = 0
-            
-            if let lang = resolvedLang {
-                status = lang.withCString { langPtr in
-                    wparams.language = langPtr
-                    return samples.withUnsafeBufferPointer { buf in
-                        whisper_full(ctx, wparams, buf.baseAddress, Int32(buf.count))
-                    }
-                }
-            } else {
-                status = "auto".withCString { autoPtr in
-                    wparams.language = autoPtr
-                    return samples.withUnsafeBufferPointer { buf in
-                        whisper_full(ctx, wparams, buf.baseAddress, Int32(buf.count))
-                    }
-                }
-            }
-            
-            let elapsedMs = Double(DispatchTime.now().uptimeNanoseconds - start.uptimeNanoseconds) / 1_000_000.0
-            
-            if self.isAborted || status != 0 {
-                // Free corrupted or partially-evaluated context so subsequent calls re-initialize cleanly
-                if let ctx = self.context {
-                    whisper_free(ctx)
-                    self.context = nil
-                    self.currentModelPath = nil
-                }
-                if self.isAborted {
-                    throw TranscriberError.transcriptionCancelled
-                }
-                throw TranscriberError.transcriptionFailed(status)
-            }
-            
-            let nSegments = whisper_full_n_segments(ctx)
-            // Concatenate raw bytes across segments before decoding so multi-byte UTF-8
-            // characters split across segment boundaries are reassembled correctly.
-            var recognizedBytes: [UInt8] = []
-            for i in 0..<nSegments {
-                if let segPtr = whisper_full_get_segment_text(ctx, i) {
-                    recognizedBytes.append(contentsOf: UnsafeBufferPointer(start: UnsafeRawPointer(segPtr).assumingMemoryBound(to: UInt8.self), count: strlen(segPtr)))
-                }
-            }
-            let recognized = String(decoding: recognizedBytes, as: UTF8.self)
-
-            // Issue 8 Fix: Strip [BLANK_AUDIO]-style annotations and do NOT inject diagnostic messages
-            // into recognized output text. Silent audio returns empty text so it never pastes into apps.
-            // Also drop U+FFFD replacement chars left by incomplete UTF-8 sequences when decoding
-            // stops mid-character (shows up as garbage symbols at the end of the text).
-            let cleanText = recognized
-                .replacingOccurrences(of: "\\[[^\\]]*\\]", with: "", options: .regularExpression)
-                .replacingOccurrences(of: "\u{FFFD}", with: "")
-                .replacingOccurrences(of: "\\s{2,}", with: " ", options: .regularExpression)
-                .trimmingCharacters(in: .whitespacesAndNewlines)
-            
-            let isSilence = cleanText.isEmpty
-            let audioDur = audioData.originalDurationSec
-            let rtf = audioDur > 0 ? (elapsedMs / 1000.0) / audioDur : 0.0
-            let modelName = URL(fileURLWithPath: activeModelPath).lastPathComponent
-            
-            return TranscriptionResult(
-                text: cleanText,
-                originalDurationSec: audioDur,
-                processedDurationSec: audioData.trimmedDurationSec,
-                inferenceDurationMs: elapsedMs,
-                realTimeFactor: rtf,
-                audioContextSize: Int(targetCtx),
+            return try self._transcribeWhisperUnlocked(
+                samples: samples,
+                audioData: audioData,
                 modelPath: activeModelPath,
-                modelName: modelName,
-                isSilence: isSilence
+                useDynamicContext: useDynamicContext,
+                language: language,
+                threads: threads
             )
         }
     }
-    
+
+    /// Whisper decoding parameters: greedy, no translation/printing, single context, non-speech suppressed.
+    private static func _whisperParams(threads: Int32, window: (audioContext: Int32, singleSegment: Bool)) -> whisper_full_params {
+        var wparams = whisper_full_default_params(WHISPER_SAMPLING_GREEDY)
+        wparams.print_realtime = false
+        wparams.print_progress = false
+        wparams.print_timestamps = false
+        wparams.print_special = false
+        wparams.translate = false
+        wparams.n_threads = threads
+        wparams.no_context = true
+        wparams.single_segment = window.singleSegment
+        wparams.audio_ctx = window.audioContext
+        // Suppress non-speech tokens (♪, *, brackets, etc.) that show up as stray symbols
+        wparams.suppress_nst = true
+        return wparams
+    }
+
+    /// Frees a context left corrupted by an aborted or failed whisper_full so the next call re-initializes it.
+    private func _handleWhisperStatus(_ status: Int32) throws {
+        guard Self.whisperFailed(aborted: self.isAborted, status: status) else { return }
+        _freeWhisperContextUnlocked()
+        throw Self.whisperFailureError(aborted: self.isAborted, status: status)
+    }
+
+    private func _transcribeWhisperUnlocked(
+        samples: [Float],
+        audioData: AudioData,
+        modelPath activeModelPath: String,
+        useDynamicContext: Bool,
+        language: String,
+        threads: Int32
+    ) throws -> TranscriptionResult {
+        try self._loadModelUnlocked(at: activeModelPath)
+        let ctx = try Self._require(context, orThrow: TranscriberError.contextInitializationFailed("No active context"))
+
+        let window = AudioTranscriber.whisperWindow(sampleCount: samples.count, useDynamicContext: useDynamicContext)
+        var wparams = Self._whisperParams(threads: threads, window: window)
+
+        // Issue 5 Fix: Hook ggml_abort_callback with atomic reads to enable instant race-free cancellation
+        try Self._throwIf(self.isAborted, TranscriberError.transcriptionCancelled)
+        wparams.abort_callback = { userData in
+            guard let ptr = userData?.assumingMemoryBound(to: Int32.self) else { return false }
+            return asr4all_atomic_load_i32(ptr) != 0
+        }
+        wparams.abort_callback_user_data = UnsafeMutableRawPointer(self.abortFlagPtr)
+
+        let start = DispatchTime.now()
+        let status: Int32 = Self.whisperLanguageCode(language).withCString { langPtr in
+            wparams.language = langPtr
+            return samples.withUnsafeBufferPointer { buf in
+                whisper_full(ctx, wparams, buf.baseAddress, Int32(buf.count))
+            }
+        }
+        let elapsedMs = Self._elapsedMs(since: start)
+        try _handleWhisperStatus(status)
+
+        // Concatenate raw bytes across segments before decoding so multi-byte UTF-8
+        // characters split across segment boundaries are reassembled correctly.
+        let recognizedBytes = (0..<whisper_full_n_segments(ctx)).flatMap { i in
+            Self.segmentBytes(whisper_full_get_segment_text(ctx, i))
+        }
+        let recognized = String(decoding: recognizedBytes, as: UTF8.self)
+
+        return Self.makeResult(
+            text: Self._cleanWhisperText(recognized),
+            originalDurationSec: audioData.originalDurationSec,
+            trimmedDurationSec: audioData.trimmedDurationSec,
+            elapsedMs: elapsedMs,
+            audioContextSize: Int(window.audioContext),
+            modelPath: activeModelPath
+        )
+    }
+
     private func _transcribeAsr4allUnlocked(
         samples: [Float],
         audioData: AudioData,
@@ -997,33 +1154,15 @@ public final class AudioTranscriber {
         useDynamicContext: Bool,
         threads: Int32
     ) throws -> TranscriptionResult {
-        if self.isAborted {
-            throw TranscriberError.transcriptionCancelled
-        }
-        
-        if asr4allContext == nil || currentAsr4allPath != modelPath {
-            try self._loadAsr4allUnlocked(at: modelPath, threads: threads)
-        }
-        guard let ctx = asr4allContext else {
-            throw TranscriberError.contextInitializationFailed("No active ASR4ALL context")
-        }
-        
-        if self.isAborted {
-            throw TranscriberError.transcriptionCancelled
-        }
-        
-        let dur = Double(samples.count) / 16000.0
-        let tierName: String
-        if useDynamicContext {
-            tierName = dur <= 2.5 ? "stream_c16r4" : "stream_c32r8"
-        } else {
-            tierName = "stream_c256r32"
-        }
-        
+        try Self._throwIf(self.isAborted, TranscriberError.transcriptionCancelled)
+        let ctx = try self._ensureAsr4allContextUnlocked(modelPath: modelPath, threads: threads)
+        try Self._throwIf(self.isAborted, TranscriberError.transcriptionCancelled)
+
+        let tierName = Self.asr4allTierName(sampleCount: samples.count, useDynamicContext: useDynamicContext)
         var outTextPtr: UnsafeMutablePointer<CChar>? = nil
         var outWindowSamples: Int32 = 0
         var errBuf = [CChar](repeating: 0, count: 512)
-        
+
         let start = DispatchTime.now()
         let rc = samples.withUnsafeBufferPointer { buf in
             asr4all_transcribe(
@@ -1038,111 +1177,72 @@ public final class AudioTranscriber {
                 errBuf.count
             )
         }
-        let elapsedMs = Double(DispatchTime.now().uptimeNanoseconds - start.uptimeNanoseconds) / 1_000_000.0
-        
-        if self.isAborted || rc == -2 {
-            if let ptr = outTextPtr {
-                asr4all_free_string(ptr)
-            }
-            throw TranscriberError.transcriptionCancelled
-        }
-        if rc != 0 {
-            if let ptr = outTextPtr {
-                asr4all_free_string(ptr)
-            }
-            throw TranscriberError.transcriptionFailed(rc)
-        }
-        
-        let recognized: String
-        if let ptr = outTextPtr {
-            recognized = String(cString: ptr)
-            asr4all_free_string(ptr)
-        } else {
-            recognized = ""
-        }
-        
-        let cleanText = Self._cleanAsr4allText(recognized)
-        
-        let isSilence = cleanText.isEmpty
-        let audioDur = audioData.originalDurationSec
-        let rtf = audioDur > 0 ? (elapsedMs / 1000.0) / audioDur : 0.0
-        let modelName = URL(fileURLWithPath: modelPath).lastPathComponent
-        
-        return TranscriptionResult(
+        let elapsedMs = Self._elapsedMs(since: start)
+        let cleanText = try self._decodeAsr4allResult(rc: rc, outTextPtr: outTextPtr)
+
+        return Self.makeResult(
             text: cleanText,
-            originalDurationSec: audioDur,
-            processedDurationSec: audioData.trimmedDurationSec,
-            inferenceDurationMs: elapsedMs,
-            realTimeFactor: rtf,
+            originalDurationSec: audioData.originalDurationSec,
+            trimmedDurationSec: audioData.trimmedDurationSec,
+            elapsedMs: elapsedMs,
             audioContextSize: Int(outWindowSamples / 640),
-            modelPath: modelPath,
-            modelName: modelName,
-            isSilence: isSilence
+            modelPath: modelPath
         )
     }
-    
+
     /// Releases any in-flight incremental ASR4ALL stream asynchronously on the transcriber serial queue.
     public func cancelAsr4allStreamAsync() {
         queue.async {
             self._freeActiveStreamUnlocked()
         }
     }
-    
+
+    /// Takes ownership of a native result string: reads it, frees it, and maps `rc` to text or an error.
     private func _decodeAsr4allResult(
         rc: Int32,
         outTextPtr: UnsafeMutablePointer<CChar>?
     ) throws -> String {
-        if self.isAborted || rc == -2 {
-            if let ptr = outTextPtr {
-                asr4all_free_string(ptr)
-            }
-            throw TranscriberError.transcriptionCancelled
-        }
-        if rc != 0 {
-            if let ptr = outTextPtr {
-                asr4all_free_string(ptr)
-            }
-            throw TranscriberError.transcriptionFailed(rc)
-        }
-        let recognized: String
-        if let ptr = outTextPtr {
-            recognized = String(cString: ptr)
-            asr4all_free_string(ptr)
-        } else {
-            recognized = ""
-        }
-        return Self._cleanAsr4allText(recognized)
+        let aborted = self.isAborted
+        let recognized = outTextPtr.map { String(cString: $0) }
+        _ = outTextPtr.map { asr4all_free_string($0) }
+        return try Self.interpretAsr4allResult(rc: rc, aborted: aborted, recognized: recognized)
     }
-    
+
     private func _ensureActiveStreamLocked(
         modelPath: String,
         tierName: String,
         restart: Bool,
         threads: Int32
     ) throws -> OpaquePointer {
-        if asr4allContext == nil || currentAsr4allPath != modelPath {
-            try self._loadAsr4allUnlocked(at: modelPath, threads: threads)
+        let ctx = try self._ensureAsr4allContextUnlocked(modelPath: modelPath, threads: threads)
+        guard Self.shouldRestartStream(
+            restart: restart,
+            hasStream: activeAsr4allStream != nil,
+            activePath: activeStreamPath,
+            requestedPath: modelPath
+        ) else {
+            return activeAsr4allStream!
         }
-        guard let ctx = asr4allContext else {
-            throw TranscriberError.contextInitializationFailed("No active ASR4ALL context")
-        }
-        if restart || activeAsr4allStream == nil || activeStreamPath != modelPath {
-            _freeActiveStreamUnlocked()
-            var errBuf = [CChar](repeating: 0, count: 512)
-            guard let stream = asr4all_stream_begin(ctx, tierName, true, &errBuf, errBuf.count) else {
-                let msg = String(cString: errBuf)
-                throw TranscriberError.contextInitializationFailed(msg.isEmpty ? "asr4all_stream_begin failed" : msg)
-            }
-            stateLock.lock()
-            activeAsr4allStream = stream
-            activeStreamPath = modelPath
-            activeStreamSampleOffset = 0
-            stateLock.unlock()
-            return stream
-        }
-        return activeAsr4allStream!
+        return try _beginStreamUnlocked(ctx: ctx, modelPath: modelPath, tierName: tierName)
     }
-    
+
+    /// Replaces the active incremental stream with a fresh one for `modelPath`.
+    private func _beginStreamUnlocked(ctx: OpaquePointer, modelPath: String, tierName: String) throws -> OpaquePointer {
+        _freeActiveStreamUnlocked()
+        var errBuf = [CChar](repeating: 0, count: 512)
+        let begun = asr4all_stream_begin(ctx, tierName, true, &errBuf, errBuf.count)
+        let stream = try Self._require(
+            begun,
+            orThrow: TranscriberError.contextInitializationFailed(Self.nativeErrorMessage(errBuf, fallback: "asr4all_stream_begin failed"))
+        )
+        stateLock.lock()
+        activeAsr4allStream = stream
+        activeStreamPath = modelPath
+        activeStreamSampleOffset = 0
+        stateLock.unlock()
+        return stream
+    }
+
     /// Feeds only newly captured PCM samples (since the last committed stream offset) into the stateful
     /// ONNX ASR4ALL stream and returns the updated transcript preview in O(delta) time per tick.
     public func stepAsr4allStream(
@@ -1153,22 +1253,19 @@ public final class AudioTranscriber {
         sampleSliceProvider: (_ fromOffset: Int) -> [Float]
     ) throws -> (text: String, windowSamples: Int) {
         return try queue.sync {
-            guard self.resetAbort(ifMatchingGeneration: expectedGeneration) else {
-                throw TranscriberError.transcriptionCancelled
-            }
-            let threads = Int32(min(8, max(1, AudioTranscriber.physicalCoreCount)))
+            try self._requireGeneration(expectedGeneration)
             let stream = try self._ensureActiveStreamLocked(
                 modelPath: modelPath,
                 tierName: tierName,
                 restart: restartStream,
-                threads: threads
+                threads: Self.inferenceThreadCount
             )
-            
+
             let newSamples = sampleSliceProvider(self.activeStreamSampleOffset)
             var outTextPtr: UnsafeMutablePointer<CChar>? = nil
             var outWindowSamples: Int32 = 0
             var errBuf = [CChar](repeating: 0, count: 512)
-            
+
             let rc: Int32 = newSamples.withUnsafeBufferPointer { buf in
                 asr4all_stream_step(
                     stream,
@@ -1180,7 +1277,7 @@ public final class AudioTranscriber {
                     errBuf.count
                 )
             }
-            
+
             do {
                 let text = try self._decodeAsr4allResult(rc: rc, outTextPtr: outTextPtr)
                 self.activeStreamSampleOffset += newSamples.count
@@ -1191,7 +1288,27 @@ public final class AudioTranscriber {
             }
         }
     }
-    
+
+    /// Feeds `trailingSamples` (if any) into `stream`, advancing the committed offset on success.
+    private func _feedTrailingSamplesUnlocked(_ trailingSamples: [Float], stream: OpaquePointer, outWindowSamples: inout Int32) throws {
+        guard !trailingSamples.isEmpty else { return }
+        var stepTextPtr: UnsafeMutablePointer<CChar>? = nil
+        var errBuf = [CChar](repeating: 0, count: 512)
+        let stepRc: Int32 = trailingSamples.withUnsafeBufferPointer { buf in
+            asr4all_stream_step(
+                stream,
+                buf.baseAddress,
+                buf.count,
+                &stepTextPtr,
+                &outWindowSamples,
+                &errBuf,
+                errBuf.count
+            )
+        }
+        _ = try self._decodeAsr4allResult(rc: stepRc, outTextPtr: stepTextPtr)
+        self.activeStreamSampleOffset += trailingSamples.count
+    }
+
     /// Feeds remaining trailing samples and flushes right-context padding + PCEC end-of-utterance,
     /// freeing the active stream regardless of outcome.
     public func finishAsr4allStream(
@@ -1206,40 +1323,24 @@ public final class AudioTranscriber {
             defer {
                 self._freeActiveStreamUnlocked()
             }
-            guard self.resetAbort(ifMatchingGeneration: expectedGeneration) else {
-                throw TranscriberError.transcriptionCancelled
-            }
-            let threads = Int32(min(8, max(1, AudioTranscriber.physicalCoreCount)))
+            try self._requireGeneration(expectedGeneration)
             let stream = try self._ensureActiveStreamLocked(
                 modelPath: modelPath,
                 tierName: tierName,
                 restart: false,
-                threads: threads
+                threads: Self.inferenceThreadCount
             )
-            
+
             let start = DispatchTime.now()
-            let trailingSamples = sampleSliceProvider(self.activeStreamSampleOffset)
             var outWindowSamples: Int32 = 0
-            var errBuf = [CChar](repeating: 0, count: 512)
-            
-            if !trailingSamples.isEmpty {
-                var stepTextPtr: UnsafeMutablePointer<CChar>? = nil
-                let stepRc: Int32 = trailingSamples.withUnsafeBufferPointer { buf in
-                    asr4all_stream_step(
-                        stream,
-                        buf.baseAddress,
-                        buf.count,
-                        &stepTextPtr,
-                        &outWindowSamples,
-                        &errBuf,
-                        errBuf.count
-                    )
-                }
-                _ = try self._decodeAsr4allResult(rc: stepRc, outTextPtr: stepTextPtr)
-                self.activeStreamSampleOffset += trailingSamples.count
-            }
-            
+            try self._feedTrailingSamplesUnlocked(
+                sampleSliceProvider(self.activeStreamSampleOffset),
+                stream: stream,
+                outWindowSamples: &outWindowSamples
+            )
+
             var finishTextPtr: UnsafeMutablePointer<CChar>? = nil
+            var errBuf = [CChar](repeating: 0, count: 512)
             let finishRc = asr4all_stream_finish(
                 stream,
                 &finishTextPtr,
@@ -1247,21 +1348,16 @@ public final class AudioTranscriber {
                 &errBuf,
                 errBuf.count
             )
-            let elapsedMs = Double(DispatchTime.now().uptimeNanoseconds - start.uptimeNanoseconds) / 1_000_000.0
+            let elapsedMs = Self._elapsedMs(since: start)
             let cleanText = try self._decodeAsr4allResult(rc: finishRc, outTextPtr: finishTextPtr)
-            let modelName = URL(fileURLWithPath: modelPath).lastPathComponent
-            let rtf = originalDurationSec > 0 ? (elapsedMs / 1000.0) / originalDurationSec : 0.0
-            
-            return TranscriptionResult(
+
+            return Self.makeResult(
                 text: cleanText,
                 originalDurationSec: originalDurationSec,
-                processedDurationSec: trimmedDurationSec,
-                inferenceDurationMs: elapsedMs,
-                realTimeFactor: rtf,
+                trimmedDurationSec: trimmedDurationSec,
+                elapsedMs: elapsedMs,
                 audioContextSize: Int(outWindowSamples / 640),
-                modelPath: modelPath,
-                modelName: modelName,
-                isSilence: cleanText.isEmpty
+                modelPath: modelPath
             )
         }
     }

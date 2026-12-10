@@ -60,9 +60,11 @@ while IFS= read -r file; do
         test_sources+=("$file")
     fi
 done < <(find Sources/App -type f -name "*.swift" | sort)
-test_sources+=("Tests/VoiceBoyTests.swift")
+while IFS= read -r file; do
+    test_sources+=("$file")
+done < <(find Tests -type f -name "*.swift" | sort)
 
-cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/${APP_NAME,,}"
+cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/$(printf '%s' "$APP_NAME" | tr '[:upper:]' '[:lower:]')"
 sdk_file="${cache_dir}/sdk_path.tmp"
 xcrun --show-sdk-path >"$sdk_file" 2>/dev/null
 IFS= read -r sdk_path <"$sdk_file"
@@ -81,6 +83,7 @@ if [[ ! -f "$asr4all_obj" || Sources/Engine/asr4all_engine.cpp -nt "$asr4all_obj
 fi
 
 swiftc -sdk "$sdk_path" \
+    -target "$(uname -m)-apple-macos${MIN_MACOS_VERSION}" \
     -O \
     -whole-module-optimization \
     -import-objc-header Sources/BridgingHeader.h \

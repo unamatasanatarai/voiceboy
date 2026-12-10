@@ -4,6 +4,9 @@
 export APP_NAME="${APP_NAME:-VoiceBoy}"
 export BUNDLE_ID="${BUNDLE_ID:-org.futo.voiceboy}"
 export MIN_MACOS_VERSION="${MIN_MACOS_VERSION:-12.0}"
+# CPU architectures of the app binary. Default: universal (Apple Silicon + Intel, for Macs stuck on macOS 12).
+# ARCHS=arm64 make run gives a faster single-architecture build for local development.
+export ARCHS="${ARCHS:-arm64 x86_64}"
 export COPYRIGHT="${COPYRIGHT:-Copyright © $(date +%Y) FUTO. All rights reserved.}"
 export LS_UI_ELEMENT="${LS_UI_ELEMENT:-false}"
 

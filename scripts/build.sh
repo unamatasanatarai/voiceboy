@@ -8,7 +8,7 @@ cd "$project_dir"
 
 source "${script_dir}/config.sh"
 
-cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/${APP_NAME,,}"
+cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/$(printf '%s' "$APP_NAME" | tr '[:upper:]' '[:lower:]')"
 mkdir -p "$cache_dir"
 
 sdk_file="${cache_dir}/sdk_path.tmp"
@@ -27,31 +27,60 @@ if [[ ! -f "${project_dir}/deps/whisper.cpp/CMakeLists.txt" ]]; then
     git -C "${project_dir}" submodule update --init --recursive
 fi
 
-# Ensure whisper static library is ready
-whisper_lib="${project_dir}/deps/whisper.cpp/build-static/libwhisper_all.a"
-if [[ ! -f "$whisper_lib" ]]; then
-    printf '%s\n' "==> Static whisper library missing; compiling now..."
-    mkdir -p "${project_dir}/deps/whisper.cpp/build-static"
-    cmake -S "${project_dir}/deps/whisper.cpp" -B "${project_dir}/deps/whisper.cpp/build-static" \
-        -DCMAKE_BUILD_TYPE=Release \
-        -DBUILD_SHARED_LIBS=OFF \
-        -DWHISPER_BUILD_EXAMPLES=OFF \
-        -DWHISPER_BUILD_TESTS=OFF \
-        -DWHISPER_BUILD_SERVER=OFF \
-        -DGGML_METAL=OFF \
-        -DGGML_BLAS_DEFAULT=ON \
-        -DGGML_AVX=ON \
-        -DGGML_AVX2=ON \
-        -DGGML_FMA=ON \
-        -DGGML_F16C=ON
-    cmake --build "${project_dir}/deps/whisper.cpp/build-static" --config Release -j "$(sysctl -n hw.ncpu 2>/dev/null || echo 4)"
-    libtool -static -o "$whisper_lib" \
-        "${project_dir}/deps/whisper.cpp/build-static/src/libwhisper.a" \
-        "${project_dir}/deps/whisper.cpp/build-static/src/libparakeet.a" \
-        "${project_dir}/deps/whisper.cpp/build-static/ggml/src/libggml.a" \
-        "${project_dir}/deps/whisper.cpp/build-static/ggml/src/libggml-base.a" \
-        "${project_dir}/deps/whisper.cpp/build-static/ggml/src/libggml-cpu.a" \
-        "${project_dir}/deps/whisper.cpp/build-static/ggml/src/ggml-blas/libggml-blas.a"
+# Ensure the whisper static library is ready: one build per architecture, merged with lipo.
+# CPU features are pinned (GGML_NATIVE=OFF) so the binary never depends on the build machine's CPU:
+#   arm64  -> Apple M1 baseline (armv8.4-a + dotprod + fp16)
+#   x86_64 -> AVX2/FMA/F16C (every Intel Mac supported by macOS 12 except the 2013 Mac Pro)
+# ggml enables Accelerate's "new LAPACK" interface, whose symbols (cblas_sgemm$NEWLAPACK$ILP64) exist only
+# on macOS 13.3+, so the app would not even launch on macOS 12. -U (placed after CMake's -D) switches ggml back
+# to the classic cblas interface, which it only uses for cblas_sgemm with plain int arguments.
+classic_blas="-UACCELERATE_NEW_LAPACK -UACCELERATE_LAPACK_ILP64"
+whisper_src="${project_dir}/deps/whisper.cpp"
+whisper_out="${whisper_src}/build-static"
+whisper_lib="${whisper_out}/libwhisper_all.a"
+whisper_stamp="${whisper_out}/.voiceboy-config"
+whisper_config="v3 archs=${ARCHS} minos=${MIN_MACOS_VERSION}"
+stamp_content=""
+[[ -f "$whisper_stamp" ]] && stamp_content="$(cat "$whisper_stamp")"
+if [[ ! -f "$whisper_lib" || "$stamp_content" != "$whisper_config" ]]; then
+    printf '%s\n' "==> Building static whisper library (${whisper_config})..."
+    arch_libs=()
+    for arch in $ARCHS; do
+        arch_dir="${whisper_src}/build-static-${arch}"
+        if [[ "$arch" == "arm64" ]]; then
+            cpu_flags=(-DGGML_CPU_ARM_ARCH=armv8.4-a+dotprod+fp16)
+        else
+            cpu_flags=(-DGGML_AVX=ON -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON)
+        fi
+        rm -rf "$arch_dir"
+        cmake -S "$whisper_src" -B "$arch_dir" \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_ARCHITECTURES="$arch" \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET="$MIN_MACOS_VERSION" \
+            -DCMAKE_C_FLAGS="$classic_blas" \
+            -DCMAKE_CXX_FLAGS="$classic_blas" \
+            -DBUILD_SHARED_LIBS=OFF \
+            -DWHISPER_BUILD_EXAMPLES=OFF \
+            -DWHISPER_BUILD_TESTS=OFF \
+            -DWHISPER_BUILD_SERVER=OFF \
+            -DGGML_METAL=OFF \
+            -DGGML_BLAS_DEFAULT=ON \
+            -DGGML_NATIVE=OFF \
+            "${cpu_flags[@]}" >/dev/null
+        cmake --build "$arch_dir" --config Release -j "$(sysctl -n hw.ncpu 2>/dev/null || echo 4)" >/dev/null
+        libtool -static -o "${arch_dir}/libwhisper_all.a" \
+            "${arch_dir}/src/libwhisper.a" \
+            "${arch_dir}/src/libparakeet.a" \
+            "${arch_dir}/ggml/src/libggml.a" \
+            "${arch_dir}/ggml/src/libggml-base.a" \
+            "${arch_dir}/ggml/src/libggml-cpu.a" \
+            "${arch_dir}/ggml/src/ggml-blas/libggml-blas.a"
+        arch_libs+=("${arch_dir}/libwhisper_all.a")
+    done
+    rm -rf "$whisper_out"
+    mkdir -p "$whisper_out"
+    lipo -create "${arch_libs[@]}" -output "$whisper_lib"
+    printf '%s\n' "$whisper_config" >"$whisper_stamp"
 fi
 
 # Ensure ONNX Runtime (macOS universal2, minOS 11.0+) is ready for ASR4ALL models
@@ -113,7 +142,9 @@ ln -sf "libonnxruntime.${ort_version}.dylib" "${frameworks_dir}/libonnxruntime.d
 
 asr4all_obj="${build_dir}/asr4all_engine.o"
 printf '%s\n' "Compiling ASR4ALL C++ ONNX engine..."
-clang++ -std=c++17 -O3 -mmacosx-version-min="${MIN_MACOS_VERSION}" \
+arch_flags=()
+for arch in $ARCHS; do arch_flags+=(-arch "$arch"); done
+clang++ -std=c++17 -O3 -mmacosx-version-min="${MIN_MACOS_VERSION}" "${arch_flags[@]}" \
     -I "${ort_dir}/include" \
     -I Sources/Engine \
     -c Sources/Engine/asr4all_engine.cpp \
@@ -133,31 +164,41 @@ while IFS= read -r file; do
     sources+=("$file")
 done < <(find Sources/App -type f -name "*.swift" | sort)
 
-printf '%s\n' "Compiling ${app_name} v${VERSION} (Build ${BUILD_NUMBER}) (${#sources[@]} source files)..."
-swiftc -sdk "$sdk_path" \
-    -O \
-    -whole-module-optimization \
-    -Xlinker -dead_strip \
-    -import-objc-header Sources/BridgingHeader.h \
-    -I Sources/Engine \
-    -I "${ort_dir}/include" \
-    -I deps/whisper.cpp/include \
-    -I deps/whisper.cpp/ggml/include \
-    -Xlinker "$asr4all_obj" \
-    -Xlinker "$whisper_lib" \
-    -L "${ort_dir}/lib" \
-    -lonnxruntime \
-    -Xlinker -rpath -Xlinker @executable_path/../Frameworks \
-    -lc++ \
-    -framework Accelerate \
-    -framework Metal \
-    -framework MetalKit \
-    -framework Foundation \
-    -framework AVFoundation \
-    -framework Cocoa \
-    -framework Carbon \
-    "${sources[@]}" \
-    -o "${macos_dir}/${app_name}"
+printf '%s\n' "Compiling ${app_name} v${VERSION} (Build ${BUILD_NUMBER}) (${#sources[@]} source files) for ${ARCHS}, macOS ${MIN_MACOS_VERSION}+..."
+# One compile per architecture with an explicit deployment target (without -target, swiftc targets the
+# build machine's macOS version and the app refuses to launch on older systems), then merged with lipo.
+slices=()
+for arch in $ARCHS; do
+    slice="${build_dir}/${app_name}-${arch}"
+    swiftc -sdk "$sdk_path" \
+        -target "${arch}-apple-macos${MIN_MACOS_VERSION}" \
+        -O \
+        -whole-module-optimization \
+        -Xlinker -dead_strip \
+        -import-objc-header Sources/BridgingHeader.h \
+        -I Sources/Engine \
+        -I "${ort_dir}/include" \
+        -I deps/whisper.cpp/include \
+        -I deps/whisper.cpp/ggml/include \
+        -Xlinker "$asr4all_obj" \
+        -Xlinker "$whisper_lib" \
+        -L "${ort_dir}/lib" \
+        -lonnxruntime \
+        -Xlinker -rpath -Xlinker @executable_path/../Frameworks \
+        -lc++ \
+        -framework Accelerate \
+        -framework Metal \
+        -framework MetalKit \
+        -framework Foundation \
+        -framework AVFoundation \
+        -framework Cocoa \
+        -framework Carbon \
+        "${sources[@]}" \
+        -o "$slice"
+    slices+=("$slice")
+done
+lipo -create "${slices[@]}" -output "${macos_dir}/${app_name}"
+rm -f "${slices[@]}"
 
 # Also symlink CLI binary directly in build/ for easy terminal invocation
 ln -sf "${app_name}.app/Contents/MacOS/${app_name}" "${build_dir}/${app_name}"

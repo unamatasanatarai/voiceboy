@@ -128,7 +128,8 @@ else
 fi
 
 # Reverse chronological traversal so summaries read oldest to newest.
-readarray -t commit_list < <(git rev-list --reverse "$commit_range")
+commit_list=()
+while IFS= read -r commit; do commit_list+=("$commit"); done < <(git rev-list --reverse "$commit_range")
 
 ((${#commit_list[@]} > 0)) ||
     die "No commits found since the previous version tag."

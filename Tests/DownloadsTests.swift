@@ -518,6 +518,11 @@ extension VoiceBoyTests {
         assert(!AppDelegate.hasQuitAttemptExpired(lastAttempt: t0, now: t0.addingTimeInterval(1), threshold: 2), "Fresh attempt has not expired")
         assert(AppDelegate.hasQuitAttemptExpired(lastAttempt: t0, now: t0.addingTimeInterval(2), threshold: 2), "Attempt expires at the threshold")
 
+        assert(AppDelegate.shouldHideOnEscape(windowVisible: true, dictating: false, recordingShortcut: false), "Escape hides the visible window")
+        assert(!AppDelegate.shouldHideOnEscape(windowVisible: false, dictating: false, recordingShortcut: false), "Escape ignores a hidden window")
+        assert(!AppDelegate.shouldHideOnEscape(windowVisible: true, dictating: true, recordingShortcut: false), "Escape during dictation cancels instead of hiding")
+        assert(!AppDelegate.shouldHideOnEscape(windowVisible: true, dictating: false, recordingShortcut: true), "Escape while recording a shortcut cancels instead of hiding")
+
         // A delegate that never launched: no window is shown, NSApp is never terminated.
         let delegate = AppDelegate()
         delegate.showMainWindow()

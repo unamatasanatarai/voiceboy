@@ -164,13 +164,32 @@ public class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// Returns the event to pass on, or nil when Cmd+Q was consumed (prevents default immediate termination).
+    /// Returns the event to pass on, or nil when it was consumed: Cmd+Q (prevents default immediate
+    /// termination) or Escape hiding the main window.
     func handleKeyDown(_ event: NSEvent) -> NSEvent? {
+        if hideMainWindowOnEscape(event) { return nil }
         guard Self.isQuitShortcut(modifiers: event.modifierFlags, characters: event.charactersIgnoringModifiers) else { return event }
         if self.handleQuitRequest() {
             self.directQuit()
         }
         return nil
+    }
+
+    /// Bare Escape on the visible main window hides it, unless Escape is already claimed:
+    /// by the shortcut recorder (cancels recording) or by dictation (cancels dictation).
+    @discardableResult
+    func hideMainWindowOnEscape(_ event: NSEvent) -> Bool {
+        guard let win = window, event.window === win, GlobalHotkeyManager.isBareEscape(event) else { return false }
+        let recorderBusy = (win.firstResponder as? KeyboardShortcuts.RecorderCocoa)?.isRecording ?? false
+        guard Self.shouldHideOnEscape(windowVisible: win.isVisible,
+                                      dictating: AppState.shared.isRecording,
+                                      recordingShortcut: recorderBusy) else { return false }
+        win.orderOut(nil)
+        return true
+    }
+
+    static func shouldHideOnEscape(windowVisible: Bool, dictating: Bool, recordingShortcut: Bool) -> Bool {
+        windowVisible && !dictating && !recordingShortcut
     }
 
     /// Exactly Command (no Control/Option/Shift) + Q.

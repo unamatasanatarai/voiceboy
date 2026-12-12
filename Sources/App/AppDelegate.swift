@@ -179,13 +179,23 @@ public class AppDelegate: NSObject, NSApplicationDelegate {
     /// by the shortcut recorder (cancels recording) or by dictation (cancels dictation).
     @discardableResult
     func hideMainWindowOnEscape(_ event: NSEvent) -> Bool {
-        guard let win = window, event.window === win, GlobalHotkeyManager.isBareEscape(event) else { return false }
-        let recorderBusy = (win.firstResponder as? KeyboardShortcuts.RecorderCocoa)?.isRecording ?? false
+        hideMainWindow(onEscape: GlobalHotkeyManager.isBareEscape(event), from: event.window)
+    }
+
+    /// Hides the main window when `isEscape` was pressed in it (`eventWindow`) and nothing else claims Escape.
+    @discardableResult
+    func hideMainWindow(onEscape isEscape: Bool, from eventWindow: NSWindow?) -> Bool {
+        guard isEscape, let win = window, eventWindow === win else { return false }
         guard Self.shouldHideOnEscape(windowVisible: win.isVisible,
                                       dictating: AppState.shared.isRecording,
-                                      recordingShortcut: recorderBusy) else { return false }
+                                      recordingShortcut: Self.isRecordingShortcut(in: win)) else { return false }
         win.orderOut(nil)
         return true
+    }
+
+    /// True when the window's first responder is a shortcut recorder that is currently recording.
+    static func isRecordingShortcut(in win: NSWindow) -> Bool {
+        (win.firstResponder as? KeyboardShortcuts.RecorderCocoa)?.isRecording ?? false
     }
 
     static func shouldHideOnEscape(windowVisible: Bool, dictating: Bool, recordingShortcut: Bool) -> Bool {

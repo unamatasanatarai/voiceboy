@@ -539,6 +539,20 @@ extension VoiceBoyTests {
             delegate.expireQuitAttemptIfStale(now: Date().addingTimeInterval(5))
             assert(!AppState.shared.showQuitToast, "Toast hides once the window has passed")
         }
+        // Escape hides only the delegate's own visible window, and only for Escape.
+        let win = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 10, height: 10), styleMask: [.titled], backing: .buffered, defer: true)
+        win.isReleasedWhenClosed = false
+        assert(!AppDelegate.isRecordingShortcut(in: win), "A plain window is not recording a shortcut")
+        assert(!delegate.hideMainWindow(onEscape: true, from: win), "No main window: Escape does nothing")
+        delegate.window = win
+        assert(!delegate.hideMainWindow(onEscape: false, from: win), "Other keys never hide the window")
+        assert(!delegate.hideMainWindow(onEscape: true, from: nil), "Escape from another window is ignored")
+        assert(!delegate.hideMainWindow(onEscape: true, from: win), "Escape ignores a hidden main window")
+        win.orderFront(nil)
+        assert(delegate.hideMainWindow(onEscape: true, from: win), "Escape hides the visible main window")
+        assert(!win.isVisible, "The main window was ordered out")
+        delegate.window = nil
+
         assert(!delegate.handleQuitRequest(), "First quit request asks for confirmation")
         assert(delegate.handleQuitRequest(), "Second quit request within the window confirms")
         assert(!AppState.shared.showQuitToast, "Confirmed quit hides the toast")

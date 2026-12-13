@@ -42,6 +42,8 @@ extension VoiceBoyTests {
         testAppStateStopHandOff()
         testAppStateFinalPassDelivery()
         testAppStateWhisperFinalTranscript()
+        testAppStateToggleRecording()
+        testAppStateWhisperLiveStepWithRealModel()
         AppState.shared.cancelRecording()
     }
 
@@ -576,5 +578,116 @@ extension VoiceBoyTests {
         assert(threw, "AppState: final pass errors propagate")
 
         resetSession(appState)
+    }
+
+    // MARK: - toggleRecording
+
+    static func testAppStateToggleRecording() {
+        let appState = AppState.shared
+        resetSession(appState)
+
+        // Recording -> stop: the session is halted (no microphone involved: fakeLiveSession).
+        fakeLiveSession(appState)
+        appState.toggleRecording()
+        assert(!appState.isRecording, "AppState: toggleRecording while recording stops")
+        appState.cancelRecording()
+        spinMainQueue()
+
+        // Idle -> start: startRecording runs. Whatever the microphone permission and model state, the start path
+        // replaces the status line ("Recording...", "Microphone access denied" or "No speech model found").
+        resetSession(appState)
+        appState.statusMessage = "toggle-sentinel"
+        appState.toggleRecording()
+        spinMainQueue()
+        assert(appState.statusMessage != "toggle-sentinel", "AppState: toggleRecording while idle starts recording (\(appState.statusMessage))")
+        appState.cancelRecording()
+        spinMainQueue()
+        resetSession(appState)
+    }
+
+    // MARK: - Whisper live step with a real model
+
+    /// Runs the whisper live path end to end with the installed multilingual model: model resolution,
+    /// AudioTranscriber's whisper inference and status handling, and delivery to the live session.
+    /// Skipped (with a notice) when the model or jfk.wav is not on this machine.
+    static func testAppStateWhisperLiveStepWithRealModel() {
+        let modelName = "voice-input-multilingual-244.bin"
+        let jfk = URL(fileURLWithPath: FileManager.default.currentDirectoryPath + "/deps/whisper.cpp/samples/jfk.wav")
+        guard ModelLocator.resolveExactModel(named: modelName) != nil,
+              let audio = try? AudioLoader.loadAudio(from: jfk, trimSilence: false) else {
+            print("⚠️ Skipping live Whisper tests (\(modelName) or jfk.wav not present locally)")
+            return
+        }
+        let appState = AppState.shared
+        let originalModel = appState.selectedModel
+        defer {
+            appState.selectedModel = originalModel
+            resetSession(appState)
+        }
+
+        // A missing model releases the in-flight flag and transcribes nothing.
+        resetSession(appState)
+        var id = fakeLiveSession(appState)
+        appState.selectedModel = "../no-such-model.bin"
+        appState.isTranscribingChunk = true
+        appState.liveText = "unchanged"
+        appState.performWhisperLiveStep(samples: audio.samples, activeStart: 0, sessionID: id,
+                                        sessionGen: AudioTranscriber.shared.currentGeneration, language: "en")
+        spinMainQueue()
+        assert(!appState.isTranscribingChunk && appState.liveText == "unchanged",
+               "AppState: whisper live step without a model releases the flag and leaves the text")
+
+        // The real model: the live text is the transcript of the recording.
+        resetSession(appState)
+        id = fakeLiveSession(appState)
+        appState.selectedModel = modelName
+        let gen = AudioTranscriber.shared.abortAndAdvanceGeneration()
+        _ = AudioTranscriber.shared.resetAbort(ifMatchingGeneration: gen)
+        appState.isTranscribingChunk = true
+        appState.performWhisperLiveStep(samples: audio.samples, activeStart: 0, sessionID: id, sessionGen: gen, language: "en")
+        spinMainQueue()
+        let lower = appState.liveText.lowercased()
+        assert(lower.contains("fellow america") && lower.contains("country"),
+               "AppState: whisper live step transcribes jfk.wav: \(appState.liveText)")
+        assert(!appState.isTranscribingChunk && appState.lastTranscribedSampleCount == audio.samples.count,
+               "AppState: whisper live step records how much audio it covered")
+
+        // A stale generation (the session moved on) is rejected without touching the live text.
+        appState.liveText = "kept"
+        appState.isTranscribingChunk = true
+        appState.performWhisperLiveStep(samples: audio.samples, activeStart: 0, sessionID: id, sessionGen: gen &- 1, language: "en")
+        spinMainQueue()
+        assert(appState.liveText == "kept" && !appState.isTranscribingChunk,
+               "AppState: whisper live step with a stale generation is dropped")
+
+        // Aborting mid-inference: whisper stops and the call reports cancellation, not text.
+        let long = Array(repeating: audio.samples, count: 3).flatMap { $0 }
+        let longAudio = AudioData(samples: long, originalDurationSec: Double(long.count) / 16000,
+                                  trimmedDurationSec: Double(long.count) / 16000)
+        let abortGen = AudioTranscriber.shared.abortAndAdvanceGeneration()
+        _ = AudioTranscriber.shared.resetAbort(ifMatchingGeneration: abortGen)
+        let path = ModelLocator.resolveExactModel(named: modelName)!
+        var outcome: Error?
+        var finishedText: String?
+        let done = DispatchSemaphore(value: 0)
+        DispatchQueue.global(qos: .userInitiated).async {
+            do {
+                finishedText = try AudioTranscriber.shared.transcribe(audioData: longAudio, modelPath: path, language: "en",
+                                                                      expectedGeneration: abortGen).text
+            } catch {
+                outcome = error
+            }
+            done.signal()
+        }
+        // Inference of this 33 s clip takes ~45 s; 3 s in, whisper_full is certainly running (model already loaded above).
+        Thread.sleep(forTimeInterval: 3)
+        AudioTranscriber.shared.abortCurrentTranscription()
+        _ = done.wait(timeout: .now() + 120)
+        if case TranscriberError.transcriptionCancelled? = outcome as? TranscriberError {
+            assert(true, "AppState: aborting whisper mid-inference reports cancellation")
+        } else {
+            assert(false, "AppState: aborting whisper mid-inference reports cancellation (got \(String(describing: outcome)), text \(finishedText ?? "nil"))")
+        }
+        AudioTranscriber.shared.resetAbort()
     }
 }

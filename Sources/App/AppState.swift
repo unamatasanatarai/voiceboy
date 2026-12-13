@@ -521,7 +521,7 @@ public class AppState: ObservableObject {
     }
 
     /// Background: transcribes the active sliding window with the selected Whisper model.
-    private func performWhisperLiveStep(samples: [Float], activeStart: Int, sessionID: UUID, sessionGen: UInt64, language: String) {
+    func performWhisperLiveStep(samples: [Float], activeStart: Int, sessionID: UUID, sessionGen: UInt64, language: String) {
         guard let modelPath = ModelLocator.resolveModelPath(named: selectedModel) else {
             DispatchQueue.main.async { self.isTranscribingChunk = false }
             return

@@ -7,7 +7,7 @@
 # Every gate runs even when an earlier one fails, so one pass reports everything; exits 1 if any failed.
 # Usage: scripts/check.sh [--base <rev>]     (make check; default base: where the branch left master)
 #
-# Tripwire: a branch that changes the gates themselves (baselines, thresholds, gate tools, CLAUDE.md) fails
+# Tripwire: a branch that changes the gates themselves (baselines, thresholds, gate tools, Makefile, CLAUDE.md) fails
 # unless ACCEPT_GATE_CHANGES=1. Lowering the bar is the easiest way to "pass", so it needs a human's approval.
 
 set -uo pipefail
@@ -65,7 +65,7 @@ if [[ -z "$changed" ]]; then
 fi
 
 # Files that define what "passing" means.
-gate_re='^(tools/[^/]+/baseline[^/]*|tools/crap/(crap\.py|run\.sh)|tools/size/size\.py|tools/mutation/mutate\.py|tools/memsoak/|scripts/(check|coverage)\.sh|CLAUDE\.md)'
+gate_re='^(tools/[^/]+/baseline[^/]*|tools/crap/(crap\.py|run\.sh)|tools/size/size\.py|tools/mutation/mutate\.py|tools/memsoak/|scripts/(check|coverage)\.sh|Makefile|CLAUDE\.md)'
 gate_changes="$(grep -E "$gate_re" <<<"$changed" || true)"
 gate_files() {
     [[ -z "$gate_changes" ]] && return 0

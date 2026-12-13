@@ -96,7 +96,7 @@ public class AppState: ObservableObject {
     @Published public var statusMessage: String = "Press ⌥[ to dictate"
     @Published public var showQuitToast: Bool = false
 
-    private let streamer = LiveAudioStreamer()
+    let streamer = LiveAudioStreamer()  // internal: tests simulate device changes on it
     private var liveTimer: Timer?
     var isTranscribingChunk: Bool = false
     public internal(set) var activeSessionID: UUID?

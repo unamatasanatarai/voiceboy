@@ -88,7 +88,7 @@ public final class RealtimeAudioRingBuffer {
 }
 
 public final class LiveAudioStreamer {
-    private let audioEngine = AVAudioEngine()
+    let audioEngine = AVAudioEngine()  // internal: tests post configuration changes for this engine
     private(set) public var isRecording = false
     private let targetSampleRate: Double = 16000.0
 

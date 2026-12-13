@@ -176,20 +176,46 @@ struct VoiceBoyTests {
     // MARK: - Issue 3: Missing Audio Device Interruption & Route Handlers
     static func testIssue3_AudioEngineConfigurationChange() {
         print("\n[Issue 3] Testing Audio Configuration Change Notification Handling...")
-        let streamer = LiveAudioStreamer()
-        var notificationReceived = false
-        streamer.onConfigurationChange = { _ in
-            notificationReceived = true
+        func spinMain(_ seconds: Double) {
+            let until = Date().addingTimeInterval(seconds)
+            while Date() < until { RunLoop.current.run(mode: .default, before: Date().addingTimeInterval(0.01)) }
         }
-        
-        // Post mock configuration change notification
-        NotificationCenter.default.post(
-            name: .AVAudioEngineConfigurationChange,
-            object: nil
-        )
-        Thread.sleep(forTimeInterval: 0.1)
-        assert(true, "AVAudioEngineConfigurationChangeNotification processed without unhandled exception")
-        _ = notificationReceived
+        let streamer = LiveAudioStreamer()
+        var reports: [Error?] = []
+        streamer.onConfigurationChange = { reports.append($0) }
+
+        // Idle: a configuration change of its own engine is ignored (nothing to restart).
+        NotificationCenter.default.post(name: .AVAudioEngineConfigurationChange, object: streamer.audioEngine)
+        spinMain(0.2)
+        assert(reports.isEmpty, "Configuration change while idle does not restart the engine")
+
+        // Recording: needs a real input device; skipped with a notice when there is none.
+        do {
+            try streamer.start()
+        } catch {
+            print("⚠️ Skipping live configuration-change test (no usable input device: \(error))")
+            return
+        }
+        defer { streamer.stop() }
+        spinMain(0.3)
+
+        // Another engine's change is not ours.
+        NotificationCenter.default.post(name: .AVAudioEngineConfigurationChange, object: AVAudioEngine())
+        spinMain(0.2)
+        assert(reports.isEmpty, "Configuration change of another engine is ignored")
+
+        // Our engine changed (device plugged in or switched): restart and report success.
+        NotificationCenter.default.post(name: .AVAudioEngineConfigurationChange, object: streamer.audioEngine)
+        spinMain(0.5)
+        assert(reports.count == 1, "Configuration change while recording restarts the engine once (\(reports.count))")
+        assert(reports.first.map { $0 == nil } ?? false, "Restart after a configuration change succeeds: \(String(describing: reports.first ?? nil))")
+        assert(streamer.isRecording, "Streamer is still recording after the restart")
+
+        // Audio keeps flowing after the restart.
+        let before = streamer.drainSamples(since: Int.max).totalCount
+        spinMain(0.5)
+        let after = streamer.drainSamples(since: Int.max).totalCount
+        assert(after > before, "Audio keeps arriving after the restart (\(before) -> \(after) samples)")
     }
     
     // MARK: - Issue 4: Multi-Channel Hardware Audio Volume Metering Flaw

@@ -44,6 +44,7 @@ extension VoiceBoyTests {
         testAppStateWhisperFinalTranscript()
         testAppStateToggleRecording()
         testAppStateWhisperLiveStepWithRealModel()
+        testAppStateDeviceChangeWhileRecording()
         AppState.shared.cancelRecording()
     }
 
@@ -689,5 +690,31 @@ extension VoiceBoyTests {
             assert(false, "AppState: aborting whisper mid-inference reports cancellation (got \(String(describing: outcome)), text \(finishedText ?? "nil"))")
         }
         AudioTranscriber.shared.resetAbort()
+    }
+
+    // MARK: - Device change during a real recording
+
+    /// The whole chain: the engine reports a configuration change, the streamer restarts, AppState tells the user.
+    static func testAppStateDeviceChangeWhileRecording() {
+        let appState = AppState.shared
+        resetSession(appState)
+        appState.startRecording()
+        spinMainQueue()
+        guard appState.isRecording, appState.streamer.isRecording else {
+            print("⚠️ Skipping device-change test (recording could not start: \(appState.statusMessage))")
+            resetSession(appState)
+            return
+        }
+        NotificationCenter.default.post(name: .AVAudioEngineConfigurationChange, object: appState.streamer.audioEngine)
+        let until = Date().addingTimeInterval(2)
+        while appState.statusMessage != "Audio device changed, recovered" && Date() < until {
+            RunLoop.current.run(mode: .default, before: Date().addingTimeInterval(0.01))
+        }
+        assert(appState.statusMessage == "Audio device changed, recovered",
+               "AppState: a device change mid-recording restarts capture and says so (\(appState.statusMessage))")
+        assert(appState.isRecording && appState.streamer.isRecording, "AppState: recording continues after a device change")
+        appState.cancelRecording()
+        spinMainQueue()
+        resetSession(appState)
     }
 }

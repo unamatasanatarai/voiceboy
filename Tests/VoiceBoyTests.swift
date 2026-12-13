@@ -1004,6 +1004,13 @@ struct VoiceBoyTests {
                 print("ASR4ALL-S transcription: \(result.text)")
                 let lower = result.text.lowercased()
                 assert(lower.contains("fellow america") && lower.contains("country can do for you"), "ASR4ALL-S transcribed jfk.wav accurately")
+                // PCEC (punctuation and capitalisation) must be applied: without it the engine returns
+                // lowercase words with no punctuation, which the lowercased check above cannot see.
+                let text = result.text.trimmingCharacters(in: .whitespacesAndNewlines)
+                assert(text.first?.isUppercase == true, "ASR4ALL-S output starts with a capital (PCEC applied): \(text)")
+                assert(text.contains(","), "ASR4ALL-S output contains a comma (PCEC applied)")
+                assert(text.hasSuffix(".") || text.hasSuffix("?") || text.hasSuffix("!"),
+                       "ASR4ALL-S output ends with sentence punctuation (PCEC applied)")
             } catch {
                 assert(false, "ASR4ALL-S transcription failed: \(error)")
             }

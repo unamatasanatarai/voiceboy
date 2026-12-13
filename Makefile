@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help build run kill test coverage crap crap-baseline mutation hotspots size size-baseline memsoak dmg release revoke clean
+.PHONY: help build run kill test check coverage crap crap-baseline mutation hotspots size size-baseline memsoak dmg release revoke clean
 
 APP_NAME  ?= $(shell bash -c 'source ./scripts/config.sh && echo "$$APP_NAME"')
 BUNDLE_ID ?= $(shell bash -c 'source ./scripts/config.sh && echo "$$BUNDLE_ID"')
@@ -30,6 +30,10 @@ kill:
 ## test: Run native Swift unit test suite
 test:
 	@./scripts/test.sh
+
+## check: Quality gates for a finished task (size, crap, mutation vs master; memsoak if audio code changed)
+check:
+	@./scripts/check.sh $(if $(BASE),--base $(BASE))
 
 ## coverage: Run the Swift tests with code coverage (report in build/coverage/)
 coverage:

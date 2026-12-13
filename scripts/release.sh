@@ -285,6 +285,16 @@ IFS= read -r confirmation || confirmation=""
 info "Running unit tests..."
 "${script_dir}/test.sh"
 
+# Leaks only show up over many dictations, so the release is blocked when memory keeps growing.
+# SKIP_MEMSOAK=1 skips it (for example on a machine without the asr4all-s model) and says so loudly.
+if [[ "${SKIP_MEMSOAK:-0}" == "1" ]]; then
+    printf '\n⚠️  SKIP_MEMSOAK=1: releasing WITHOUT the memory soak check.\n' >&2
+else
+    info "Running memory soak (20 dictations)..."
+    "${project_dir}/tools/memsoak/run.sh" --iterations 20 --warmup 5 \
+        || die "memory soak failed (see above); fix it or rerun with SKIP_MEMSOAK=1 if the model is missing"
+fi
+
 info "Updating VERSION..."
 printf '%s\n' "$version" >VERSION
 export VERSION="$version"

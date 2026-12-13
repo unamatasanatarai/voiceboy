@@ -6,6 +6,9 @@
 #   memsoak   only when audio/transcription code changed: memory stays flat   (~1.5 min)
 # Every gate runs even when an earlier one fails, so one pass reports everything; exits 1 if any failed.
 # Usage: scripts/check.sh [--base <rev>]     (make check; default base: where the branch left master)
+#
+# Tripwire: a branch that changes the gates themselves (baselines, thresholds, gate tools, CLAUDE.md) fails
+# unless ACCEPT_GATE_CHANGES=1. Lowering the bar is the easiest way to "pass", so it needs a human's approval.
 
 set -uo pipefail
 
@@ -61,6 +64,21 @@ if [[ -z "$changed" ]]; then
     exit 0
 fi
 
+# Files that define what "passing" means.
+gate_re='^(tools/[^/]+/baseline[^/]*|tools/crap/(crap\.py|run\.sh)|tools/size/size\.py|tools/mutation/mutate\.py|tools/memsoak/|scripts/(check|coverage)\.sh|CLAUDE\.md)'
+gate_changes="$(grep -E "$gate_re" <<<"$changed" || true)"
+gate_files() {
+    [[ -z "$gate_changes" ]] && return 0
+    printf '%s\n' "This branch changes files that define the quality gates:"
+    printf '  %s\n' $gate_changes
+    if [[ "${ACCEPT_GATE_CHANGES:-0}" == "1" ]]; then
+        printf '%s\n' "ACCEPT_GATE_CHANGES=1: accepted."
+        return 0
+    fi
+    printf '%s\n' "Only the user may approve these. Re-run with ACCEPT_GATE_CHANGES=1 once they have." >&2
+    return 1
+}
+gate "gate files" gate_files
 gate "size" make --no-print-directory size
 # crap runs the instrumented test suite, which also leaves fresh coverage for mutation to use.
 gate "crap" make --no-print-directory crap

@@ -208,11 +208,22 @@ def default_base():
     return "HEAD"
 
 
+ANSI = re.compile(r"\x1b\[[0-9;]*m")
+MOVED_COLOR = "36"  # cyan, configured in changed_lines(): lines git recognises as moved, not written
+
+
 def parse_changed_lines(diff_text):
-    """{file: set(new line numbers)} from `git diff -U0` output."""
+    """{file: set(new line numbers)} from `git diff -U0` output.
+
+    With `--color-moved`, added lines that git recognises as moved from elsewhere in the diff (same text,
+    indentation may differ) are left out: moving code does not change what the tests must catch, so a
+    refactor that moves 700 lines should not cost hours of mutation testing.
+    """
     changed = {}
     current = None
-    for line in diff_text.splitlines():
+    line_no = 0
+    for raw in diff_text.splitlines():
+        line = ANSI.sub("", raw)
         if line.startswith("+++ "):
             path = line[4:]
             current = path[2:] if path.startswith("b/") else None
@@ -220,14 +231,21 @@ def parse_changed_lines(diff_text):
                 changed.setdefault(current, set())
         elif line.startswith("@@") and current:
             m = re.match(r"@@ -\S+ \+(\d+)(?:,(\d+))? @@", line)
-            if m:
-                start, count = int(m.group(1)), int(m.group(2) or "1")
-                changed[current].update(range(start, start + count))
+            line_no = int(m.group(1)) if m else 0
+        elif line.startswith("+") and current:
+            lead = re.match(r"\x1b\[([0-9;]*)m", raw)
+            if not (lead and lead.group(1) == MOVED_COLOR):
+                changed[current].add(line_no)
+            line_no += 1
     return {f: lines for f, lines in changed.items() if lines}
 
 
 def changed_lines(base):
-    diff = _git("diff", "-U0", "--no-color", base, "--", SOURCES_DIR)
+    moved = [f"color.diff.{k}=cyan" for k in
+             ("newMoved", "newMovedAlternative", "newMovedDimmed", "newMovedAlternativeDimmed")]
+    config = [arg for kv in ["color.diff.new=green", *moved] for arg in ("-c", kv)]
+    diff = _git(*config, "diff", "-U0", "--color=always", "--color-moved=blocks",
+                "--color-moved-ws=allow-indentation-change", base, "--", SOURCES_DIR)
     changed = parse_changed_lines(diff)
     for rel in _git("ls-files", "--others", "--exclude-standard", "--", SOURCES_DIR).split():
         if rel.endswith(".swift"):

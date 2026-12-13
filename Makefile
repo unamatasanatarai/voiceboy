@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help build run kill test coverage crap crap-baseline dmg release revoke clean
+.PHONY: help build run kill test coverage crap crap-baseline mutation hotspots size size-baseline memsoak dmg release revoke clean
 
 APP_NAME  ?= $(shell bash -c 'source ./scripts/config.sh && echo "$$APP_NAME"')
 BUNDLE_ID ?= $(shell bash -c 'source ./scripts/config.sh && echo "$$BUNDLE_ID"')
@@ -43,6 +43,30 @@ crap:
 ## crap-baseline: Accept the current CRAP scores as the new baseline (tools/crap/baseline.*)
 crap-baseline:
 	@./tools/crap/run.sh --recompute --baseline
+
+## mutation: Mutation-test the Swift lines changed vs master (MUTATION_ARGS="--files X.swift" / "--all")
+mutation:
+	@python3 tools/mutation/test_mutate.py
+	@[ -f build/coverage/export.json ] || ./scripts/coverage.sh
+	@python3 tools/mutation/mutate.py $(MUTATION_ARGS)
+
+## hotspots: Rank files and functions by churn x complexity (report only, never fails)
+hotspots:
+	@python3 tools/hotspots/test_hotspots.py
+	@python3 tools/hotspots/hotspots.py $(HOTSPOTS_ARGS)
+
+## size: File/type/function size and LCOM4 cohesion; fails on items over a limit that are new or worse
+size:
+	@python3 tools/size/test_size.py
+	@python3 tools/size/size.py
+
+## size-baseline: Accept the current sizes as the new baseline (tools/size/baseline.json)
+size-baseline:
+	@python3 tools/size/size.py --baseline
+
+## memsoak: Run N dictations through the real transcriber; fails if memory keeps growing (MEMSOAK_ARGS=...)
+memsoak:
+	@./tools/memsoak/run.sh $(MEMSOAK_ARGS)
 
 ## dmg: Build styled DMG distribution package
 dmg:

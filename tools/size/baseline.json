@@ -1,0 +1,4579 @@
+{
+  "files": {
+    "Sources/App/AppDelegate.swift": {
+      "file": "Sources/App/AppDelegate.swift",
+      "lines": 215
+    },
+    "Sources/App/AppState.swift": {
+      "file": "Sources/App/AppState.swift",
+      "lines": 639
+    },
+    "Sources/App/AudioLoader.swift": {
+      "file": "Sources/App/AudioLoader.swift",
+      "lines": 206
+    },
+    "Sources/App/AudioTranscriber.swift": {
+      "file": "Sources/App/AudioTranscriber.swift",
+      "lines": 1133
+    },
+    "Sources/App/GlobalHotkeyManager.swift": {
+      "file": "Sources/App/GlobalHotkeyManager.swift",
+      "lines": 117
+    },
+    "Sources/App/KeyboardShortcuts.swift": {
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "lines": 350
+    },
+    "Sources/App/LiveAudioStreamer.swift": {
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "lines": 431
+    },
+    "Sources/App/Main.swift": {
+      "file": "Sources/App/Main.swift",
+      "lines": 103
+    },
+    "Sources/App/MainViewPresentation.swift": {
+      "file": "Sources/App/MainViewPresentation.swift",
+      "lines": 122
+    },
+    "Sources/App/MinimalMainView.swift": {
+      "file": "Sources/App/MinimalMainView.swift",
+      "lines": 573
+    },
+    "Sources/App/ModelDownloadManager.swift": {
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "lines": 419
+    },
+    "Sources/App/SingleInstanceManager.swift": {
+      "file": "Sources/App/SingleInstanceManager.swift",
+      "lines": 110
+    },
+    "Sources/App/StatusBarController.swift": {
+      "file": "Sources/App/StatusBarController.swift",
+      "lines": 119
+    },
+    "Sources/App/TextPaster.swift": {
+      "file": "Sources/App/TextPaster.swift",
+      "lines": 207
+    },
+    "Sources/App/ToastWindowController.swift": {
+      "file": "Sources/App/ToastWindowController.swift",
+      "lines": 114
+    }
+  },
+  "functions": {
+    "Sources/App/AppDelegate.swift::AppDelegate.activationPolicy": {
+      "complexity": 2,
+      "end_line": 80,
+      "file": "Sources/App/AppDelegate.swift",
+      "line": 78,
+      "lines": 1,
+      "name": "AppDelegate.activationPolicy"
+    },
+    "Sources/App/AppDelegate.swift::AppDelegate.applicationDidFinishLaunching": {
+      "complexity": 1,
+      "end_line": 34,
+      "file": "Sources/App/AppDelegate.swift",
+      "line": 12,
+      "lines": 9,
+      "name": "AppDelegate.applicationDidFinishLaunching"
+    },
+    "Sources/App/AppDelegate.swift::AppDelegate.applicationShouldHandleReopen": {
+      "complexity": 2,
+      "end_line": 158,
+      "file": "Sources/App/AppDelegate.swift",
+      "line": 153,
+      "lines": 4,
+      "name": "AppDelegate.applicationShouldHandleReopen"
+    },
+    "Sources/App/AppDelegate.swift::AppDelegate.applicationShouldTerminate": {
+      "complexity": 1,
+      "end_line": 260,
+      "file": "Sources/App/AppDelegate.swift",
+      "line": 258,
+      "lines": 1,
+      "name": "AppDelegate.applicationShouldTerminate"
+    },
+    "Sources/App/AppDelegate.swift::AppDelegate.applicationShouldTerminateAfterLastWindowClosed": {
+      "complexity": 1,
+      "end_line": 265,
+      "file": "Sources/App/AppDelegate.swift",
+      "line": 262,
+      "lines": 1,
+      "name": "AppDelegate.applicationShouldTerminateAfterLastWindowClosed"
+    },
+    "Sources/App/AppDelegate.swift::AppDelegate.applyActivationPolicy": {
+      "complexity": 2,
+      "end_line": 92,
+      "file": "Sources/App/AppDelegate.swift",
+      "line": 86,
+      "lines": 5,
+      "name": "AppDelegate.applyActivationPolicy"
+    },
+    "Sources/App/AppDelegate.swift::AppDelegate.applyAppIcon": {
+      "complexity": 2,
+      "end_line": 98,
+      "file": "Sources/App/AppDelegate.swift",
+      "line": 94,
+      "lines": 3,
+      "name": "AppDelegate.applyAppIcon"
+    },
+    "Sources/App/AppDelegate.swift::AppDelegate.bringToFront": {
+      "complexity": 2,
+      "end_line": 151,
+      "file": "Sources/App/AppDelegate.swift",
+      "line": 145,
+      "lines": 5,
+      "name": "AppDelegate.bringToFront"
+    },
+    "Sources/App/AppDelegate.swift::AppDelegate.checkAndRequestPermissions": {
+      "complexity": 3,
+      "end_line": 282,
+      "file": "Sources/App/AppDelegate.swift",
+      "line": 267,
+      "lines": 11,
+      "name": "AppDelegate.checkAndRequestPermissions"
+    },
+    "Sources/App/AppDelegate.swift::AppDelegate.deinit": {
+      "complexity": 2,
+      "end_line": 288,
+      "file": "Sources/App/AppDelegate.swift",
+      "line": 284,
+      "lines": 3,
+      "name": "AppDelegate.deinit"
+    },
+    "Sources/App/AppDelegate.swift::AppDelegate.directQuit": {
+      "complexity": 1,
+      "end_line": 213,
+      "file": "Sources/App/AppDelegate.swift",
+      "line": 211,
+      "lines": 1,
+      "name": "AppDelegate.directQuit"
+    },
+    "Sources/App/AppDelegate.swift::AppDelegate.expireQuitAttemptIfStale": {
+      "complexity": 2,
+      "end_line": 256,
+      "file": "Sources/App/AppDelegate.swift",
+      "line": 250,
+      "lines": 5,
+      "name": "AppDelegate.expireQuitAttemptIfStale"
+    },
+    "Sources/App/AppDelegate.swift::AppDelegate.handleKeyDown": {
+      "complexity": 4,
+      "end_line": 176,
+      "file": "Sources/App/AppDelegate.swift",
+      "line": 169,
+      "lines": 6,
+      "name": "AppDelegate.handleKeyDown"
+    },
+    "Sources/App/AppDelegate.swift::AppDelegate.handleQuitRequest": {
+      "complexity": 2,
+      "end_line": 247,
+      "file": "Sources/App/AppDelegate.swift",
+      "line": 228,
+      "lines": 15,
+      "name": "AppDelegate.handleQuitRequest"
+    },
+    "Sources/App/AppDelegate.swift::AppDelegate.hasQuitAttemptExpired": {
+      "complexity": 2,
+      "end_line": 225,
+      "file": "Sources/App/AppDelegate.swift",
+      "line": 222,
+      "lines": 2,
+      "name": "AppDelegate.hasQuitAttemptExpired"
+    },
+    "Sources/App/AppDelegate.swift::AppDelegate.hideMainWindow": {
+      "complexity": 5,
+      "end_line": 194,
+      "file": "Sources/App/AppDelegate.swift",
+      "line": 187,
+      "lines": 6,
+      "name": "AppDelegate.hideMainWindow"
+    },
+    "Sources/App/AppDelegate.swift::AppDelegate.hideMainWindowOnEscape": {
+      "complexity": 1,
+      "end_line": 183,
+      "file": "Sources/App/AppDelegate.swift",
+      "line": 181,
+      "lines": 1,
+      "name": "AppDelegate.hideMainWindowOnEscape"
+    },
+    "Sources/App/AppDelegate.swift::AppDelegate.isQuitShortcut": {
+      "complexity": 2,
+      "end_line": 209,
+      "file": "Sources/App/AppDelegate.swift",
+      "line": 206,
+      "lines": 2,
+      "name": "AppDelegate.isQuitShortcut"
+    },
+    "Sources/App/AppDelegate.swift::AppDelegate.isRecordingShortcut": {
+      "complexity": 2,
+      "end_line": 199,
+      "file": "Sources/App/AppDelegate.swift",
+      "line": 197,
+      "lines": 1,
+      "name": "AppDelegate.isRecordingShortcut"
+    },
+    "Sources/App/AppDelegate.swift::AppDelegate.isWithinQuitWindow": {
+      "complexity": 2,
+      "end_line": 219,
+      "file": "Sources/App/AppDelegate.swift",
+      "line": 216,
+      "lines": 2,
+      "name": "AppDelegate.isWithinQuitWindow"
+    },
+    "Sources/App/AppDelegate.swift::AppDelegate.loadAppIcon": {
+      "complexity": 3,
+      "end_line": 84,
+      "file": "Sources/App/AppDelegate.swift",
+      "line": 82,
+      "lines": 1,
+      "name": "AppDelegate.loadAppIcon"
+    },
+    "Sources/App/AppDelegate.swift::AppDelegate.makeMainWindow": {
+      "complexity": 2,
+      "end_line": 76,
+      "file": "Sources/App/AppDelegate.swift",
+      "line": 37,
+      "lines": 29,
+      "name": "AppDelegate.makeMainWindow"
+    },
+    "Sources/App/AppDelegate.swift::AppDelegate.setupDoubleCmdQInterceptor": {
+      "complexity": 2,
+      "end_line": 165,
+      "file": "Sources/App/AppDelegate.swift",
+      "line": 160,
+      "lines": 4,
+      "name": "AppDelegate.setupDoubleCmdQInterceptor"
+    },
+    "Sources/App/AppDelegate.swift::AppDelegate.setupMainMenu": {
+      "complexity": 1,
+      "end_line": 138,
+      "file": "Sources/App/AppDelegate.swift",
+      "line": 100,
+      "lines": 30,
+      "name": "AppDelegate.setupMainMenu"
+    },
+    "Sources/App/AppDelegate.swift::AppDelegate.shouldHideOnEscape": {
+      "complexity": 3,
+      "end_line": 203,
+      "file": "Sources/App/AppDelegate.swift",
+      "line": 201,
+      "lines": 1,
+      "name": "AppDelegate.shouldHideOnEscape"
+    },
+    "Sources/App/AppDelegate.swift::AppDelegate.showMainWindow": {
+      "complexity": 2,
+      "end_line": 143,
+      "file": "Sources/App/AppDelegate.swift",
+      "line": 140,
+      "lines": 2,
+      "name": "AppDelegate.showMainWindow"
+    },
+    "Sources/App/AppState.swift::AppState.activationPolicy": {
+      "complexity": 2,
+      "end_line": 234,
+      "file": "Sources/App/AppState.swift",
+      "line": 232,
+      "lines": 1,
+      "name": "AppState.activationPolicy"
+    },
+    "Sources/App/AppState.swift::AppState.adoptResolvedModelName": {
+      "complexity": 2,
+      "end_line": 359,
+      "file": "Sources/App/AppState.swift",
+      "line": 354,
+      "lines": 4,
+      "name": "AppState.adoptResolvedModelName"
+    },
+    "Sources/App/AppState.swift::AppState.applyAsr4allLiveText": {
+      "complexity": 2,
+      "end_line": 497,
+      "file": "Sources/App/AppState.swift",
+      "line": 488,
+      "lines": 8,
+      "name": "AppState.applyAsr4allLiveText"
+    },
+    "Sources/App/AppState.swift::AppState.applyChosenRecordingsDirectory": {
+      "complexity": 2,
+      "end_line": 292,
+      "file": "Sources/App/AppState.swift",
+      "line": 288,
+      "lines": 3,
+      "name": "AppState.applyChosenRecordingsDirectory"
+    },
+    "Sources/App/AppState.swift::AppState.applyDockIconSetting": {
+      "complexity": 3,
+      "end_line": 246,
+      "file": "Sources/App/AppState.swift",
+      "line": 240,
+      "lines": 5,
+      "name": "AppState.applyDockIconSetting"
+    },
+    "Sources/App/AppState.swift::AppState.applyWhisperLiveResult": {
+      "complexity": 2,
+      "end_line": 582,
+      "file": "Sources/App/AppState.swift",
+      "line": 571,
+      "lines": 10,
+      "name": "AppState.applyWhisperLiveResult"
+    },
+    "Sources/App/AppState.swift::AppState.beginRecording": {
+      "complexity": 3,
+      "end_line": 352,
+      "file": "Sources/App/AppState.swift",
+      "line": 341,
+      "lines": 10,
+      "name": "AppState.beginRecording"
+    },
+    "Sources/App/AppState.swift::AppState.cancelRecording": {
+      "complexity": 3,
+      "end_line": 612,
+      "file": "Sources/App/AppState.swift",
+      "line": 586,
+      "lines": 22,
+      "name": "AppState.cancelRecording"
+    },
+    "Sources/App/AppState.swift::AppState.changeRecordingsDirectory": {
+      "complexity": 2,
+      "end_line": 275,
+      "file": "Sources/App/AppState.swift",
+      "line": 272,
+      "lines": 2,
+      "name": "AppState.changeRecordingsDirectory"
+    },
+    "Sources/App/AppState.swift::AppState.commitPrefix": {
+      "complexity": 2,
+      "end_line": 569,
+      "file": "Sources/App/AppState.swift",
+      "line": 565,
+      "lines": 3,
+      "name": "AppState.commitPrefix"
+    },
+    "Sources/App/AppState.swift::AppState.commitStablePrefixIfNeeded": {
+      "complexity": 4,
+      "end_line": 563,
+      "file": "Sources/App/AppState.swift",
+      "line": 555,
+      "lines": 7,
+      "name": "AppState.commitStablePrefixIfNeeded"
+    },
+    "Sources/App/AppState.swift::AppState.copyToClipboard": {
+      "complexity": 1,
+      "end_line": 94,
+      "file": "Sources/App/AppState.swift",
+      "line": 90,
+      "lines": 3,
+      "name": "AppState.copyToClipboard"
+    },
+    "Sources/App/AppState.swift::AppState.currentHotkey": {
+      "complexity": 1,
+      "end_line": 58,
+      "file": "Sources/App/AppState.swift",
+      "line": 52,
+      "lines": 5,
+      "name": "AppState.currentHotkey"
+    },
+    "Sources/App/AppState.swift::AppState.currentLanguage": {
+      "complexity": 2,
+      "end_line": 49,
+      "file": "Sources/App/AppState.swift",
+      "line": 46,
+      "lines": 2,
+      "name": "AppState.currentLanguage"
+    },
+    "Sources/App/AppState.swift::AppState.defaultRecordingsDirectory": {
+      "complexity": 2,
+      "end_line": 211,
+      "file": "Sources/App/AppState.swift",
+      "line": 208,
+      "lines": 2,
+      "name": "AppState.defaultRecordingsDirectory"
+    },
+    "Sources/App/AppState.swift::AppState.deliverAsr4allLiveStep": {
+      "complexity": 2,
+      "end_line": 486,
+      "file": "Sources/App/AppState.swift",
+      "line": 478,
+      "lines": 7,
+      "name": "AppState.deliverAsr4allLiveStep"
+    },
+    "Sources/App/AppState.swift::AppState.deliverFinalPass": {
+      "complexity": 2,
+      "end_line": 722,
+      "file": "Sources/App/AppState.swift",
+      "line": 715,
+      "lines": 6,
+      "name": "AppState.deliverFinalPass"
+    },
+    "Sources/App/AppState.swift::AppState.deliverFinalTranscript": {
+      "complexity": 3,
+      "end_line": 784,
+      "file": "Sources/App/AppState.swift",
+      "line": 766,
+      "lines": 15,
+      "name": "AppState.deliverFinalTranscript"
+    },
+    "Sources/App/AppState.swift::AppState.enableFinalizing": {
+      "complexity": 1,
+      "end_line": 72,
+      "file": "Sources/App/AppState.swift",
+      "line": 68,
+      "lines": 3,
+      "name": "AppState.enableFinalizing"
+    },
+    "Sources/App/AppState.swift::AppState.finalPassErrorMessage": {
+      "complexity": 2,
+      "end_line": 196,
+      "file": "Sources/App/AppState.swift",
+      "line": 193,
+      "lines": 2,
+      "name": "AppState.finalPassErrorMessage"
+    },
+    "Sources/App/AppState.swift::AppState.finalTranscript": {
+      "complexity": 2,
+      "end_line": 737,
+      "file": "Sources/App/AppState.swift",
+      "line": 724,
+      "lines": 12,
+      "name": "AppState.finalTranscript"
+    },
+    "Sources/App/AppState.swift::AppState.finalTranscriptionWindow": {
+      "complexity": 4,
+      "end_line": 182,
+      "file": "Sources/App/AppState.swift",
+      "line": 179,
+      "lines": 2,
+      "name": "AppState.finalTranscriptionWindow"
+    },
+    "Sources/App/AppState.swift::AppState.finishAsr4allFinalPass": {
+      "complexity": 1,
+      "end_line": 750,
+      "file": "Sources/App/AppState.swift",
+      "line": 739,
+      "lines": 10,
+      "name": "AppState.finishAsr4allFinalPass"
+    },
+    "Sources/App/AppState.swift::AppState.finishStoppedSession": {
+      "complexity": 3,
+      "end_line": 651,
+      "file": "Sources/App/AppState.swift",
+      "line": 642,
+      "lines": 7,
+      "name": "AppState.finishStoppedSession"
+    },
+    "Sources/App/AppState.swift::AppState.finishWithoutAudio": {
+      "complexity": 1,
+      "end_line": 665,
+      "file": "Sources/App/AppState.swift",
+      "line": 660,
+      "lines": 4,
+      "name": "AppState.finishWithoutAudio"
+    },
+    "Sources/App/AppState.swift::AppState.haltLiveCapture": {
+      "complexity": 2,
+      "end_line": 640,
+      "file": "Sources/App/AppState.swift",
+      "line": 623,
+      "lines": 11,
+      "name": "AppState.haltLiveCapture"
+    },
+    "Sources/App/AppState.swift::AppState.handOffLivePreviewOnStop": {
+      "complexity": 3,
+      "end_line": 693,
+      "file": "Sources/App/AppState.swift",
+      "line": 671,
+      "lines": 21,
+      "name": "AppState.handOffLivePreviewOnStop"
+    },
+    "Sources/App/AppState.swift::AppState.handleAsr4allLiveError": {
+      "complexity": 3,
+      "end_line": 505,
+      "file": "Sources/App/AppState.swift",
+      "line": 499,
+      "lines": 4,
+      "name": "AppState.handleAsr4allLiveError"
+    },
+    "Sources/App/AppState.swift::AppState.handleAudioConfigurationChange": {
+      "complexity": 3,
+      "end_line": 423,
+      "file": "Sources/App/AppState.swift",
+      "line": 415,
+      "lines": 7,
+      "name": "AppState.handleAudioConfigurationChange"
+    },
+    "Sources/App/AppState.swift::AppState.handleFinalPassError": {
+      "complexity": 2,
+      "end_line": 791,
+      "file": "Sources/App/AppState.swift",
+      "line": 786,
+      "lines": 4,
+      "name": "AppState.handleFinalPassError"
+    },
+    "Sources/App/AppState.swift::AppState.handleVolumeChange": {
+      "complexity": 2,
+      "end_line": 413,
+      "file": "Sources/App/AppState.swift",
+      "line": 410,
+      "lines": 2,
+      "name": "AppState.handleVolumeChange"
+    },
+    "Sources/App/AppState.swift::AppState.hasEnoughNewAudio": {
+      "complexity": 1,
+      "end_line": 146,
+      "file": "Sources/App/AppState.swift",
+      "line": 144,
+      "lines": 1,
+      "name": "AppState.hasEnoughNewAudio"
+    },
+    "Sources/App/AppState.swift::AppState.init": {
+      "complexity": 2,
+      "end_line": 270,
+      "file": "Sources/App/AppState.swift",
+      "line": 248,
+      "lines": 20,
+      "name": "AppState.init"
+    },
+    "Sources/App/AppState.swift::AppState.initialLanguage": {
+      "complexity": 2,
+      "end_line": 206,
+      "file": "Sources/App/AppState.swift",
+      "line": 204,
+      "lines": 1,
+      "name": "AppState.initialLanguage"
+    },
+    "Sources/App/AppState.swift::AppState.initialModelName": {
+      "complexity": 3,
+      "end_line": 223,
+      "file": "Sources/App/AppState.swift",
+      "line": 218,
+      "lines": 4,
+      "name": "AppState.initialModelName"
+    },
+    "Sources/App/AppState.swift::AppState.initialRecordingsDirectory": {
+      "complexity": 2,
+      "end_line": 215,
+      "file": "Sources/App/AppState.swift",
+      "line": 213,
+      "lines": 1,
+      "name": "AppState.initialRecordingsDirectory"
+    },
+    "Sources/App/AppState.swift::AppState.isFatalLiveStreamError": {
+      "complexity": 2,
+      "end_line": 139,
+      "file": "Sources/App/AppState.swift",
+      "line": 136,
+      "lines": 2,
+      "name": "AppState.isFatalLiveStreamError"
+    },
+    "Sources/App/AppState.swift::AppState.isLiveSession": {
+      "complexity": 2,
+      "end_line": 316,
+      "file": "Sources/App/AppState.swift",
+      "line": 314,
+      "lines": 1,
+      "name": "AppState.isLiveSession"
+    },
+    "Sources/App/AppState.swift::AppState.isPasteableTranscript": {
+      "complexity": 2,
+      "end_line": 158,
+      "file": "Sources/App/AppState.swift",
+      "line": 156,
+      "lines": 1,
+      "name": "AppState.isPasteableTranscript"
+    },
+    "Sources/App/AppState.swift::AppState.joinTranscript": {
+      "complexity": 3,
+      "end_line": 153,
+      "file": "Sources/App/AppState.swift",
+      "line": 149,
+      "lines": 3,
+      "name": "AppState.joinTranscript"
+    },
+    "Sources/App/AppState.swift::AppState.liveCycleSessionID": {
+      "complexity": 3,
+      "end_line": 431,
+      "file": "Sources/App/AppState.swift",
+      "line": 428,
+      "lines": 2,
+      "name": "AppState.liveCycleSessionID"
+    },
+    "Sources/App/AppState.swift::AppState.loadAppIcon": {
+      "complexity": 3,
+      "end_line": 238,
+      "file": "Sources/App/AppState.swift",
+      "line": 236,
+      "lines": 1,
+      "name": "AppState.loadAppIcon"
+    },
+    "Sources/App/AppState.swift::AppState.makeRecordingsDirectoryPanel": {
+      "complexity": 1,
+      "end_line": 286,
+      "file": "Sources/App/AppState.swift",
+      "line": 277,
+      "lines": 8,
+      "name": "AppState.makeRecordingsDirectoryPanel"
+    },
+    "Sources/App/AppState.swift::AppState.openRecordingsDirectory": {
+      "complexity": 1,
+      "end_line": 297,
+      "file": "Sources/App/AppState.swift",
+      "line": 294,
+      "lines": 2,
+      "name": "AppState.openRecordingsDirectory"
+    },
+    "Sources/App/AppState.swift::AppState.performAsr4allLiveStep": {
+      "complexity": 3,
+      "end_line": 475,
+      "file": "Sources/App/AppState.swift",
+      "line": 458,
+      "lines": 16,
+      "name": "AppState.performAsr4allLiveStep"
+    },
+    "Sources/App/AppState.swift::AppState.performFinalPass": {
+      "complexity": 2,
+      "end_line": 712,
+      "file": "Sources/App/AppState.swift",
+      "line": 704,
+      "lines": 7,
+      "name": "AppState.performFinalPass"
+    },
+    "Sources/App/AppState.swift::AppState.performWhisperLiveStep": {
+      "complexity": 2,
+      "end_line": 538,
+      "file": "Sources/App/AppState.swift",
+      "line": 524,
+      "lines": 13,
+      "name": "AppState.performWhisperLiveStep"
+    },
+    "Sources/App/AppState.swift::AppState.persistRecordingIfEnabled": {
+      "complexity": 3,
+      "end_line": 658,
+      "file": "Sources/App/AppState.swift",
+      "line": 654,
+      "lines": 3,
+      "name": "AppState.persistRecordingIfEnabled"
+    },
+    "Sources/App/AppState.swift::AppState.recordingsDirectory": {
+      "complexity": 1,
+      "end_line": 65,
+      "file": "Sources/App/AppState.swift",
+      "line": 61,
+      "lines": 3,
+      "name": "AppState.recordingsDirectory"
+    },
+    "Sources/App/AppState.swift::AppState.reportMissingModelOnStop": {
+      "complexity": 2,
+      "end_line": 764,
+      "file": "Sources/App/AppState.swift",
+      "line": 760,
+      "lines": 3,
+      "name": "AppState.reportMissingModelOnStop"
+    },
+    "Sources/App/AppState.swift::AppState.resolvedModelName": {
+      "complexity": 2,
+      "end_line": 228,
+      "file": "Sources/App/AppState.swift",
+      "line": 226,
+      "lines": 1,
+      "name": "AppState.resolvedModelName"
+    },
+    "Sources/App/AppState.swift::AppState.runAsr4allLiveCycle": {
+      "complexity": 3,
+      "end_line": 455,
+      "file": "Sources/App/AppState.swift",
+      "line": 442,
+      "lines": 10,
+      "name": "AppState.runAsr4allLiveCycle"
+    },
+    "Sources/App/AppState.swift::AppState.runLiveCycle": {
+      "complexity": 3,
+      "end_line": 440,
+      "file": "Sources/App/AppState.swift",
+      "line": 433,
+      "lines": 6,
+      "name": "AppState.runLiveCycle"
+    },
+    "Sources/App/AppState.swift::AppState.runWhisperLiveCycle": {
+      "complexity": 2,
+      "end_line": 521,
+      "file": "Sources/App/AppState.swift",
+      "line": 507,
+      "lines": 9,
+      "name": "AppState.runWhisperLiveCycle"
+    },
+    "Sources/App/AppState.swift::AppState.runWhisperLiveStep": {
+      "complexity": 2,
+      "end_line": 550,
+      "file": "Sources/App/AppState.swift",
+      "line": 541,
+      "lines": 8,
+      "name": "AppState.runWhisperLiveStep"
+    },
+    "Sources/App/AppState.swift::AppState.sampleTail": {
+      "complexity": 2,
+      "end_line": 176,
+      "file": "Sources/App/AppState.swift",
+      "line": 173,
+      "lines": 2,
+      "name": "AppState.sampleTail"
+    },
+    "Sources/App/AppState.swift::AppState.saveRecordingsToDisk": {
+      "complexity": 1,
+      "end_line": 79,
+      "file": "Sources/App/AppState.swift",
+      "line": 75,
+      "lines": 3,
+      "name": "AppState.saveRecordingsToDisk"
+    },
+    "Sources/App/AppState.swift::AppState.shouldPasteLivePreviewOnStop": {
+      "complexity": 5,
+      "end_line": 132,
+      "file": "Sources/App/AppState.swift",
+      "line": 122,
+      "lines": 3,
+      "name": "AppState.shouldPasteLivePreviewOnStop"
+    },
+    "Sources/App/AppState.swift::AppState.showDictatingToast": {
+      "complexity": 1,
+      "end_line": 324,
+      "file": "Sources/App/AppState.swift",
+      "line": 318,
+      "lines": 5,
+      "name": "AppState.showDictatingToast"
+    },
+    "Sources/App/AppState.swift::AppState.showDockIcon": {
+      "complexity": 1,
+      "end_line": 87,
+      "file": "Sources/App/AppState.swift",
+      "line": 82,
+      "lines": 4,
+      "name": "AppState.showDockIcon"
+    },
+    "Sources/App/AppState.swift::AppState.showTransientError": {
+      "complexity": 1,
+      "end_line": 331,
+      "file": "Sources/App/AppState.swift",
+      "line": 327,
+      "lines": 3,
+      "name": "AppState.showTransientError"
+    },
+    "Sources/App/AppState.swift::AppState.startFinalPass": {
+      "complexity": 1,
+      "end_line": 701,
+      "file": "Sources/App/AppState.swift",
+      "line": 696,
+      "lines": 4,
+      "name": "AppState.startFinalPass"
+    },
+    "Sources/App/AppState.swift::AppState.startLiveSession": {
+      "complexity": 1,
+      "end_line": 408,
+      "file": "Sources/App/AppState.swift",
+      "line": 371,
+      "lines": 27,
+      "name": "AppState.startLiveSession"
+    },
+    "Sources/App/AppState.swift::AppState.startLiveSessionOrReportError": {
+      "complexity": 2,
+      "end_line": 369,
+      "file": "Sources/App/AppState.swift",
+      "line": 361,
+      "lines": 7,
+      "name": "AppState.startLiveSessionOrReportError"
+    },
+    "Sources/App/AppState.swift::AppState.startRecording": {
+      "complexity": 1,
+      "end_line": 339,
+      "file": "Sources/App/AppState.swift",
+      "line": 335,
+      "lines": 3,
+      "name": "AppState.startRecording"
+    },
+    "Sources/App/AppState.swift::AppState.stopRecording": {
+      "complexity": 3,
+      "end_line": 620,
+      "file": "Sources/App/AppState.swift",
+      "line": 616,
+      "lines": 3,
+      "name": "AppState.stopRecording"
+    },
+    "Sources/App/AppState.swift::AppState.storedBool": {
+      "complexity": 2,
+      "end_line": 202,
+      "file": "Sources/App/AppState.swift",
+      "line": 200,
+      "lines": 1,
+      "name": "AppState.storedBool"
+    },
+    "Sources/App/AppState.swift::AppState.toggleRecording": {
+      "complexity": 2,
+      "end_line": 309,
+      "file": "Sources/App/AppState.swift",
+      "line": 303,
+      "lines": 5,
+      "name": "AppState.toggleRecording"
+    },
+    "Sources/App/AppState.swift::AppState.transcribePrefix": {
+      "complexity": 3,
+      "end_line": 191,
+      "file": "Sources/App/AppState.swift",
+      "line": 185,
+      "lines": 5,
+      "name": "AppState.transcribePrefix"
+    },
+    "Sources/App/AppState.swift::AppState.transcriptionLanguage": {
+      "complexity": 1,
+      "end_line": 44,
+      "file": "Sources/App/AppState.swift",
+      "line": 40,
+      "lines": 3,
+      "name": "AppState.transcriptionLanguage"
+    },
+    "Sources/App/AppState.swift::AppState.trimmedAudio": {
+      "complexity": 3,
+      "end_line": 170,
+      "file": "Sources/App/AppState.swift",
+      "line": 161,
+      "lines": 8,
+      "name": "AppState.trimmedAudio"
+    },
+    "Sources/App/AppState.swift::AppState.updateStatusPrompt": {
+      "complexity": 1,
+      "end_line": 301,
+      "file": "Sources/App/AppState.swift",
+      "line": 299,
+      "lines": 1,
+      "name": "AppState.updateStatusPrompt"
+    },
+    "Sources/App/AppState.swift::AppState.whisperFinalTranscript": {
+      "complexity": 1,
+      "end_line": 758,
+      "file": "Sources/App/AppState.swift",
+      "line": 753,
+      "lines": 4,
+      "name": "AppState.whisperFinalTranscript"
+    },
+    "Sources/App/AppState.swift::NSAppDockIconHost.activateAndShowMainWindow": {
+      "complexity": 1,
+      "end_line": 818,
+      "file": "Sources/App/AppState.swift",
+      "line": 815,
+      "lines": 2,
+      "name": "NSAppDockIconHost.activateAndShowMainWindow"
+    },
+    "Sources/App/AppState.swift::NSAppDockIconHost.activationPolicy": {
+      "complexity": 1,
+      "end_line": 803,
+      "file": "Sources/App/AppState.swift",
+      "line": 803,
+      "lines": 1,
+      "name": "NSAppDockIconHost.activationPolicy"
+    },
+    "Sources/App/AppState.swift::NSAppDockIconHost.applyAppIcon": {
+      "complexity": 2,
+      "end_line": 813,
+      "file": "Sources/App/AppState.swift",
+      "line": 809,
+      "lines": 3,
+      "name": "NSAppDockIconHost.applyAppIcon"
+    },
+    "Sources/App/AppState.swift::NSAppDockIconHost.setActivationPolicy": {
+      "complexity": 1,
+      "end_line": 807,
+      "file": "Sources/App/AppState.swift",
+      "line": 805,
+      "lines": 1,
+      "name": "NSAppDockIconHost.setActivationPolicy"
+    },
+    "Sources/App/AppState.swift::TranscriptionLanguage.shortLabel": {
+      "complexity": 1,
+      "end_line": 11,
+      "file": "Sources/App/AppState.swift",
+      "line": 11,
+      "lines": 1,
+      "name": "TranscriptionLanguage.shortLabel"
+    },
+    "Sources/App/AudioLoader.swift::AudioData.init": {
+      "complexity": 1,
+      "end_line": 32,
+      "file": "Sources/App/AudioLoader.swift",
+      "line": 27,
+      "lines": 4,
+      "name": "AudioData.init"
+    },
+    "Sources/App/AudioLoader.swift::AudioLoader._require": {
+      "complexity": 2,
+      "end_line": 57,
+      "file": "Sources/App/AudioLoader.swift",
+      "line": 54,
+      "lines": 2,
+      "name": "AudioLoader._require"
+    },
+    "Sources/App/AudioLoader.swift::AudioLoader.adaptiveThreshold": {
+      "complexity": 1,
+      "end_line": 169,
+      "file": "Sources/App/AudioLoader.swift",
+      "line": 165,
+      "lines": 3,
+      "name": "AudioLoader.adaptiveThreshold"
+    },
+    "Sources/App/AudioLoader.swift::AudioLoader.checkConversion": {
+      "complexity": 4,
+      "end_line": 125,
+      "file": "Sources/App/AudioLoader.swift",
+      "line": 121,
+      "lines": 3,
+      "name": "AudioLoader.checkConversion"
+    },
+    "Sources/App/AudioLoader.swift::AudioLoader.convert": {
+      "complexity": 1,
+      "end_line": 100,
+      "file": "Sources/App/AudioLoader.swift",
+      "line": 72,
+      "lines": 23,
+      "name": "AudioLoader.convert"
+    },
+    "Sources/App/AudioLoader.swift::AudioLoader.findSilenceSplitPoint": {
+      "complexity": 4,
+      "end_line": 257,
+      "file": "Sources/App/AudioLoader.swift",
+      "line": 236,
+      "lines": 14,
+      "name": "AudioLoader.findSilenceSplitPoint"
+    },
+    "Sources/App/AudioLoader.swift::AudioLoader.firstLoudWindow": {
+      "complexity": 3,
+      "end_line": 181,
+      "file": "Sources/App/AudioLoader.swift",
+      "line": 172,
+      "lines": 8,
+      "name": "AudioLoader.firstLoudWindow"
+    },
+    "Sources/App/AudioLoader.swift::AudioLoader.inputStatus": {
+      "complexity": 2,
+      "end_line": 118,
+      "file": "Sources/App/AudioLoader.swift",
+      "line": 116,
+      "lines": 1,
+      "name": "AudioLoader.inputStatus"
+    },
+    "Sources/App/AudioLoader.swift::AudioLoader.isValidSearchRange": {
+      "complexity": 3,
+      "end_line": 233,
+      "file": "Sources/App/AudioLoader.swift",
+      "line": 231,
+      "lines": 1,
+      "name": "AudioLoader.isValidSearchRange"
+    },
+    "Sources/App/AudioLoader.swift::AudioLoader.lastLoudWindow": {
+      "complexity": 3,
+      "end_line": 193,
+      "file": "Sources/App/AudioLoader.swift",
+      "line": 184,
+      "lines": 8,
+      "name": "AudioLoader.lastLoudWindow"
+    },
+    "Sources/App/AudioLoader.swift::AudioLoader.loadAudio": {
+      "complexity": 1,
+      "end_line": 51,
+      "file": "Sources/App/AudioLoader.swift",
+      "line": 38,
+      "lines": 10,
+      "name": "AudioLoader.loadAudio"
+    },
+    "Sources/App/AudioLoader.swift::AudioLoader.makeAudioData": {
+      "complexity": 2,
+      "end_line": 140,
+      "file": "Sources/App/AudioLoader.swift",
+      "line": 128,
+      "lines": 11,
+      "name": "AudioLoader.makeAudioData"
+    },
+    "Sources/App/AudioLoader.swift::AudioLoader.openAudioFile": {
+      "complexity": 3,
+      "end_line": 69,
+      "file": "Sources/App/AudioLoader.swift",
+      "line": 60,
+      "lines": 8,
+      "name": "AudioLoader.openAudioFile"
+    },
+    "Sources/App/AudioLoader.swift::AudioLoader.readChunk": {
+      "complexity": 3,
+      "end_line": 113,
+      "file": "Sources/App/AudioLoader.swift",
+      "line": 103,
+      "lines": 9,
+      "name": "AudioLoader.readChunk"
+    },
+    "Sources/App/AudioLoader.swift::AudioLoader.speechEnd": {
+      "complexity": 2,
+      "end_line": 228,
+      "file": "Sources/App/AudioLoader.swift",
+      "line": 223,
+      "lines": 4,
+      "name": "AudioLoader.speechEnd"
+    },
+    "Sources/App/AudioLoader.swift::AudioLoader.speechStart": {
+      "complexity": 2,
+      "end_line": 219,
+      "file": "Sources/App/AudioLoader.swift",
+      "line": 216,
+      "lines": 2,
+      "name": "AudioLoader.speechStart"
+    },
+    "Sources/App/AudioLoader.swift::AudioLoader.stripLeadingAndTrailingSilence": {
+      "complexity": 3,
+      "end_line": 213,
+      "file": "Sources/App/AudioLoader.swift",
+      "line": 196,
+      "lines": 13,
+      "name": "AudioLoader.stripLeadingAndTrailingSilence"
+    },
+    "Sources/App/AudioLoader.swift::AudioLoader.windowLevels": {
+      "complexity": 2,
+      "end_line": 161,
+      "file": "Sources/App/AudioLoader.swift",
+      "line": 153,
+      "lines": 7,
+      "name": "AudioLoader.windowLevels"
+    },
+    "Sources/App/AudioLoader.swift::AudioLoader.windowRms": {
+      "complexity": 2,
+      "end_line": 150,
+      "file": "Sources/App/AudioLoader.swift",
+      "line": 143,
+      "lines": 6,
+      "name": "AudioLoader.windowRms"
+    },
+    "Sources/App/AudioLoader.swift::AudioLoaderError.errorDescription": {
+      "complexity": 4,
+      "end_line": 18,
+      "file": "Sources/App/AudioLoader.swift",
+      "line": 9,
+      "lines": 8,
+      "name": "AudioLoaderError.errorDescription"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.BundleFile.init": {
+      "complexity": 1,
+      "end_line": 204,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 199,
+      "lines": 4,
+      "name": "AudioTranscriber.BundleFile.init"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.ModelInfo.id": {
+      "complexity": 1,
+      "end_line": 208,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 208,
+      "lines": 1,
+      "name": "AudioTranscriber.ModelInfo.id"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.ModelInfo.init": {
+      "complexity": 1,
+      "end_line": 245,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 221,
+      "lines": 11,
+      "name": "AudioTranscriber.ModelInfo.init"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber._abortUnlockedState": {
+      "complexity": 2,
+      "end_line": 129,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 118,
+      "lines": 10,
+      "name": "AudioTranscriber._abortUnlockedState"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber._admit": {
+      "complexity": 2,
+      "end_line": 1025,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 1019,
+      "lines": 5,
+      "name": "AudioTranscriber._admit"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber._beginStreamUnlocked": {
+      "complexity": 1,
+      "end_line": 1244,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 1230,
+      "lines": 13,
+      "name": "AudioTranscriber._beginStreamUnlocked"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber._cleanAsr4allText": {
+      "complexity": 1,
+      "end_line": 1007,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 1002,
+      "lines": 4,
+      "name": "AudioTranscriber._cleanAsr4allText"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber._cleanWhisperText": {
+      "complexity": 1,
+      "end_line": 893,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 887,
+      "lines": 5,
+      "name": "AudioTranscriber._cleanWhisperText"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber._decodeAsr4allResult": {
+      "complexity": 1,
+      "end_line": 1209,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 1201,
+      "lines": 4,
+      "name": "AudioTranscriber._decodeAsr4allResult"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber._elapsedMs": {
+      "complexity": 1,
+      "end_line": 903,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 901,
+      "lines": 1,
+      "name": "AudioTranscriber._elapsedMs"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber._ensureActiveStreamLocked": {
+      "complexity": 2,
+      "end_line": 1227,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 1211,
+      "lines": 10,
+      "name": "AudioTranscriber._ensureActiveStreamLocked"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber._ensureAsr4allContextUnlocked": {
+      "complexity": 1,
+      "end_line": 989,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 986,
+      "lines": 2,
+      "name": "AudioTranscriber._ensureAsr4allContextUnlocked"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber._feedTrailingSamplesUnlocked": {
+      "complexity": 2,
+      "end_line": 1310,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 1293,
+      "lines": 16,
+      "name": "AudioTranscriber._feedTrailingSamplesUnlocked"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber._fileIdentity": {
+      "complexity": 2,
+      "end_line": 704,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 691,
+      "lines": 12,
+      "name": "AudioTranscriber._fileIdentity"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber._freeActiveStreamUnlocked": {
+      "complexity": 2,
+      "end_line": 775,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 765,
+      "lines": 9,
+      "name": "AudioTranscriber._freeActiveStreamUnlocked"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber._freeAllContextsUnlocked": {
+      "complexity": 2,
+      "end_line": 796,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 785,
+      "lines": 10,
+      "name": "AudioTranscriber._freeAllContextsUnlocked"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber._freeWhisperContextUnlocked": {
+      "complexity": 2,
+      "end_line": 783,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 777,
+      "lines": 5,
+      "name": "AudioTranscriber._freeWhisperContextUnlocked"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber._handleWhisperStatus": {
+      "complexity": 2,
+      "end_line": 1099,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 1095,
+      "lines": 3,
+      "name": "AudioTranscriber._handleWhisperStatus"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber._installAsr4allContext": {
+      "complexity": 2,
+      "end_line": 983,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 975,
+      "lines": 7,
+      "name": "AudioTranscriber._installAsr4allContext"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber._isVerifiedInCache": {
+      "complexity": 2,
+      "end_line": 726,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 720,
+      "lines": 5,
+      "name": "AudioTranscriber._isVerifiedInCache"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber._loadAsr4allUnlocked": {
+      "complexity": 2,
+      "end_line": 972,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 958,
+      "lines": 12,
+      "name": "AudioTranscriber._loadAsr4allUnlocked"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber._loadModelUnlocked": {
+      "complexity": 2,
+      "end_line": 956,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 940,
+      "lines": 13,
+      "name": "AudioTranscriber._loadModelUnlocked"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber._recordVerification": {
+      "complexity": 4,
+      "end_line": 737,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 729,
+      "lines": 7,
+      "name": "AudioTranscriber._recordVerification"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber._require": {
+      "complexity": 2,
+      "end_line": 804,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 801,
+      "lines": 2,
+      "name": "AudioTranscriber._require"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber._requireGeneration": {
+      "complexity": 2,
+      "end_line": 1016,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 1012,
+      "lines": 3,
+      "name": "AudioTranscriber._requireGeneration"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber._throwIf": {
+      "complexity": 2,
+      "end_line": 811,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 807,
+      "lines": 3,
+      "name": "AudioTranscriber._throwIf"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber._transcribeAsr4allUnlocked": {
+      "complexity": 1,
+      "end_line": 1191,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 1150,
+      "lines": 31,
+      "name": "AudioTranscriber._transcribeAsr4allUnlocked"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber._transcribeWhisperUnlocked": {
+      "complexity": 2,
+      "end_line": 1148,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 1101,
+      "lines": 31,
+      "name": "AudioTranscriber._transcribeWhisperUnlocked"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber._verifyBundleIntegrity": {
+      "complexity": 3,
+      "end_line": 763,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 753,
+      "lines": 9,
+      "name": "AudioTranscriber._verifyBundleIntegrity"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber._verifyFileIntegrityMemoized": {
+      "complexity": 2,
+      "end_line": 717,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 708,
+      "lines": 8,
+      "name": "AudioTranscriber._verifyFileIntegrityMemoized"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber._whisperParams": {
+      "complexity": 1,
+      "end_line": 1092,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 1078,
+      "lines": 12,
+      "name": "AudioTranscriber._whisperParams"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.abortAndAdvanceGeneration": {
+      "complexity": 1,
+      "end_line": 141,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 139,
+      "lines": 1,
+      "name": "AudioTranscriber.abortAndAdvanceGeneration"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.abortCurrentTranscription": {
+      "complexity": 1,
+      "end_line": 134,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 132,
+      "lines": 1,
+      "name": "AudioTranscriber.abortCurrentTranscription"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.advanceGenerationWithoutAbort": {
+      "complexity": 1,
+      "end_line": 152,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 147,
+      "lines": 4,
+      "name": "AudioTranscriber.advanceGenerationWithoutAbort"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.asr4allTierName": {
+      "complexity": 3,
+      "end_line": 848,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 845,
+      "lines": 2,
+      "name": "AudioTranscriber.asr4allTierName"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.cancelAsr4allStreamAsync": {
+      "complexity": 1,
+      "end_line": 1198,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 1194,
+      "lines": 3,
+      "name": "AudioTranscriber.cancelAsr4allStreamAsync"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.computeSHA256": {
+      "complexity": 3,
+      "end_line": 655,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 641,
+      "lines": 13,
+      "name": "AudioTranscriber.computeSHA256"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.currentGeneration": {
+      "complexity": 1,
+      "end_line": 182,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 178,
+      "lines": 3,
+      "name": "AudioTranscriber.currentGeneration"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.deinit": {
+      "complexity": 1,
+      "end_line": 116,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 110,
+      "lines": 4,
+      "name": "AudioTranscriber.deinit"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.directoryModelCandidate": {
+      "complexity": 4,
+      "end_line": 594,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 590,
+      "lines": 3,
+      "name": "AudioTranscriber.directoryModelCandidate"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.fallbackModelOrder": {
+      "complexity": 2,
+      "end_line": 551,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 549,
+      "lines": 1,
+      "name": "AudioTranscriber.fallbackModelOrder"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.findModelOnDisk": {
+      "complexity": 2,
+      "end_line": 638,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 635,
+      "lines": 2,
+      "name": "AudioTranscriber.findModelOnDisk"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.finishAsr4allStream": {
+      "complexity": 1,
+      "end_line": 1363,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 1314,
+      "lines": 38,
+      "name": "AudioTranscriber.finishAsr4allStream"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.firstModelInDirectory": {
+      "complexity": 2,
+      "end_line": 587,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 583,
+      "lines": 3,
+      "name": "AudioTranscriber.firstModelInDirectory"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.firstNonNil": {
+      "complexity": 3,
+      "end_line": 561,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 554,
+      "lines": 6,
+      "name": "AudioTranscriber.firstNonNil"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.inferenceThreadCount": {
+      "complexity": 1,
+      "end_line": 924,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 922,
+      "lines": 1,
+      "name": "AudioTranscriber.inferenceThreadCount"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.init": {
+      "complexity": 1,
+      "end_line": 108,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 104,
+      "lines": 3,
+      "name": "AudioTranscriber.init"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.interpretAsr4allResult": {
+      "complexity": 3,
+      "end_line": 855,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 851,
+      "lines": 3,
+      "name": "AudioTranscriber.interpretAsr4allResult"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.isAborted": {
+      "complexity": 1,
+      "end_line": 186,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 184,
+      "lines": 1,
+      "name": "AudioTranscriber.isAborted"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.isAsr4allBundle": {
+      "complexity": 4,
+      "end_line": 486,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 478,
+      "lines": 7,
+      "name": "AudioTranscriber.isAsr4allBundle"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.isCandidateInstalled": {
+      "complexity": 2,
+      "end_line": 633,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 630,
+      "lines": 2,
+      "name": "AudioTranscriber.isCandidateInstalled"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.isDigitalSilence": {
+      "complexity": 1,
+      "end_line": 860,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 858,
+      "lines": 1,
+      "name": "AudioTranscriber.isDigitalSilence"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.isEnglishOnlyModel": {
+      "complexity": 3,
+      "end_line": 475,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 470,
+      "lines": 4,
+      "name": "AudioTranscriber.isEnglishOnlyModel"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.isLookupableName": {
+      "complexity": 3,
+      "end_line": 521,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 519,
+      "lines": 1,
+      "name": "AudioTranscriber.isLookupableName"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.isModelInstalled": {
+      "complexity": 4,
+      "end_line": 498,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 489,
+      "lines": 8,
+      "name": "AudioTranscriber.isModelInstalled"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.isNonEnglishLanguage": {
+      "complexity": 4,
+      "end_line": 527,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 524,
+      "lines": 2,
+      "name": "AudioTranscriber.isNonEnglishLanguage"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.isPathTraversal": {
+      "complexity": 3,
+      "end_line": 516,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 514,
+      "lines": 1,
+      "name": "AudioTranscriber.isPathTraversal"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.isRegularFile": {
+      "complexity": 2,
+      "end_line": 504,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 501,
+      "lines": 2,
+      "name": "AudioTranscriber.isRegularFile"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.isUsableModelPath": {
+      "complexity": 3,
+      "end_line": 511,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 507,
+      "lines": 3,
+      "name": "AudioTranscriber.isUsableModelPath"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.makeResult": {
+      "complexity": 1,
+      "end_line": 919,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 906,
+      "lines": 11,
+      "name": "AudioTranscriber.makeResult"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.modelSearchCandidates": {
+      "complexity": 1,
+      "end_line": 627,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 611,
+      "lines": 11,
+      "name": "AudioTranscriber.modelSearchCandidates"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.nativeErrorMessage": {
+      "complexity": 2,
+      "end_line": 834,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 831,
+      "lines": 2,
+      "name": "AudioTranscriber.nativeErrorMessage"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.needsModelLoad": {
+      "complexity": 2,
+      "end_line": 816,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 814,
+      "lines": 1,
+      "name": "AudioTranscriber.needsModelLoad"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.normalizeGain": {
+      "complexity": 4,
+      "end_line": 1000,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 993,
+      "lines": 6,
+      "name": "AudioTranscriber.normalizeGain"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.physicalCoreCount": {
+      "complexity": 3,
+      "end_line": 467,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 460,
+      "lines": 6,
+      "name": "AudioTranscriber.physicalCoreCount"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.realTimeFactor": {
+      "complexity": 2,
+      "end_line": 898,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 896,
+      "lines": 1,
+      "name": "AudioTranscriber.realTimeFactor"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.requireIntegrity": {
+      "complexity": 3,
+      "end_line": 828,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 824,
+      "lines": 3,
+      "name": "AudioTranscriber.requireIntegrity"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.resetAbort": {
+      "complexity": 3,
+      "end_line": 176,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 165,
+      "lines": 10,
+      "name": "AudioTranscriber.resetAbort"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.resolveExactModel": {
+      "complexity": 4,
+      "end_line": 580,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 573,
+      "lines": 6,
+      "name": "AudioTranscriber.resolveExactModel"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.resolveModelPath": {
+      "complexity": 4,
+      "end_line": 570,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 564,
+      "lines": 4,
+      "name": "AudioTranscriber.resolveModelPath"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.segmentBytes": {
+      "complexity": 2,
+      "end_line": 881,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 878,
+      "lines": 2,
+      "name": "AudioTranscriber.segmentBytes"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.selectModelPath": {
+      "complexity": 4,
+      "end_line": 842,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 837,
+      "lines": 4,
+      "name": "AudioTranscriber.selectModelPath"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.shouldRestartStream": {
+      "complexity": 3,
+      "end_line": 821,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 819,
+      "lines": 1,
+      "name": "AudioTranscriber.shouldRestartStream"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.stepAsr4allStream": {
+      "complexity": 2,
+      "end_line": 1290,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 1248,
+      "lines": 32,
+      "name": "AudioTranscriber.stepAsr4allStream"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.transcribe": {
+      "complexity": 3,
+      "end_line": 1075,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 1028,
+      "lines": 39,
+      "name": "AudioTranscriber.transcribe"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.validateAsr4allBundle": {
+      "complexity": 1,
+      "end_line": 938,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 935,
+      "lines": 2,
+      "name": "AudioTranscriber.validateAsr4allBundle"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.validateWhisperModel": {
+      "complexity": 1,
+      "end_line": 932,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 929,
+      "lines": 2,
+      "name": "AudioTranscriber.validateWhisperModel"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.verifyFileIntegrity": {
+      "complexity": 5,
+      "end_line": 674,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 657,
+      "lines": 16,
+      "name": "AudioTranscriber.verifyFileIntegrity"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.verifyKnownModelIntegrityIfMatched": {
+      "complexity": 4,
+      "end_line": 750,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 739,
+      "lines": 10,
+      "name": "AudioTranscriber.verifyKnownModelIntegrityIfMatched"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.whisperFailed": {
+      "complexity": 2,
+      "end_line": 865,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 863,
+      "lines": 1,
+      "name": "AudioTranscriber.whisperFailed"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.whisperFailureError": {
+      "complexity": 2,
+      "end_line": 870,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 868,
+      "lines": 1,
+      "name": "AudioTranscriber.whisperFailureError"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.whisperLanguageCode": {
+      "complexity": 3,
+      "end_line": 875,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 873,
+      "lines": 1,
+      "name": "AudioTranscriber.whisperLanguageCode"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.whisperWindow": {
+      "complexity": 3,
+      "end_line": 608,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 601,
+      "lines": 6,
+      "name": "AudioTranscriber.whisperWindow"
+    },
+    "Sources/App/AudioTranscriber.swift::AudioTranscriber.xdgModelsDirectory": {
+      "complexity": 3,
+      "end_line": 457,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 444,
+      "lines": 12,
+      "name": "AudioTranscriber.xdgModelsDirectory"
+    },
+    "Sources/App/AudioTranscriber.swift::TranscriberError.errorDescription": {
+      "complexity": 6,
+      "end_line": 83,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 70,
+      "lines": 12,
+      "name": "TranscriberError.errorDescription"
+    },
+    "Sources/App/AudioTranscriber.swift::TranscriptionResult._formatMinutesOrHours": {
+      "complexity": 2,
+      "end_line": 32,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 27,
+      "lines": 4,
+      "name": "TranscriptionResult._formatMinutesOrHours"
+    },
+    "Sources/App/AudioTranscriber.swift::TranscriptionResult._formatSubMinute": {
+      "complexity": 2,
+      "end_line": 24,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 22,
+      "lines": 1,
+      "name": "TranscriptionResult._formatSubMinute"
+    },
+    "Sources/App/AudioTranscriber.swift::TranscriptionResult._joinUnits": {
+      "complexity": 2,
+      "end_line": 37,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 35,
+      "lines": 1,
+      "name": "TranscriptionResult._joinUnits"
+    },
+    "Sources/App/AudioTranscriber.swift::TranscriptionResult.formatHumanDuration": {
+      "complexity": 4,
+      "end_line": 19,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 16,
+      "lines": 2,
+      "name": "TranscriptionResult.formatHumanDuration"
+    },
+    "Sources/App/AudioTranscriber.swift::TranscriptionResult.formatHumanLatency": {
+      "complexity": 4,
+      "end_line": 43,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 40,
+      "lines": 2,
+      "name": "TranscriptionResult.formatHumanLatency"
+    },
+    "Sources/App/AudioTranscriber.swift::TranscriptionResult.humanReadableDuration": {
+      "complexity": 1,
+      "end_line": 47,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 45,
+      "lines": 1,
+      "name": "TranscriptionResult.humanReadableDuration"
+    },
+    "Sources/App/AudioTranscriber.swift::TranscriptionResult.humanReadableLatency": {
+      "complexity": 1,
+      "end_line": 55,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 53,
+      "lines": 1,
+      "name": "TranscriptionResult.humanReadableLatency"
+    },
+    "Sources/App/AudioTranscriber.swift::TranscriptionResult.humanReadableProcessedDuration": {
+      "complexity": 1,
+      "end_line": 51,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 49,
+      "lines": 1,
+      "name": "TranscriptionResult.humanReadableProcessedDuration"
+    },
+    "Sources/App/AudioTranscriber.swift::TranscriptionResult.summary": {
+      "complexity": 2,
+      "end_line": 60,
+      "file": "Sources/App/AudioTranscriber.swift",
+      "line": 57,
+      "lines": 2,
+      "name": "TranscriptionResult.summary"
+    },
+    "Sources/App/GlobalHotkeyManager.swift::GlobalHotkeyManager.callback": {
+      "complexity": 1,
+      "end_line": 98,
+      "file": "Sources/App/GlobalHotkeyManager.swift",
+      "line": 96,
+      "lines": 1,
+      "name": "GlobalHotkeyManager.callback"
+    },
+    "Sources/App/GlobalHotkeyManager.swift::GlobalHotkeyManager.dispatch": {
+      "complexity": 2,
+      "end_line": 125,
+      "file": "Sources/App/GlobalHotkeyManager.swift",
+      "line": 120,
+      "lines": 4,
+      "name": "GlobalHotkeyManager.dispatch"
+    },
+    "Sources/App/GlobalHotkeyManager.swift::GlobalHotkeyManager.handleCarbonEvent": {
+      "complexity": 2,
+      "end_line": 104,
+      "file": "Sources/App/GlobalHotkeyManager.swift",
+      "line": 100,
+      "lines": 3,
+      "name": "GlobalHotkeyManager.handleCarbonEvent"
+    },
+    "Sources/App/GlobalHotkeyManager.swift::GlobalHotkeyManager.hotKeyID": {
+      "complexity": 2,
+      "end_line": 118,
+      "file": "Sources/App/GlobalHotkeyManager.swift",
+      "line": 106,
+      "lines": 11,
+      "name": "GlobalHotkeyManager.hotKeyID"
+    },
+    "Sources/App/GlobalHotkeyManager.swift::GlobalHotkeyManager.init": {
+      "complexity": 1,
+      "end_line": 41,
+      "file": "Sources/App/GlobalHotkeyManager.swift",
+      "line": 41,
+      "lines": 0,
+      "name": "GlobalHotkeyManager.init"
+    },
+    "Sources/App/GlobalHotkeyManager.swift::GlobalHotkeyManager.isBareEscape": {
+      "complexity": 1,
+      "end_line": 129,
+      "file": "Sources/App/GlobalHotkeyManager.swift",
+      "line": 127,
+      "lines": 1,
+      "name": "GlobalHotkeyManager.isBareEscape"
+    },
+    "Sources/App/GlobalHotkeyManager.swift::GlobalHotkeyManager.register": {
+      "complexity": 1,
+      "end_line": 61,
+      "file": "Sources/App/GlobalHotkeyManager.swift",
+      "line": 43,
+      "lines": 13,
+      "name": "GlobalHotkeyManager.register"
+    },
+    "Sources/App/GlobalHotkeyManager.swift::GlobalHotkeyManager.startEscapeMonitoring": {
+      "complexity": 3,
+      "end_line": 86,
+      "file": "Sources/App/GlobalHotkeyManager.swift",
+      "line": 63,
+      "lines": 16,
+      "name": "GlobalHotkeyManager.startEscapeMonitoring"
+    },
+    "Sources/App/GlobalHotkeyManager.swift::GlobalHotkeyManager.stopEscapeMonitoring": {
+      "complexity": 1,
+      "end_line": 142,
+      "file": "Sources/App/GlobalHotkeyManager.swift",
+      "line": 135,
+      "lines": 6,
+      "name": "GlobalHotkeyManager.stopEscapeMonitoring"
+    },
+    "Sources/App/GlobalHotkeyManager.swift::GlobalHotkeyManager.unregister": {
+      "complexity": 1,
+      "end_line": 150,
+      "file": "Sources/App/GlobalHotkeyManager.swift",
+      "line": 144,
+      "lines": 5,
+      "name": "GlobalHotkeyManager.unregister"
+    },
+    "Sources/App/GlobalHotkeyManager.swift::HotkeyCombination.displayString": {
+      "complexity": 1,
+      "end_line": 24,
+      "file": "Sources/App/GlobalHotkeyManager.swift",
+      "line": 22,
+      "lines": 1,
+      "name": "HotkeyCombination.displayString"
+    },
+    "Sources/App/GlobalHotkeyManager.swift::HotkeyCombination.init": {
+      "complexity": 1,
+      "end_line": 20,
+      "file": "Sources/App/GlobalHotkeyManager.swift",
+      "line": 16,
+      "lines": 3,
+      "name": "HotkeyCombination.init"
+    },
+    "Sources/App/KeyboardShortcuts.swift::HotkeyValidationError.errorDescription": {
+      "complexity": 1,
+      "end_line": 19,
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "line": 17,
+      "lines": 1,
+      "name": "HotkeyValidationError.errorDescription"
+    },
+    "Sources/App/KeyboardShortcuts.swift::HotkeyValidator.build": {
+      "complexity": 3,
+      "end_line": 90,
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "line": 75,
+      "lines": 14,
+      "name": "HotkeyValidator.build"
+    },
+    "Sources/App/KeyboardShortcuts.swift::HotkeyValidator.carbonModifiers": {
+      "complexity": 2,
+      "end_line": 109,
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "line": 101,
+      "lines": 7,
+      "name": "HotkeyValidator.carbonModifiers"
+    },
+    "Sources/App/KeyboardShortcuts.swift::HotkeyValidator.formatKey": {
+      "complexity": 2,
+      "end_line": 113,
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "line": 111,
+      "lines": 1,
+      "name": "HotkeyValidator.formatKey"
+    },
+    "Sources/App/KeyboardShortcuts.swift::HotkeyValidator.keycodeToString": {
+      "complexity": 3,
+      "end_line": 117,
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "line": 115,
+      "lines": 1,
+      "name": "HotkeyValidator.keycodeToString"
+    },
+    "Sources/App/KeyboardShortcuts.swift::HotkeyValidator.modifierError": {
+      "complexity": 3,
+      "end_line": 99,
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "line": 94,
+      "lines": 4,
+      "name": "HotkeyValidator.modifierError"
+    },
+    "Sources/App/KeyboardShortcuts.swift::HotkeyValidator.nonEmpty": {
+      "complexity": 2,
+      "end_line": 121,
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "line": 119,
+      "lines": 1,
+      "name": "HotkeyValidator.nonEmpty"
+    },
+    "Sources/App/KeyboardShortcuts.swift::HotkeyValidator.validateAndBuild": {
+      "complexity": 1,
+      "end_line": 73,
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "line": 71,
+      "lines": 1,
+      "name": "HotkeyValidator.validateAndBuild"
+    },
+    "Sources/App/KeyboardShortcuts.swift::KeyboardShortcuts.Name.init": {
+      "complexity": 1,
+      "end_line": 128,
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "line": 128,
+      "lines": 1,
+      "name": "KeyboardShortcuts.Name.init"
+    },
+    "Sources/App/KeyboardShortcuts.swift::KeyboardShortcuts.Recorder.body": {
+      "complexity": 2,
+      "end_line": 410,
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "line": 402,
+      "lines": 7,
+      "name": "KeyboardShortcuts.Recorder.body"
+    },
+    "Sources/App/KeyboardShortcuts.swift::KeyboardShortcuts.Recorder.init": {
+      "complexity": 1,
+      "end_line": 396,
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "line": 392,
+      "lines": 3,
+      "name": "KeyboardShortcuts.Recorder.init"
+    },
+    "Sources/App/KeyboardShortcuts.swift::KeyboardShortcuts.RecorderCocoa.applyShortcut": {
+      "complexity": 2,
+      "end_line": 381,
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "line": 374,
+      "lines": 6,
+      "name": "KeyboardShortcuts.RecorderCocoa.applyShortcut"
+    },
+    "Sources/App/KeyboardShortcuts.swift::KeyboardShortcuts.RecorderCocoa.bareKeyAction": {
+      "complexity": 2,
+      "end_line": 317,
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "line": 314,
+      "lines": 2,
+      "name": "KeyboardShortcuts.RecorderCocoa.bareKeyAction"
+    },
+    "Sources/App/KeyboardShortcuts.swift::KeyboardShortcuts.RecorderCocoa.cancelOperation": {
+      "complexity": 2,
+      "end_line": 283,
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "line": 277,
+      "lines": 5,
+      "name": "KeyboardShortcuts.RecorderCocoa.cancelOperation"
+    },
+    "Sources/App/KeyboardShortcuts.swift::KeyboardShortcuts.RecorderCocoa.commonInit": {
+      "complexity": 1,
+      "end_line": 220,
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "line": 205,
+      "lines": 13,
+      "name": "KeyboardShortcuts.RecorderCocoa.commonInit"
+    },
+    "Sources/App/KeyboardShortcuts.swift::KeyboardShortcuts.RecorderCocoa.deinit": {
+      "complexity": 2,
+      "end_line": 203,
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "line": 198,
+      "lines": 4,
+      "name": "KeyboardShortcuts.RecorderCocoa.deinit"
+    },
+    "Sources/App/KeyboardShortcuts.swift::KeyboardShortcuts.RecorderCocoa.displayText": {
+      "complexity": 3,
+      "end_line": 261,
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "line": 259,
+      "lines": 1,
+      "name": "KeyboardShortcuts.RecorderCocoa.displayText"
+    },
+    "Sources/App/KeyboardShortcuts.swift::KeyboardShortcuts.RecorderCocoa.handleRecordingEvent": {
+      "complexity": 3,
+      "end_line": 348,
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "line": 344,
+      "lines": 3,
+      "name": "KeyboardShortcuts.RecorderCocoa.handleRecordingEvent"
+    },
+    "Sources/App/KeyboardShortcuts.swift::KeyboardShortcuts.RecorderCocoa.init": {
+      "complexity": 1,
+      "end_line": 196,
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "line": 193,
+      "lines": 2,
+      "name": "KeyboardShortcuts.RecorderCocoa.init"
+    },
+    "Sources/App/KeyboardShortcuts.swift::KeyboardShortcuts.RecorderCocoa.intrinsicContentSize": {
+      "complexity": 1,
+      "end_line": 256,
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "line": 254,
+      "lines": 1,
+      "name": "KeyboardShortcuts.RecorderCocoa.intrinsicContentSize"
+    },
+    "Sources/App/KeyboardShortcuts.swift::KeyboardShortcuts.RecorderCocoa.mouseDown": {
+      "complexity": 2,
+      "end_line": 275,
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "line": 270,
+      "lines": 4,
+      "name": "KeyboardShortcuts.RecorderCocoa.mouseDown"
+    },
+    "Sources/App/KeyboardShortcuts.swift::KeyboardShortcuts.RecorderCocoa.notificationObserver": {
+      "complexity": 1,
+      "end_line": 191,
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "line": 183,
+      "lines": 5,
+      "name": "KeyboardShortcuts.RecorderCocoa.notificationObserver"
+    },
+    "Sources/App/KeyboardShortcuts.swift::KeyboardShortcuts.RecorderCocoa.observeShortcutChanges": {
+      "complexity": 2,
+      "end_line": 242,
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "line": 232,
+      "lines": 9,
+      "name": "KeyboardShortcuts.RecorderCocoa.observeShortcutChanges"
+    },
+    "Sources/App/KeyboardShortcuts.swift::KeyboardShortcuts.RecorderCocoa.perform": {
+      "complexity": 5,
+      "end_line": 363,
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "line": 350,
+      "lines": 12,
+      "name": "KeyboardShortcuts.RecorderCocoa.perform"
+    },
+    "Sources/App/KeyboardShortcuts.swift::KeyboardShortcuts.RecorderCocoa.recordingAction": {
+      "complexity": 4,
+      "end_line": 312,
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "line": 305,
+      "lines": 6,
+      "name": "KeyboardShortcuts.RecorderCocoa.recordingAction"
+    },
+    "Sources/App/KeyboardShortcuts.swift::KeyboardShortcuts.RecorderCocoa.resetToDefault": {
+      "complexity": 1,
+      "end_line": 287,
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "line": 285,
+      "lines": 1,
+      "name": "KeyboardShortcuts.RecorderCocoa.resetToDefault"
+    },
+    "Sources/App/KeyboardShortcuts.swift::KeyboardShortcuts.RecorderCocoa.route": {
+      "complexity": 2,
+      "end_line": 341,
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "line": 338,
+      "lines": 2,
+      "name": "KeyboardShortcuts.RecorderCocoa.route"
+    },
+    "Sources/App/KeyboardShortcuts.swift::KeyboardShortcuts.RecorderCocoa.shortcutDidChange": {
+      "complexity": 2,
+      "end_line": 252,
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "line": 248,
+      "lines": 3,
+      "name": "KeyboardShortcuts.RecorderCocoa.shortcutDidChange"
+    },
+    "Sources/App/KeyboardShortcuts.swift::KeyboardShortcuts.RecorderCocoa.startRecording": {
+      "complexity": 2,
+      "end_line": 335,
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "line": 327,
+      "lines": 6,
+      "name": "KeyboardShortcuts.RecorderCocoa.startRecording"
+    },
+    "Sources/App/KeyboardShortcuts.swift::KeyboardShortcuts.RecorderCocoa.stopRecording": {
+      "complexity": 2,
+      "end_line": 372,
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "line": 365,
+      "lines": 6,
+      "name": "KeyboardShortcuts.RecorderCocoa.stopRecording"
+    },
+    "Sources/App/KeyboardShortcuts.swift::KeyboardShortcuts.RecorderCocoa.storedShortcut": {
+      "complexity": 2,
+      "end_line": 246,
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "line": 244,
+      "lines": 1,
+      "name": "KeyboardShortcuts.RecorderCocoa.storedShortcut"
+    },
+    "Sources/App/KeyboardShortcuts.swift::KeyboardShortcuts.RecorderCocoa.stripSearchCellButtons": {
+      "complexity": 2,
+      "end_line": 230,
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "line": 223,
+      "lines": 6,
+      "name": "KeyboardShortcuts.RecorderCocoa.stripSearchCellButtons"
+    },
+    "Sources/App/KeyboardShortcuts.swift::KeyboardShortcuts.RecorderCocoa.updateUI": {
+      "complexity": 1,
+      "end_line": 268,
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "line": 263,
+      "lines": 4,
+      "name": "KeyboardShortcuts.RecorderCocoa.updateUI"
+    },
+    "Sources/App/KeyboardShortcuts.swift::KeyboardShortcuts.RecorderRepresentable.makeNSView": {
+      "complexity": 1,
+      "end_line": 419,
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "line": 417,
+      "lines": 1,
+      "name": "KeyboardShortcuts.RecorderRepresentable.makeNSView"
+    },
+    "Sources/App/KeyboardShortcuts.swift::KeyboardShortcuts.RecorderRepresentable.updateNSView": {
+      "complexity": 1,
+      "end_line": 424,
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "line": 421,
+      "lines": 2,
+      "name": "KeyboardShortcuts.RecorderRepresentable.updateNSView"
+    },
+    "Sources/App/KeyboardShortcuts.swift::KeyboardShortcuts.getShortcut": {
+      "complexity": 3,
+      "end_line": 141,
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "line": 134,
+      "lines": 6,
+      "name": "KeyboardShortcuts.getShortcut"
+    },
+    "Sources/App/KeyboardShortcuts.swift::KeyboardShortcuts.reset": {
+      "complexity": 1,
+      "end_line": 161,
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "line": 159,
+      "lines": 1,
+      "name": "KeyboardShortcuts.reset"
+    },
+    "Sources/App/KeyboardShortcuts.swift::KeyboardShortcuts.setShortcut": {
+      "complexity": 2,
+      "end_line": 151,
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "line": 143,
+      "lines": 7,
+      "name": "KeyboardShortcuts.setShortcut"
+    },
+    "Sources/App/KeyboardShortcuts.swift::KeyboardShortcuts.store": {
+      "complexity": 2,
+      "end_line": 157,
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "line": 153,
+      "lines": 3,
+      "name": "KeyboardShortcuts.store"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer._convertSingleChunk": {
+      "complexity": 4,
+      "end_line": 390,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 366,
+      "lines": 18,
+      "name": "LiveAudioStreamer._convertSingleChunk"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer.attemptRestart": {
+      "complexity": 2,
+      "end_line": 345,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 337,
+      "lines": 7,
+      "name": "LiveAudioStreamer.attemptRestart"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer.channelSum": {
+      "complexity": 2,
+      "end_line": 484,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 478,
+      "lines": 5,
+      "name": "LiveAudioStreamer.channelSum"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer.copySamples": {
+      "complexity": 3,
+      "end_line": 525,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 519,
+      "lines": 5,
+      "name": "LiveAudioStreamer.copySamples"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer.createDirectory": {
+      "complexity": 2,
+      "end_line": 501,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 494,
+      "lines": 6,
+      "name": "LiveAudioStreamer.createDirectory"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer.deinit": {
+      "complexity": 1,
+      "end_line": 129,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 126,
+      "lines": 2,
+      "name": "LiveAudioStreamer.deinit"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer.downmix": {
+      "complexity": 3,
+      "end_line": 476,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 461,
+      "lines": 7,
+      "name": "LiveAudioStreamer.downmix"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer.downmixAndConvert": {
+      "complexity": 5,
+      "end_line": 458,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 432,
+      "lines": 15,
+      "name": "LiveAudioStreamer.downmixAndConvert"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer.drainSamples": {
+      "complexity": 1,
+      "end_line": 364,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 358,
+      "lines": 5,
+      "name": "LiveAudioStreamer.drainSamples"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer.getSamplesSnapshot": {
+      "complexity": 1,
+      "end_line": 354,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 349,
+      "lines": 4,
+      "name": "LiveAudioStreamer.getSamplesSnapshot"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer.handleEngineConfigurationChange": {
+      "complexity": 2,
+      "end_line": 328,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 321,
+      "lines": 4,
+      "name": "LiveAudioStreamer.handleEngineConfigurationChange"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer.handleTapBuffer": {
+      "complexity": 3,
+      "end_line": 279,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 268,
+      "lines": 10,
+      "name": "LiveAudioStreamer.handleTapBuffer"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer.init": {
+      "complexity": 1,
+      "end_line": 124,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 117,
+      "lines": 6,
+      "name": "LiveAudioStreamer.init"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer.installConversionPipeline": {
+      "complexity": 1,
+      "end_line": 254,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 250,
+      "lines": 3,
+      "name": "LiveAudioStreamer.installConversionPipeline"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer.intermediateStage": {
+      "complexity": 2,
+      "end_line": 242,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 232,
+      "lines": 9,
+      "name": "LiveAudioStreamer.intermediateStage"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer.isMicrophoneAuthorized": {
+      "complexity": 1,
+      "end_line": 162,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 160,
+      "lines": 1,
+      "name": "LiveAudioStreamer.isMicrophoneAuthorized"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer.makeConversionPipeline": {
+      "complexity": 1,
+      "end_line": 228,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 218,
+      "lines": 9,
+      "name": "LiveAudioStreamer.makeConversionPipeline"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer.makeMonoPCMBuffer": {
+      "complexity": 3,
+      "end_line": 517,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 509,
+      "lines": 7,
+      "name": "LiveAudioStreamer.makeMonoPCMBuffer"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer.maxChannelRMS": {
+      "complexity": 3,
+      "end_line": 298,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 289,
+      "lines": 8,
+      "name": "LiveAudioStreamer.maxChannelRMS"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer.maxOutputDrivenInputFrames": {
+      "complexity": 1,
+      "end_line": 424,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 421,
+      "lines": 2,
+      "name": "LiveAudioStreamer.maxOutputDrivenInputFrames"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer.monoFloatFormat": {
+      "complexity": 1,
+      "end_line": 205,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 203,
+      "lines": 1,
+      "name": "LiveAudioStreamer.monoFloatFormat"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer.monoMixCapacity": {
+      "complexity": 1,
+      "end_line": 210,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 208,
+      "lines": 1,
+      "name": "LiveAudioStreamer.monoMixCapacity"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer.onConfigurationChange": {
+      "complexity": 1,
+      "end_line": 115,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 106,
+      "lines": 3,
+      "name": "LiveAudioStreamer.onConfigurationChange"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer.passthroughMonoBuffer": {
+      "complexity": 2,
+      "end_line": 248,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 245,
+      "lines": 2,
+      "name": "LiveAudioStreamer.passthroughMonoBuffer"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer.processTapBuffer": {
+      "complexity": 4,
+      "end_line": 418,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 393,
+      "lines": 14,
+      "name": "LiveAudioStreamer.processTapBuffer"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer.reportVolume": {
+      "complexity": 2,
+      "end_line": 287,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 282,
+      "lines": 4,
+      "name": "LiveAudioStreamer.reportVolume"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer.requestPermission": {
+      "complexity": 3,
+      "end_line": 158,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 141,
+      "lines": 12,
+      "name": "LiveAudioStreamer.requestPermission"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer.require": {
+      "complexity": 2,
+      "end_line": 201,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 198,
+      "lines": 2,
+      "name": "LiveAudioStreamer.require"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer.resetAccumulatedSamples": {
+      "complexity": 2,
+      "end_line": 265,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 256,
+      "lines": 8,
+      "name": "LiveAudioStreamer.resetAccumulatedSamples"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer.restartAfterConfigurationChange": {
+      "complexity": 2,
+      "end_line": 334,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 331,
+      "lines": 2,
+      "name": "LiveAudioStreamer.restartAfterConfigurationChange"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer.rootMeanSquare": {
+      "complexity": 2,
+      "end_line": 307,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 300,
+      "lines": 6,
+      "name": "LiveAudioStreamer.rootMeanSquare"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer.saveWav": {
+      "complexity": 4,
+      "end_line": 492,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 487,
+      "lines": 4,
+      "name": "LiveAudioStreamer.saveWav"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer.start": {
+      "complexity": 1,
+      "end_line": 183,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 164,
+      "lines": 13,
+      "name": "LiveAudioStreamer.start"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer.stop": {
+      "complexity": 2,
+      "end_line": 318,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 309,
+      "lines": 7,
+      "name": "LiveAudioStreamer.stop"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer.tapBufferSize": {
+      "complexity": 1,
+      "end_line": 215,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 213,
+      "lines": 1,
+      "name": "LiveAudioStreamer.tapBufferSize"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer.usesZeroCopyPath": {
+      "complexity": 2,
+      "end_line": 428,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 426,
+      "lines": 1,
+      "name": "LiveAudioStreamer.usesZeroCopyPath"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer.validateInputFormat": {
+      "complexity": 3,
+      "end_line": 195,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 191,
+      "lines": 3,
+      "name": "LiveAudioStreamer.validateInputFormat"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer.validateMicrophoneAuthorization": {
+      "complexity": 3,
+      "end_line": 189,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 185,
+      "lines": 3,
+      "name": "LiveAudioStreamer.validateMicrophoneAuthorization"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer.wavFileName": {
+      "complexity": 1,
+      "end_line": 507,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 503,
+      "lines": 3,
+      "name": "LiveAudioStreamer.wavFileName"
+    },
+    "Sources/App/LiveAudioStreamer.swift::LiveAudioStreamer.writeWav": {
+      "complexity": 2,
+      "end_line": 535,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 527,
+      "lines": 7,
+      "name": "LiveAudioStreamer.writeWav"
+    },
+    "Sources/App/LiveAudioStreamer.swift::RealtimeAudioRingBuffer.deinit": {
+      "complexity": 1,
+      "end_line": 24,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 21,
+      "lines": 2,
+      "name": "RealtimeAudioRingBuffer.deinit"
+    },
+    "Sources/App/LiveAudioStreamer.swift::RealtimeAudioRingBuffer.drain": {
+      "complexity": 3,
+      "end_line": 81,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 61,
+      "lines": 16,
+      "name": "RealtimeAudioRingBuffer.drain"
+    },
+    "Sources/App/LiveAudioStreamer.swift::RealtimeAudioRingBuffer.init": {
+      "complexity": 1,
+      "end_line": 19,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 15,
+      "lines": 3,
+      "name": "RealtimeAudioRingBuffer.init"
+    },
+    "Sources/App/LiveAudioStreamer.swift::RealtimeAudioRingBuffer.pendingSampleCount": {
+      "complexity": 1,
+      "end_line": 87,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 83,
+      "lines": 3,
+      "name": "RealtimeAudioRingBuffer.pendingSampleCount"
+    },
+    "Sources/App/LiveAudioStreamer.swift::RealtimeAudioRingBuffer.reset": {
+      "complexity": 1,
+      "end_line": 32,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 26,
+      "lines": 5,
+      "name": "RealtimeAudioRingBuffer.reset"
+    },
+    "Sources/App/LiveAudioStreamer.swift::RealtimeAudioRingBuffer.write": {
+      "complexity": 5,
+      "end_line": 58,
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "line": 36,
+      "lines": 18,
+      "name": "RealtimeAudioRingBuffer.write"
+    },
+    "Sources/App/Main.swift::AppEntry.main": {
+      "complexity": 2,
+      "end_line": 135,
+      "file": "Sources/App/Main.swift",
+      "line": 129,
+      "lines": 5,
+      "name": "AppEntry.main"
+    },
+    "Sources/App/MainViewPresentation.swift::MainViewPresentation.abbreviatedPath": {
+      "complexity": 2,
+      "end_line": 106,
+      "file": "Sources/App/MainViewPresentation.swift",
+      "line": 103,
+      "lines": 2,
+      "name": "MainViewPresentation.abbreviatedPath"
+    },
+    "Sources/App/MainViewPresentation.swift::MainViewPresentation.appIconImage": {
+      "complexity": 4,
+      "end_line": 75,
+      "file": "Sources/App/MainViewPresentation.swift",
+      "line": 70,
+      "lines": 4,
+      "name": "MainViewPresentation.appIconImage"
+    },
+    "Sources/App/MainViewPresentation.swift::MainViewPresentation.background": {
+      "complexity": 2,
+      "end_line": 49,
+      "file": "Sources/App/MainViewPresentation.swift",
+      "line": 47,
+      "lines": 1,
+      "name": "MainViewPresentation.background"
+    },
+    "Sources/App/MainViewPresentation.swift::MainViewPresentation.clipboardHint": {
+      "complexity": 2,
+      "end_line": 81,
+      "file": "Sources/App/MainViewPresentation.swift",
+      "line": 77,
+      "lines": 3,
+      "name": "MainViewPresentation.clipboardHint"
+    },
+    "Sources/App/MainViewPresentation.swift::MainViewPresentation.compactSpecs": {
+      "complexity": 1,
+      "end_line": 111,
+      "file": "Sources/App/MainViewPresentation.swift",
+      "line": 108,
+      "lines": 2,
+      "name": "MainViewPresentation.compactSpecs"
+    },
+    "Sources/App/MainViewPresentation.swift::MainViewPresentation.dividerOpacity": {
+      "complexity": 3,
+      "end_line": 121,
+      "file": "Sources/App/MainViewPresentation.swift",
+      "line": 119,
+      "lines": 1,
+      "name": "MainViewPresentation.dividerOpacity"
+    },
+    "Sources/App/MainViewPresentation.swift::MainViewPresentation.dockIconHint": {
+      "complexity": 2,
+      "end_line": 91,
+      "file": "Sources/App/MainViewPresentation.swift",
+      "line": 89,
+      "lines": 1,
+      "name": "MainViewPresentation.dockIconHint"
+    },
+    "Sources/App/MainViewPresentation.swift::MainViewPresentation.either": {
+      "complexity": 2,
+      "end_line": 61,
+      "file": "Sources/App/MainViewPresentation.swift",
+      "line": 59,
+      "lines": 1,
+      "name": "MainViewPresentation.either"
+    },
+    "Sources/App/MainViewPresentation.swift::MainViewPresentation.foreground": {
+      "complexity": 2,
+      "end_line": 45,
+      "file": "Sources/App/MainViewPresentation.swift",
+      "line": 43,
+      "lines": 1,
+      "name": "MainViewPresentation.foreground"
+    },
+    "Sources/App/MainViewPresentation.swift::MainViewPresentation.gate": {
+      "complexity": 2,
+      "end_line": 28,
+      "file": "Sources/App/MainViewPresentation.swift",
+      "line": 26,
+      "lines": 1,
+      "name": "MainViewPresentation.gate"
+    },
+    "Sources/App/MainViewPresentation.swift::MainViewPresentation.hoverTip": {
+      "complexity": 3,
+      "end_line": 39,
+      "file": "Sources/App/MainViewPresentation.swift",
+      "line": 36,
+      "lines": 2,
+      "name": "MainViewPresentation.hoverTip"
+    },
+    "Sources/App/MainViewPresentation.swift::MainViewPresentation.isLastLanguage": {
+      "complexity": 1,
+      "end_line": 175,
+      "file": "Sources/App/MainViewPresentation.swift",
+      "line": 173,
+      "lines": 1,
+      "name": "MainViewPresentation.isLastLanguage"
+    },
+    "Sources/App/MainViewPresentation.swift::MainViewPresentation.isRowSelected": {
+      "complexity": 2,
+      "end_line": 117,
+      "file": "Sources/App/MainViewPresentation.swift",
+      "line": 115,
+      "lines": 1,
+      "name": "MainViewPresentation.isRowSelected"
+    },
+    "Sources/App/MainViewPresentation.swift::MainViewPresentation.keepFirst": {
+      "complexity": 2,
+      "end_line": 33,
+      "file": "Sources/App/MainViewPresentation.swift",
+      "line": 31,
+      "lines": 1,
+      "name": "MainViewPresentation.keepFirst"
+    },
+    "Sources/App/MainViewPresentation.swift::MainViewPresentation.languageHint": {
+      "complexity": 2,
+      "end_line": 101,
+      "file": "Sources/App/MainViewPresentation.swift",
+      "line": 97,
+      "lines": 3,
+      "name": "MainViewPresentation.languageHint"
+    },
+    "Sources/App/MainViewPresentation.swift::MainViewPresentation.languagePickerX": {
+      "complexity": 1,
+      "end_line": 171,
+      "file": "Sources/App/MainViewPresentation.swift",
+      "line": 169,
+      "lines": 1,
+      "name": "MainViewPresentation.languagePickerX"
+    },
+    "Sources/App/MainViewPresentation.swift::MainViewPresentation.modelActionHint": {
+      "complexity": 4,
+      "end_line": 138,
+      "file": "Sources/App/MainViewPresentation.swift",
+      "line": 134,
+      "lines": 3,
+      "name": "MainViewPresentation.modelActionHint"
+    },
+    "Sources/App/MainViewPresentation.swift::MainViewPresentation.modelKind": {
+      "complexity": 3,
+      "end_line": 132,
+      "file": "Sources/App/MainViewPresentation.swift",
+      "line": 124,
+      "lines": 7,
+      "name": "MainViewPresentation.modelKind"
+    },
+    "Sources/App/MainViewPresentation.swift::MainViewPresentation.modelTapAction": {
+      "complexity": 3,
+      "end_line": 143,
+      "file": "Sources/App/MainViewPresentation.swift",
+      "line": 140,
+      "lines": 2,
+      "name": "MainViewPresentation.modelTapAction"
+    },
+    "Sources/App/MainViewPresentation.swift::MainViewPresentation.performModelTap": {
+      "complexity": 3,
+      "end_line": 152,
+      "file": "Sources/App/MainViewPresentation.swift",
+      "line": 146,
+      "lines": 5,
+      "name": "MainViewPresentation.performModelTap"
+    },
+    "Sources/App/MainViewPresentation.swift::MainViewPresentation.postProcessingHint": {
+      "complexity": 2,
+      "end_line": 87,
+      "file": "Sources/App/MainViewPresentation.swift",
+      "line": 83,
+      "lines": 3,
+      "name": "MainViewPresentation.postProcessingHint"
+    },
+    "Sources/App/MainViewPresentation.swift::MainViewPresentation.progressLabel": {
+      "complexity": 1,
+      "end_line": 156,
+      "file": "Sources/App/MainViewPresentation.swift",
+      "line": 154,
+      "lines": 1,
+      "name": "MainViewPresentation.progressLabel"
+    },
+    "Sources/App/MainViewPresentation.swift::MainViewPresentation.saveAudioHint": {
+      "complexity": 2,
+      "end_line": 95,
+      "file": "Sources/App/MainViewPresentation.swift",
+      "line": 93,
+      "lines": 1,
+      "name": "MainViewPresentation.saveAudioHint"
+    },
+    "Sources/App/MainViewPresentation.swift::MainViewPresentation.specsOpacity": {
+      "complexity": 2,
+      "end_line": 57,
+      "file": "Sources/App/MainViewPresentation.swift",
+      "line": 55,
+      "lines": 1,
+      "name": "MainViewPresentation.specsOpacity"
+    },
+    "Sources/App/MainViewPresentation.swift::MainViewPresentation.toggleIcon": {
+      "complexity": 2,
+      "end_line": 65,
+      "file": "Sources/App/MainViewPresentation.swift",
+      "line": 63,
+      "lines": 1,
+      "name": "MainViewPresentation.toggleIcon"
+    },
+    "Sources/App/MainViewPresentation.swift::MainViewPresentation.visibleError": {
+      "complexity": 3,
+      "end_line": 164,
+      "file": "Sources/App/MainViewPresentation.swift",
+      "line": 161,
+      "lines": 2,
+      "name": "MainViewPresentation.visibleError"
+    },
+    "Sources/App/MainViewPresentation.swift::MainViewPresentation.weight": {
+      "complexity": 2,
+      "end_line": 53,
+      "file": "Sources/App/MainViewPresentation.swift",
+      "line": 51,
+      "lines": 1,
+      "name": "MainViewPresentation.weight"
+    },
+    "Sources/App/MinimalMainView.swift::HoverPopupModifier.body": {
+      "complexity": 1,
+      "end_line": 42,
+      "file": "Sources/App/MinimalMainView.swift",
+      "line": 29,
+      "lines": 12,
+      "name": "HoverPopupModifier.body"
+    },
+    "Sources/App/MinimalMainView.swift::HoverTipData.==": {
+      "complexity": 2,
+      "end_line": 13,
+      "file": "Sources/App/MinimalMainView.swift",
+      "line": 11,
+      "lines": 1,
+      "name": "HoverTipData.=="
+    },
+    "Sources/App/MinimalMainView.swift::HoverTipKey.reduce": {
+      "complexity": 1,
+      "end_line": 21,
+      "file": "Sources/App/MinimalMainView.swift",
+      "line": 18,
+      "lines": 1,
+      "name": "HoverTipKey.reduce"
+    },
+    "Sources/App/MinimalMainView.swift::LanguageCellAnchorKey.reduce": {
+      "complexity": 2,
+      "end_line": 50,
+      "file": "Sources/App/MinimalMainView.swift",
+      "line": 48,
+      "lines": 1,
+      "name": "LanguageCellAnchorKey.reduce"
+    },
+    "Sources/App/MinimalMainView.swift::LanguagePickerRow.body": {
+      "complexity": 2,
+      "end_line": 670,
+      "file": "Sources/App/MinimalMainView.swift",
+      "line": 644,
+      "lines": 25,
+      "name": "LanguagePickerRow.body"
+    },
+    "Sources/App/MinimalMainView.swift::MinimalMainView.abbreviatedPath": {
+      "complexity": 1,
+      "end_line": 605,
+      "file": "Sources/App/MinimalMainView.swift",
+      "line": 603,
+      "lines": 1,
+      "name": "MinimalMainView.abbreviatedPath"
+    },
+    "Sources/App/MinimalMainView.swift::MinimalMainView.activeModelDisplayName": {
+      "complexity": 2,
+      "end_line": 597,
+      "file": "Sources/App/MinimalMainView.swift",
+      "line": 594,
+      "lines": 2,
+      "name": "MinimalMainView.activeModelDisplayName"
+    },
+    "Sources/App/MinimalMainView.swift::MinimalMainView.body": {
+      "complexity": 4,
+      "end_line": 129,
+      "file": "Sources/App/MinimalMainView.swift",
+      "line": 78,
+      "lines": 43,
+      "name": "MinimalMainView.body"
+    },
+    "Sources/App/MinimalMainView.swift::MinimalMainView.closeLanguagePicker": {
+      "complexity": 1,
+      "end_line": 281,
+      "file": "Sources/App/MinimalMainView.swift",
+      "line": 279,
+      "lines": 1,
+      "name": "MinimalMainView.closeLanguagePicker"
+    },
+    "Sources/App/MinimalMainView.swift::MinimalMainView.compactSpecs": {
+      "complexity": 1,
+      "end_line": 601,
+      "file": "Sources/App/MinimalMainView.swift",
+      "line": 599,
+      "lines": 1,
+      "name": "MinimalMainView.compactSpecs"
+    },
+    "Sources/App/MinimalMainView.swift::MinimalMainView.downloadErrorView": {
+      "complexity": 1,
+      "end_line": 522,
+      "file": "Sources/App/MinimalMainView.swift",
+      "line": 504,
+      "lines": 17,
+      "name": "MinimalMainView.downloadErrorView"
+    },
+    "Sources/App/MinimalMainView.swift::MinimalMainView.downloadedIndicator": {
+      "complexity": 2,
+      "end_line": 437,
+      "file": "Sources/App/MinimalMainView.swift",
+      "line": 427,
+      "lines": 9,
+      "name": "MinimalMainView.downloadedIndicator"
+    },
+    "Sources/App/MinimalMainView.swift::MinimalMainView.footerBar": {
+      "complexity": 2,
+      "end_line": 502,
+      "file": "Sources/App/MinimalMainView.swift",
+      "line": 468,
+      "lines": 30,
+      "name": "MinimalMainView.footerBar"
+    },
+    "Sources/App/MinimalMainView.swift::MinimalMainView.footerStatusView": {
+      "complexity": 2,
+      "end_line": 551,
+      "file": "Sources/App/MinimalMainView.swift",
+      "line": 526,
+      "lines": 22,
+      "name": "MinimalMainView.footerStatusView"
+    },
+    "Sources/App/MinimalMainView.swift::MinimalMainView.handleModelTap": {
+      "complexity": 1,
+      "end_line": 415,
+      "file": "Sources/App/MinimalMainView.swift",
+      "line": 404,
+      "lines": 10,
+      "name": "MinimalMainView.handleModelTap"
+    },
+    "Sources/App/MinimalMainView.swift::MinimalMainView.headerControlRow": {
+      "complexity": 2,
+      "end_line": 206,
+      "file": "Sources/App/MinimalMainView.swift",
+      "line": 133,
+      "lines": 59,
+      "name": "MinimalMainView.headerControlRow"
+    },
+    "Sources/App/MinimalMainView.swift::MinimalMainView.hoverTipOverlay": {
+      "complexity": 2,
+      "end_line": 581,
+      "file": "Sources/App/MinimalMainView.swift",
+      "line": 555,
+      "lines": 24,
+      "name": "MinimalMainView.hoverTipOverlay"
+    },
+    "Sources/App/MinimalMainView.swift::MinimalMainView.iconBarDivider": {
+      "complexity": 1,
+      "end_line": 287,
+      "file": "Sources/App/MinimalMainView.swift",
+      "line": 283,
+      "lines": 3,
+      "name": "MinimalMainView.iconBarDivider"
+    },
+    "Sources/App/MinimalMainView.swift::MinimalMainView.init": {
+      "complexity": 1,
+      "end_line": 76,
+      "file": "Sources/App/MinimalMainView.swift",
+      "line": 76,
+      "lines": 0,
+      "name": "MinimalMainView.init"
+    },
+    "Sources/App/MinimalMainView.swift::MinimalMainView.languageCell": {
+      "complexity": 1,
+      "end_line": 229,
+      "file": "Sources/App/MinimalMainView.swift",
+      "line": 212,
+      "lines": 16,
+      "name": "MinimalMainView.languageCell"
+    },
+    "Sources/App/MinimalMainView.swift::MinimalMainView.languagePickerOverlay": {
+      "complexity": 2,
+      "end_line": 271,
+      "file": "Sources/App/MinimalMainView.swift",
+      "line": 236,
+      "lines": 33,
+      "name": "MinimalMainView.languagePickerOverlay"
+    },
+    "Sources/App/MinimalMainView.swift::MinimalMainView.modelDivider": {
+      "complexity": 1,
+      "end_line": 362,
+      "file": "Sources/App/MinimalMainView.swift",
+      "line": 356,
+      "lines": 5,
+      "name": "MinimalMainView.modelDivider"
+    },
+    "Sources/App/MinimalMainView.swift::MinimalMainView.modelRow": {
+      "complexity": 1,
+      "end_line": 402,
+      "file": "Sources/App/MinimalMainView.swift",
+      "line": 364,
+      "lines": 32,
+      "name": "MinimalMainView.modelRow"
+    },
+    "Sources/App/MinimalMainView.swift::MinimalMainView.modelTrailingIndicator": {
+      "complexity": 2,
+      "end_line": 424,
+      "file": "Sources/App/MinimalMainView.swift",
+      "line": 418,
+      "lines": 5,
+      "name": "MinimalMainView.modelTrailingIndicator"
+    },
+    "Sources/App/MinimalMainView.swift::MinimalMainView.modelsVerticalControl": {
+      "complexity": 2,
+      "end_line": 340,
+      "file": "Sources/App/MinimalMainView.swift",
+      "line": 321,
+      "lines": 16,
+      "name": "MinimalMainView.modelsVerticalControl"
+    },
+    "Sources/App/MinimalMainView.swift::MinimalMainView.notDownloadedIndicator": {
+      "complexity": 2,
+      "end_line": 464,
+      "file": "Sources/App/MinimalMainView.swift",
+      "line": 440,
+      "lines": 23,
+      "name": "MinimalMainView.notDownloadedIndicator"
+    },
+    "Sources/App/MinimalMainView.swift::MinimalMainView.quitToastView": {
+      "complexity": 1,
+      "end_line": 592,
+      "file": "Sources/App/MinimalMainView.swift",
+      "line": 583,
+      "lines": 8,
+      "name": "MinimalMainView.quitToastView"
+    },
+    "Sources/App/MinimalMainView.swift::MinimalMainView.rowState": {
+      "complexity": 2,
+      "end_line": 354,
+      "file": "Sources/App/MinimalMainView.swift",
+      "line": 342,
+      "lines": 11,
+      "name": "MinimalMainView.rowState"
+    },
+    "Sources/App/MinimalMainView.swift::MinimalMainView.select": {
+      "complexity": 1,
+      "end_line": 277,
+      "file": "Sources/App/MinimalMainView.swift",
+      "line": 273,
+      "lines": 3,
+      "name": "MinimalMainView.select"
+    },
+    "Sources/App/MinimalMainView.swift::MinimalMainView.selectedModelIsMultilingual": {
+      "complexity": 1,
+      "end_line": 210,
+      "file": "Sources/App/MinimalMainView.swift",
+      "line": 208,
+      "lines": 1,
+      "name": "MinimalMainView.selectedModelIsMultilingual"
+    },
+    "Sources/App/MinimalMainView.swift::MinimalMainView.shortcutRecorderCell": {
+      "complexity": 3,
+      "end_line": 317,
+      "file": "Sources/App/MinimalMainView.swift",
+      "line": 290,
+      "lines": 26,
+      "name": "MinimalMainView.shortcutRecorderCell"
+    },
+    "Sources/App/MinimalMainView.swift::SegmentedIconToggle.body": {
+      "complexity": 1,
+      "end_line": 633,
+      "file": "Sources/App/MinimalMainView.swift",
+      "line": 617,
+      "lines": 15,
+      "name": "SegmentedIconToggle.body"
+    },
+    "Sources/App/MinimalMainView.swift::View.hoverPopup": {
+      "complexity": 2,
+      "end_line": 56,
+      "file": "Sources/App/MinimalMainView.swift",
+      "line": 54,
+      "lines": 1,
+      "name": "View.hoverPopup"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager._advanceBundle": {
+      "complexity": 1,
+      "end_line": 466,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 458,
+      "lines": 7,
+      "name": "ModelDownloadManager._advanceBundle"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager._allowedSingleDownloadURL": {
+      "complexity": 3,
+      "end_line": 166,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 159,
+      "lines": 6,
+      "name": "ModelDownloadManager._allowedSingleDownloadURL"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager._beginTracking": {
+      "complexity": 1,
+      "end_line": 172,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 168,
+      "lines": 3,
+      "name": "ModelDownloadManager._beginTracking"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager._cancelTask": {
+      "complexity": 2,
+      "end_line": 301,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 296,
+      "lines": 4,
+      "name": "ModelDownloadManager._cancelTask"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager._cleanupDownloadState": {
+      "complexity": 4,
+      "end_line": 316,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 303,
+      "lines": 12,
+      "name": "ModelDownloadManager._cleanupDownloadState"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager._completeInstall": {
+      "complexity": 1,
+      "end_line": 275,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 271,
+      "lines": 3,
+      "name": "ModelDownloadManager._completeInstall"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager._failIntegrity": {
+      "complexity": 1,
+      "end_line": 429,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 423,
+      "lines": 5,
+      "name": "ModelDownloadManager._failIntegrity"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager._finalizeBundle": {
+      "complexity": 2,
+      "end_line": 269,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 256,
+      "lines": 12,
+      "name": "ModelDownloadManager._finalizeBundle"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager._handleBundleFileFinished": {
+      "complexity": 3,
+      "end_line": 456,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 431,
+      "lines": 23,
+      "name": "ModelDownloadManager._handleBundleFileFinished"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager._handleSingleFileFinished": {
+      "complexity": 4,
+      "end_line": 495,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 468,
+      "lines": 24,
+      "name": "ModelDownloadManager._handleSingleFileFinished"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager._matchesHTTPSHost": {
+      "complexity": 5,
+      "end_line": 117,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 113,
+      "lines": 3,
+      "name": "ModelDownloadManager._matchesHTTPSHost"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager._prepareStagingDirectory": {
+      "complexity": 2,
+      "end_line": 200,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 193,
+      "lines": 6,
+      "name": "ModelDownloadManager._prepareStagingDirectory"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager._progress": {
+      "complexity": 2,
+      "end_line": 364,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 359,
+      "lines": 4,
+      "name": "ModelDownloadManager._progress"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager._rejectRedirect": {
+      "complexity": 2,
+      "end_line": 345,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 338,
+      "lines": 6,
+      "name": "ModelDownloadManager._rejectRedirect"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager._selectIfCurrentModelMissing": {
+      "complexity": 2,
+      "end_line": 282,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 278,
+      "lines": 3,
+      "name": "ModelDownloadManager._selectIfCurrentModelMissing"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager.allBundleURLsAllowed": {
+      "complexity": 4,
+      "end_line": 137,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 132,
+      "lines": 4,
+      "name": "ModelDownloadManager.allBundleURLsAllowed"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager.bundleProgress": {
+      "complexity": 1,
+      "end_line": 368,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 366,
+      "lines": 1,
+      "name": "ModelDownloadManager.bundleProgress"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager.cancelDownload": {
+      "complexity": 2,
+      "end_line": 294,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 286,
+      "lines": 7,
+      "name": "ModelDownloadManager.cancelDownload"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager.completionErrorMessage": {
+      "complexity": 2,
+      "end_line": 517,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 515,
+      "lines": 1,
+      "name": "ModelDownloadManager.completionErrorMessage"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager.computeSHA256": {
+      "complexity": 1,
+      "end_line": 378,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 376,
+      "lines": 1,
+      "name": "ModelDownloadManager.computeSHA256"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager.failedHTTPStatus": {
+      "complexity": 3,
+      "end_line": 395,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 392,
+      "lines": 2,
+      "name": "ModelDownloadManager.failedHTTPStatus"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager.handleCompletion": {
+      "complexity": 3,
+      "end_line": 512,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 501,
+      "lines": 10,
+      "name": "ModelDownloadManager.handleCompletion"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager.handleFinishedDownload": {
+      "complexity": 4,
+      "end_line": 421,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 401,
+      "lines": 17,
+      "name": "ModelDownloadManager.handleFinishedDownload"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager.handleProgress": {
+      "complexity": 3,
+      "end_line": 357,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 351,
+      "lines": 5,
+      "name": "ModelDownloadManager.handleProgress"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager.handleRedirect": {
+      "complexity": 4,
+      "end_line": 336,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 330,
+      "lines": 5,
+      "name": "ModelDownloadManager.handleRedirect"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager.init": {
+      "complexity": 1,
+      "end_line": 64,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 59,
+      "lines": 4,
+      "name": "ModelDownloadManager.init"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager.installFile": {
+      "complexity": 1,
+      "end_line": 233,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 230,
+      "lines": 2,
+      "name": "ModelDownloadManager.installFile"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager.installedModelFilenames": {
+      "complexity": 2,
+      "end_line": 87,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 81,
+      "lines": 5,
+      "name": "ModelDownloadManager.installedModelFilenames"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager.integrityError": {
+      "complexity": 3,
+      "end_line": 389,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 385,
+      "lines": 3,
+      "name": "ModelDownloadManager.integrityError"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager.isDownloading": {
+      "complexity": 1,
+      "end_line": 95,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 93,
+      "lines": 1,
+      "name": "ModelDownloadManager.isDownloading"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager.isModelDownloaded": {
+      "complexity": 1,
+      "end_line": 91,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 89,
+      "lines": 1,
+      "name": "ModelDownloadManager.isModelDownloaded"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager.isRedirectURLAllowed": {
+      "complexity": 1,
+      "end_line": 125,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 123,
+      "lines": 1,
+      "name": "ModelDownloadManager.isRedirectURLAllowed"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager.isURLAllowedForDownload": {
+      "complexity": 1,
+      "end_line": 121,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 119,
+      "lines": 1,
+      "name": "ModelDownloadManager.isURLAllowedForDownload"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager.modelsDirectory": {
+      "complexity": 1,
+      "end_line": 68,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 66,
+      "lines": 1,
+      "name": "ModelDownloadManager.modelsDirectory"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager.openModelsDirectory": {
+      "complexity": 1,
+      "end_line": 75,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 71,
+      "lines": 3,
+      "name": "ModelDownloadManager.openModelsDirectory"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager.prepareStagingDirectory": {
+      "complexity": 1,
+      "end_line": 209,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 203,
+      "lines": 5,
+      "name": "ModelDownloadManager.prepareStagingDirectory"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager.refreshDownloadedModels": {
+      "complexity": 1,
+      "end_line": 79,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 77,
+      "lines": 1,
+      "name": "ModelDownloadManager.refreshDownloadedModels"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager.removeItemIfExists": {
+      "complexity": 2,
+      "end_line": 215,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 211,
+      "lines": 3,
+      "name": "ModelDownloadManager.removeItemIfExists"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager.replaceItem": {
+      "complexity": 1,
+      "end_line": 221,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 218,
+      "lines": 2,
+      "name": "ModelDownloadManager.replaceItem"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager.singleFileProgress": {
+      "complexity": 2,
+      "end_line": 373,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 371,
+      "lines": 1,
+      "name": "ModelDownloadManager.singleFileProgress"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager.stageBundleFile": {
+      "complexity": 1,
+      "end_line": 227,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 224,
+      "lines": 2,
+      "name": "ModelDownloadManager.stageBundleFile"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager.startBundleDownload": {
+      "complexity": 3,
+      "end_line": 191,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 174,
+      "lines": 15,
+      "name": "ModelDownloadManager.startBundleDownload"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager.startDownload": {
+      "complexity": 4,
+      "end_line": 156,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 141,
+      "lines": 11,
+      "name": "ModelDownloadManager.startDownload"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager.startNextBundleFileDownload": {
+      "complexity": 4,
+      "end_line": 254,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 235,
+      "lines": 15,
+      "name": "ModelDownloadManager.startNextBundleFileDownload"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager.urlSession": {
+      "complexity": 1,
+      "end_line": 327,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 319,
+      "lines": 1,
+      "name": "ModelDownloadManager.urlSession"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager.usesBundleDownload": {
+      "complexity": 2,
+      "end_line": 129,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 127,
+      "lines": 1,
+      "name": "ModelDownloadManager.usesBundleDownload"
+    },
+    "Sources/App/ModelDownloadManager.swift::ModelDownloadManager.verifyFileIntegrity": {
+      "complexity": 1,
+      "end_line": 382,
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "line": 380,
+      "lines": 1,
+      "name": "ModelDownloadManager.verifyFileIntegrity"
+    },
+    "Sources/App/SingleInstanceManager.swift::SingleInstanceManager.acquireSingleInstanceLock": {
+      "complexity": 2,
+      "end_line": 45,
+      "file": "Sources/App/SingleInstanceManager.swift",
+      "line": 34,
+      "lines": 6,
+      "name": "SingleInstanceManager.acquireSingleInstanceLock"
+    },
+    "Sources/App/SingleInstanceManager.swift::SingleInstanceManager.attemptLock": {
+      "complexity": 3,
+      "end_line": 67,
+      "file": "Sources/App/SingleInstanceManager.swift",
+      "line": 54,
+      "lines": 9,
+      "name": "SingleInstanceManager.attemptLock"
+    },
+    "Sources/App/SingleInstanceManager.swift::SingleInstanceManager.handleExistingLockHolder": {
+      "complexity": 2,
+      "end_line": 111,
+      "file": "Sources/App/SingleInstanceManager.swift",
+      "line": 104,
+      "lines": 5,
+      "name": "SingleInstanceManager.handleExistingLockHolder"
+    },
+    "Sources/App/SingleInstanceManager.swift::SingleInstanceManager.handleLockAttempt": {
+      "complexity": 4,
+      "end_line": 102,
+      "file": "Sources/App/SingleInstanceManager.swift",
+      "line": 89,
+      "lines": 11,
+      "name": "SingleInstanceManager.handleLockAttempt"
+    },
+    "Sources/App/SingleInstanceManager.swift::SingleInstanceManager.init": {
+      "complexity": 1,
+      "end_line": 25,
+      "file": "Sources/App/SingleInstanceManager.swift",
+      "line": 23,
+      "lines": 1,
+      "name": "SingleInstanceManager.init"
+    },
+    "Sources/App/SingleInstanceManager.swift::SingleInstanceManager.notifyAndActivateExisting": {
+      "complexity": 1,
+      "end_line": 143,
+      "file": "Sources/App/SingleInstanceManager.swift",
+      "line": 140,
+      "lines": 2,
+      "name": "SingleInstanceManager.notifyAndActivateExisting"
+    },
+    "Sources/App/SingleInstanceManager.swift::SingleInstanceManager.otherRunningInstance": {
+      "complexity": 1,
+      "end_line": 50,
+      "file": "Sources/App/SingleInstanceManager.swift",
+      "line": 47,
+      "lines": 2,
+      "name": "SingleInstanceManager.otherRunningInstance"
+    },
+    "Sources/App/SingleInstanceManager.swift::SingleInstanceManager.parsePID": {
+      "complexity": 1,
+      "end_line": 78,
+      "file": "Sources/App/SingleInstanceManager.swift",
+      "line": 76,
+      "lines": 1,
+      "name": "SingleInstanceManager.parsePID"
+    },
+    "Sources/App/SingleInstanceManager.swift::SingleInstanceManager.postReopenNotification": {
+      "complexity": 1,
+      "end_line": 138,
+      "file": "Sources/App/SingleInstanceManager.swift",
+      "line": 131,
+      "lines": 6,
+      "name": "SingleInstanceManager.postReopenNotification"
+    },
+    "Sources/App/SingleInstanceManager.swift::SingleInstanceManager.readHolderPID": {
+      "complexity": 2,
+      "end_line": 74,
+      "file": "Sources/App/SingleInstanceManager.swift",
+      "line": 69,
+      "lines": 4,
+      "name": "SingleInstanceManager.readHolderPID"
+    },
+    "Sources/App/SingleInstanceManager.swift::SingleInstanceManager.registerReopenObserver": {
+      "complexity": 1,
+      "end_line": 129,
+      "file": "Sources/App/SingleInstanceManager.swift",
+      "line": 119,
+      "lines": 9,
+      "name": "SingleInstanceManager.registerReopenObserver"
+    },
+    "Sources/App/SingleInstanceManager.swift::SingleInstanceManager.runningApplication": {
+      "complexity": 2,
+      "end_line": 116,
+      "file": "Sources/App/SingleInstanceManager.swift",
+      "line": 113,
+      "lines": 2,
+      "name": "SingleInstanceManager.runningApplication"
+    },
+    "Sources/App/SingleInstanceManager.swift::SingleInstanceManager.writePID": {
+      "complexity": 1,
+      "end_line": 87,
+      "file": "Sources/App/SingleInstanceManager.swift",
+      "line": 80,
+      "lines": 6,
+      "name": "SingleInstanceManager.writePID"
+    },
+    "Sources/App/StatusBarController.swift::StatusBarController.applyIcon": {
+      "complexity": 2,
+      "end_line": 80,
+      "file": "Sources/App/StatusBarController.swift",
+      "line": 77,
+      "lines": 2,
+      "name": "StatusBarController.applyIcon"
+    },
+    "Sources/App/StatusBarController.swift::StatusBarController.buildContextMenu": {
+      "complexity": 1,
+      "end_line": 147,
+      "file": "Sources/App/StatusBarController.swift",
+      "line": 130,
+      "lines": 10,
+      "name": "StatusBarController.buildContextMenu"
+    },
+    "Sources/App/StatusBarController.swift::StatusBarController.bundledIcon": {
+      "complexity": 2,
+      "end_line": 103,
+      "file": "Sources/App/StatusBarController.swift",
+      "line": 101,
+      "lines": 1,
+      "name": "StatusBarController.bundledIcon"
+    },
+    "Sources/App/StatusBarController.swift::StatusBarController.clickAction": {
+      "complexity": 3,
+      "end_line": 46,
+      "file": "Sources/App/StatusBarController.swift",
+      "line": 43,
+      "lines": 2,
+      "name": "StatusBarController.clickAction"
+    },
+    "Sources/App/StatusBarController.swift::StatusBarController.fallbackIcon": {
+      "complexity": 2,
+      "end_line": 118,
+      "file": "Sources/App/StatusBarController.swift",
+      "line": 116,
+      "lines": 1,
+      "name": "StatusBarController.fallbackIcon"
+    },
+    "Sources/App/StatusBarController.swift::StatusBarController.fallbackSymbolName": {
+      "complexity": 2,
+      "end_line": 88,
+      "file": "Sources/App/StatusBarController.swift",
+      "line": 86,
+      "lines": 1,
+      "name": "StatusBarController.fallbackSymbolName"
+    },
+    "Sources/App/StatusBarController.swift::StatusBarController.fileData": {
+      "complexity": 2,
+      "end_line": 128,
+      "file": "Sources/App/StatusBarController.swift",
+      "line": 125,
+      "lines": 2,
+      "name": "StatusBarController.fileData"
+    },
+    "Sources/App/StatusBarController.swift::StatusBarController.iconName": {
+      "complexity": 2,
+      "end_line": 84,
+      "file": "Sources/App/StatusBarController.swift",
+      "line": 82,
+      "lines": 1,
+      "name": "StatusBarController.iconName"
+    },
+    "Sources/App/StatusBarController.swift::StatusBarController.install": {
+      "complexity": 2,
+      "end_line": 40,
+      "file": "Sources/App/StatusBarController.swift",
+      "line": 22,
+      "lines": 13,
+      "name": "StatusBarController.install"
+    },
+    "Sources/App/StatusBarController.swift::StatusBarController.isContextClick": {
+      "complexity": 2,
+      "end_line": 50,
+      "file": "Sources/App/StatusBarController.swift",
+      "line": 48,
+      "lines": 1,
+      "name": "StatusBarController.isContextClick"
+    },
+    "Sources/App/StatusBarController.swift::StatusBarController.loadVoiceBoyIcon": {
+      "complexity": 3,
+      "end_line": 98,
+      "file": "Sources/App/StatusBarController.swift",
+      "line": 91,
+      "lines": 6,
+      "name": "StatusBarController.loadVoiceBoyIcon"
+    },
+    "Sources/App/StatusBarController.swift::StatusBarController.localIcon": {
+      "complexity": 3,
+      "end_line": 113,
+      "file": "Sources/App/StatusBarController.swift",
+      "line": 106,
+      "lines": 6,
+      "name": "StatusBarController.localIcon"
+    },
+    "Sources/App/StatusBarController.swift::StatusBarController.openMainWindow": {
+      "complexity": 1,
+      "end_line": 151,
+      "file": "Sources/App/StatusBarController.swift",
+      "line": 149,
+      "lines": 1,
+      "name": "StatusBarController.openMainWindow"
+    },
+    "Sources/App/StatusBarController.swift::StatusBarController.quitApp": {
+      "complexity": 2,
+      "end_line": 159,
+      "file": "Sources/App/StatusBarController.swift",
+      "line": 153,
+      "lines": 5,
+      "name": "StatusBarController.quitApp"
+    },
+    "Sources/App/StatusBarController.swift::StatusBarController.setup": {
+      "complexity": 2,
+      "end_line": 20,
+      "file": "Sources/App/StatusBarController.swift",
+      "line": 17,
+      "lines": 2,
+      "name": "StatusBarController.setup"
+    },
+    "Sources/App/StatusBarController.swift::StatusBarController.showContextMenu": {
+      "complexity": 1,
+      "end_line": 70,
+      "file": "Sources/App/StatusBarController.swift",
+      "line": 61,
+      "lines": 6,
+      "name": "StatusBarController.showContextMenu"
+    },
+    "Sources/App/StatusBarController.swift::StatusBarController.sizedForStatusBar": {
+      "complexity": 1,
+      "end_line": 123,
+      "file": "Sources/App/StatusBarController.swift",
+      "line": 120,
+      "lines": 2,
+      "name": "StatusBarController.sizedForStatusBar"
+    },
+    "Sources/App/StatusBarController.swift::StatusBarController.statusBarButtonClicked": {
+      "complexity": 2,
+      "end_line": 59,
+      "file": "Sources/App/StatusBarController.swift",
+      "line": 52,
+      "lines": 5,
+      "name": "StatusBarController.statusBarButtonClicked"
+    },
+    "Sources/App/StatusBarController.swift::StatusBarController.updateIcon": {
+      "complexity": 2,
+      "end_line": 75,
+      "file": "Sources/App/StatusBarController.swift",
+      "line": 72,
+      "lines": 2,
+      "name": "StatusBarController.updateIcon"
+    },
+    "Sources/App/TextPaster.swift::TextPaster.accessibilityAllowsPaste": {
+      "complexity": 3,
+      "end_line": 149,
+      "file": "Sources/App/TextPaster.swift",
+      "line": 140,
+      "lines": 8,
+      "name": "TextPaster.accessibilityAllowsPaste"
+    },
+    "Sources/App/TextPaster.swift::TextPaster.blockForSecureInput": {
+      "complexity": 3,
+      "end_line": 122,
+      "file": "Sources/App/TextPaster.swift",
+      "line": 115,
+      "lines": 6,
+      "name": "TextPaster.blockForSecureInput"
+    },
+    "Sources/App/TextPaster.swift::TextPaster.copyAXAttribute": {
+      "complexity": 2,
+      "end_line": 70,
+      "file": "Sources/App/TextPaster.swift",
+      "line": 66,
+      "lines": 3,
+      "name": "TextPaster.copyAXAttribute"
+    },
+    "Sources/App/TextPaster.swift::TextPaster.focusedElementSubrole": {
+      "complexity": 2,
+      "end_line": 55,
+      "file": "Sources/App/TextPaster.swift",
+      "line": 52,
+      "lines": 2,
+      "name": "TextPaster.focusedElementSubrole"
+    },
+    "Sources/App/TextPaster.swift::TextPaster.focusedUIElement": {
+      "complexity": 1,
+      "end_line": 59,
+      "file": "Sources/App/TextPaster.swift",
+      "line": 57,
+      "lines": 1,
+      "name": "TextPaster.focusedUIElement"
+    },
+    "Sources/App/TextPaster.swift::TextPaster.isDuplicatePaste": {
+      "complexity": 2,
+      "end_line": 171,
+      "file": "Sources/App/TextPaster.swift",
+      "line": 169,
+      "lines": 1,
+      "name": "TextPaster.isDuplicatePaste"
+    },
+    "Sources/App/TextPaster.swift::TextPaster.isTargetSecureInput": {
+      "complexity": 1,
+      "end_line": 75,
+      "file": "Sources/App/TextPaster.swift",
+      "line": 73,
+      "lines": 1,
+      "name": "TextPaster.isTargetSecureInput"
+    },
+    "Sources/App/TextPaster.swift::TextPaster.makeEvents": {
+      "complexity": 1,
+      "end_line": 267,
+      "file": "Sources/App/TextPaster.swift",
+      "line": 261,
+      "lines": 5,
+      "name": "TextPaster.makeEvents"
+    },
+    "Sources/App/TextPaster.swift::TextPaster.makePasteboardItem": {
+      "complexity": 2,
+      "end_line": 226,
+      "file": "Sources/App/TextPaster.swift",
+      "line": 220,
+      "lines": 5,
+      "name": "TextPaster.makePasteboardItem"
+    },
+    "Sources/App/TextPaster.swift::TextPaster.modifierReleaseKeystrokes": {
+      "complexity": 1,
+      "end_line": 248,
+      "file": "Sources/App/TextPaster.swift",
+      "line": 246,
+      "lines": 1,
+      "name": "TextPaster.modifierReleaseKeystrokes"
+    },
+    "Sources/App/TextPaster.swift::TextPaster.normalizedPasteText": {
+      "complexity": 1,
+      "end_line": 100,
+      "file": "Sources/App/TextPaster.swift",
+      "line": 98,
+      "lines": 1,
+      "name": "TextPaster.normalizedPasteText"
+    },
+    "Sources/App/TextPaster.swift::TextPaster.paste": {
+      "complexity": 4,
+      "end_line": 96,
+      "file": "Sources/App/TextPaster.swift",
+      "line": 88,
+      "lines": 5,
+      "name": "TextPaster.paste"
+    },
+    "Sources/App/TextPaster.swift::TextPaster.pasteKeystrokes": {
+      "complexity": 1,
+      "end_line": 258,
+      "file": "Sources/App/TextPaster.swift",
+      "line": 251,
+      "lines": 6,
+      "name": "TextPaster.pasteKeystrokes"
+    },
+    "Sources/App/TextPaster.swift::TextPaster.pastePermission": {
+      "complexity": 5,
+      "end_line": 110,
+      "file": "Sources/App/TextPaster.swift",
+      "line": 104,
+      "lines": 5,
+      "name": "TextPaster.pastePermission"
+    },
+    "Sources/App/TextPaster.swift::TextPaster.post": {
+      "complexity": 2,
+      "end_line": 273,
+      "file": "Sources/App/TextPaster.swift",
+      "line": 269,
+      "lines": 3,
+      "name": "TextPaster.post"
+    },
+    "Sources/App/TextPaster.swift::TextPaster.releaseAllModifiers": {
+      "complexity": 1,
+      "end_line": 277,
+      "file": "Sources/App/TextPaster.swift",
+      "line": 275,
+      "lines": 1,
+      "name": "TextPaster.releaseAllModifiers"
+    },
+    "Sources/App/TextPaster.swift::TextPaster.reportAccessibilityRequired": {
+      "complexity": 1,
+      "end_line": 155,
+      "file": "Sources/App/TextPaster.swift",
+      "line": 151,
+      "lines": 3,
+      "name": "TextPaster.reportAccessibilityRequired"
+    },
+    "Sources/App/TextPaster.swift::TextPaster.resetDebounceForTesting": {
+      "complexity": 1,
+      "end_line": 15,
+      "file": "Sources/App/TextPaster.swift",
+      "line": 10,
+      "lines": 4,
+      "name": "TextPaster.resetDebounceForTesting"
+    },
+    "Sources/App/TextPaster.swift::TextPaster.restoreClipboard": {
+      "complexity": 3,
+      "end_line": 218,
+      "file": "Sources/App/TextPaster.swift",
+      "line": 208,
+      "lines": 9,
+      "name": "TextPaster.restoreClipboard"
+    },
+    "Sources/App/TextPaster.swift::TextPaster.schedulePaste": {
+      "complexity": 2,
+      "end_line": 203,
+      "file": "Sources/App/TextPaster.swift",
+      "line": 195,
+      "lines": 7,
+      "name": "TextPaster.schedulePaste"
+    },
+    "Sources/App/TextPaster.swift::TextPaster.secureInputBlockDetail": {
+      "complexity": 3,
+      "end_line": 127,
+      "file": "Sources/App/TextPaster.swift",
+      "line": 124,
+      "lines": 2,
+      "name": "TextPaster.secureInputBlockDetail"
+    },
+    "Sources/App/TextPaster.swift::TextPaster.secureInputBlockReason": {
+      "complexity": 2,
+      "end_line": 41,
+      "file": "Sources/App/TextPaster.swift",
+      "line": 36,
+      "lines": 4,
+      "name": "TextPaster.secureInputBlockReason"
+    },
+    "Sources/App/TextPaster.swift::TextPaster.secureInputDecision": {
+      "complexity": 3,
+      "end_line": 49,
+      "file": "Sources/App/TextPaster.swift",
+      "line": 44,
+      "lines": 4,
+      "name": "TextPaster.secureInputDecision"
+    },
+    "Sources/App/TextPaster.swift::TextPaster.shouldPasteAfterDebounce": {
+      "complexity": 2,
+      "end_line": 167,
+      "file": "Sources/App/TextPaster.swift",
+      "line": 158,
+      "lines": 8,
+      "name": "TextPaster.shouldPasteAfterDebounce"
+    },
+    "Sources/App/TextPaster.swift::TextPaster.showBlockedNotice": {
+      "complexity": 1,
+      "end_line": 137,
+      "file": "Sources/App/TextPaster.swift",
+      "line": 129,
+      "lines": 7,
+      "name": "TextPaster.showBlockedNotice"
+    },
+    "Sources/App/TextPaster.swift::TextPaster.simulatePaste": {
+      "complexity": 1,
+      "end_line": 281,
+      "file": "Sources/App/TextPaster.swift",
+      "line": 279,
+      "lines": 1,
+      "name": "TextPaster.simulatePaste"
+    },
+    "Sources/App/TextPaster.swift::TextPaster.snapshotItems": {
+      "complexity": 1,
+      "end_line": 186,
+      "file": "Sources/App/TextPaster.swift",
+      "line": 182,
+      "lines": 3,
+      "name": "TextPaster.snapshotItems"
+    },
+    "Sources/App/TextPaster.swift::TextPaster.stageClipboard": {
+      "complexity": 3,
+      "end_line": 180,
+      "file": "Sources/App/TextPaster.swift",
+      "line": 175,
+      "lines": 4,
+      "name": "TextPaster.stageClipboard"
+    },
+    "Sources/App/TextPaster.swift::TextPaster.subrole": {
+      "complexity": 2,
+      "end_line": 64,
+      "file": "Sources/App/TextPaster.swift",
+      "line": 61,
+      "lines": 2,
+      "name": "TextPaster.subrole"
+    },
+    "Sources/App/TextPaster.swift::TextPaster.writeString": {
+      "complexity": 1,
+      "end_line": 191,
+      "file": "Sources/App/TextPaster.swift",
+      "line": 188,
+      "lines": 2,
+      "name": "TextPaster.writeString"
+    },
+    "Sources/App/ToastWindowController.swift::ToastView.body": {
+      "complexity": 3,
+      "end_line": 135,
+      "file": "Sources/App/ToastWindowController.swift",
+      "line": 95,
+      "lines": 34,
+      "name": "ToastView.body"
+    },
+    "Sources/App/ToastWindowController.swift::ToastWindowController.hideToast": {
+      "complexity": 3,
+      "end_line": 74,
+      "file": "Sources/App/ToastWindowController.swift",
+      "line": 61,
+      "lines": 11,
+      "name": "ToastWindowController.hideToast"
+    },
+    "Sources/App/ToastWindowController.swift::ToastWindowController.init": {
+      "complexity": 1,
+      "end_line": 31,
+      "file": "Sources/App/ToastWindowController.swift",
+      "line": 10,
+      "lines": 17,
+      "name": "ToastWindowController.init"
+    },
+    "Sources/App/ToastWindowController.swift::ToastWindowController.showToast": {
+      "complexity": 4,
+      "end_line": 59,
+      "file": "Sources/App/ToastWindowController.swift",
+      "line": 37,
+      "lines": 18,
+      "name": "ToastWindowController.showToast"
+    },
+    "Sources/App/ToastWindowController.swift::ToastWindowController.truncateToLastWords": {
+      "complexity": 2,
+      "end_line": 83,
+      "file": "Sources/App/ToastWindowController.swift",
+      "line": 76,
+      "lines": 6,
+      "name": "ToastWindowController.truncateToLastWords"
+    }
+  },
+  "generated_at": "2026-12-13T00:41:17",
+  "limits": {
+    "file_lines": 400,
+    "function_lines": 50,
+    "type_lcom4": 2,
+    "type_lines": 300,
+    "type_properties": 12
+  },
+  "types": {
+    "AppDelegate": {
+      "file": "Sources/App/AppDelegate.swift",
+      "kind": "class",
+      "lcom4": 3,
+      "line": 4,
+      "lines": 212,
+      "methods": 17,
+      "name": "AppDelegate",
+      "properties": 4,
+      "static_members": 10
+    },
+    "AppEntry": {
+      "file": "Sources/App/Main.swift",
+      "kind": "struct",
+      "lcom4": 0,
+      "line": 128,
+      "lines": 8,
+      "methods": 0,
+      "name": "AppEntry",
+      "properties": 0,
+      "static_members": 1
+    },
+    "AppState": {
+      "file": "Sources/App/AppState.swift",
+      "kind": "class",
+      "lcom4": 1,
+      "line": 14,
+      "lines": 610,
+      "methods": 53,
+      "name": "AppState",
+      "properties": 17,
+      "static_members": 31
+    },
+    "AudioData": {
+      "file": "Sources/App/AudioLoader.swift",
+      "kind": "struct",
+      "lcom4": 1,
+      "line": 21,
+      "lines": 11,
+      "methods": 1,
+      "name": "AudioData",
+      "properties": 4,
+      "static_members": 0
+    },
+    "AudioLoader": {
+      "file": "Sources/App/AudioLoader.swift",
+      "kind": "class",
+      "lcom4": 0,
+      "line": 35,
+      "lines": 176,
+      "methods": 0,
+      "name": "AudioLoader",
+      "properties": 0,
+      "static_members": 18
+    },
+    "AudioLoaderError": {
+      "file": "Sources/App/AudioLoader.swift",
+      "kind": "enum",
+      "lcom4": 1,
+      "line": 4,
+      "lines": 14,
+      "methods": 1,
+      "name": "AudioLoaderError",
+      "properties": 0,
+      "static_members": 0
+    },
+    "AudioTranscriber": {
+      "file": "Sources/App/AudioTranscriber.swift",
+      "kind": "class",
+      "lcom4": 1,
+      "line": 86,
+      "lines": 1004,
+      "methods": 29,
+      "name": "AudioTranscriber",
+      "properties": 11,
+      "static_members": 58
+    },
+    "AudioTranscriber.BundleFile": {
+      "file": "Sources/App/AudioTranscriber.swift",
+      "kind": "struct",
+      "lcom4": 1,
+      "line": 193,
+      "lines": 11,
+      "methods": 1,
+      "name": "AudioTranscriber.BundleFile",
+      "properties": 4,
+      "static_members": 0
+    },
+    "AudioTranscriber.FileIdentity": {
+      "file": "Sources/App/AudioTranscriber.swift",
+      "kind": "struct",
+      "lcom4": 0,
+      "line": 677,
+      "lines": 9,
+      "methods": 0,
+      "name": "AudioTranscriber.FileIdentity",
+      "properties": 8,
+      "static_members": 0
+    },
+    "AudioTranscriber.ModelEngine": {
+      "file": "Sources/App/AudioTranscriber.swift",
+      "kind": "enum",
+      "lcom4": 0,
+      "line": 188,
+      "lines": 3,
+      "methods": 0,
+      "name": "AudioTranscriber.ModelEngine",
+      "properties": 0,
+      "static_members": 0
+    },
+    "AudioTranscriber.ModelInfo": {
+      "file": "Sources/App/AudioTranscriber.swift",
+      "kind": "struct",
+      "lcom4": 1,
+      "line": 207,
+      "lines": 38,
+      "methods": 2,
+      "name": "AudioTranscriber.ModelInfo",
+      "properties": 11,
+      "static_members": 0
+    },
+    "GlobalHotkeyManager": {
+      "file": "Sources/App/GlobalHotkeyManager.swift",
+      "kind": "class",
+      "lcom4": 2,
+      "line": 27,
+      "lines": 96,
+      "methods": 5,
+      "name": "GlobalHotkeyManager",
+      "properties": 8,
+      "static_members": 8
+    },
+    "HotkeyCombination": {
+      "file": "Sources/App/GlobalHotkeyManager.swift",
+      "kind": "struct",
+      "lcom4": 1,
+      "line": 4,
+      "lines": 17,
+      "methods": 2,
+      "name": "HotkeyCombination",
+      "properties": 3,
+      "static_members": 1
+    },
+    "HotkeyValidationError": {
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "kind": "enum",
+      "lcom4": 1,
+      "line": 6,
+      "lines": 12,
+      "methods": 1,
+      "name": "HotkeyValidationError",
+      "properties": 0,
+      "static_members": 1
+    },
+    "HotkeyValidator": {
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "kind": "struct",
+      "lcom4": 0,
+      "line": 22,
+      "lines": 86,
+      "methods": 0,
+      "name": "HotkeyValidator",
+      "properties": 0,
+      "static_members": 10
+    },
+    "HoverPopupModifier": {
+      "file": "Sources/App/MinimalMainView.swift",
+      "kind": "struct",
+      "lcom4": 1,
+      "line": 24,
+      "lines": 18,
+      "methods": 1,
+      "name": "HoverPopupModifier",
+      "properties": 3,
+      "static_members": 0
+    },
+    "HoverTipData": {
+      "file": "Sources/App/MinimalMainView.swift",
+      "kind": "struct",
+      "lcom4": 0,
+      "line": 6,
+      "lines": 7,
+      "methods": 0,
+      "name": "HoverTipData",
+      "properties": 3,
+      "static_members": 1
+    },
+    "HoverTipKey": {
+      "file": "Sources/App/MinimalMainView.swift",
+      "kind": "struct",
+      "lcom4": 0,
+      "line": 16,
+      "lines": 5,
+      "methods": 0,
+      "name": "HoverTipKey",
+      "properties": 0,
+      "static_members": 2
+    },
+    "KeyboardShortcuts": {
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "kind": "enum",
+      "lcom4": 0,
+      "line": 125,
+      "lines": 33,
+      "methods": 0,
+      "name": "KeyboardShortcuts",
+      "properties": 0,
+      "static_members": 4
+    },
+    "KeyboardShortcuts.Name": {
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "kind": "struct",
+      "lcom4": 1,
+      "line": 126,
+      "lines": 6,
+      "methods": 1,
+      "name": "KeyboardShortcuts.Name",
+      "properties": 1,
+      "static_members": 1
+    },
+    "KeyboardShortcuts.Recorder": {
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "kind": "struct",
+      "lcom4": 1,
+      "line": 387,
+      "lines": 21,
+      "methods": 2,
+      "name": "KeyboardShortcuts.Recorder",
+      "properties": 3,
+      "static_members": 0
+    },
+    "KeyboardShortcuts.RecorderCocoa": {
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "kind": "class",
+      "lcom4": 2,
+      "line": 174,
+      "lines": 165,
+      "methods": 18,
+      "name": "KeyboardShortcuts.RecorderCocoa",
+      "properties": 7,
+      "static_members": 6
+    },
+    "KeyboardShortcuts.RecorderCocoa.RecordingAction": {
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "kind": "enum",
+      "lcom4": 0,
+      "line": 290,
+      "lines": 5,
+      "methods": 0,
+      "name": "KeyboardShortcuts.RecorderCocoa.RecordingAction",
+      "properties": 0,
+      "static_members": 0
+    },
+    "KeyboardShortcuts.RecorderRepresentable": {
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "kind": "struct",
+      "lcom4": 1,
+      "line": 413,
+      "lines": 10,
+      "methods": 2,
+      "name": "KeyboardShortcuts.RecorderRepresentable",
+      "properties": 2,
+      "static_members": 0
+    },
+    "LanguageCellAnchorKey": {
+      "file": "Sources/App/MinimalMainView.swift",
+      "kind": "struct",
+      "lcom4": 0,
+      "line": 46,
+      "lines": 5,
+      "methods": 0,
+      "name": "LanguageCellAnchorKey",
+      "properties": 0,
+      "static_members": 2
+    },
+    "LanguagePickerRow": {
+      "file": "Sources/App/MinimalMainView.swift",
+      "kind": "struct",
+      "lcom4": 1,
+      "line": 638,
+      "lines": 32,
+      "methods": 1,
+      "name": "LanguagePickerRow",
+      "properties": 4,
+      "static_members": 0
+    },
+    "LiveAudioStreamer": {
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "kind": "class",
+      "lcom4": 1,
+      "line": 90,
+      "lines": 360,
+      "methods": 14,
+      "name": "LiveAudioStreamer",
+      "properties": 10,
+      "static_members": 27
+    },
+    "MainViewPresentation": {
+      "file": "Sources/App/MainViewPresentation.swift",
+      "kind": "enum",
+      "lcom4": 0,
+      "line": 21,
+      "lines": 108,
+      "methods": 0,
+      "name": "MainViewPresentation",
+      "properties": 0,
+      "static_members": 27
+    },
+    "MinimalMainView": {
+      "file": "Sources/App/MinimalMainView.swift",
+      "kind": "struct",
+      "lcom4": 2,
+      "line": 61,
+      "lines": 469,
+      "methods": 26,
+      "name": "MinimalMainView",
+      "properties": 3,
+      "static_members": 7
+    },
+    "ModelDownloadManager": {
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "kind": "class",
+      "lcom4": 1,
+      "line": 14,
+      "lines": 402,
+      "methods": 29,
+      "name": "ModelDownloadManager",
+      "properties": 13,
+      "static_members": 22
+    },
+    "ModelDownloadManager.BundleDownloadState": {
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "kind": "struct",
+      "lcom4": 0,
+      "line": 22,
+      "lines": 7,
+      "methods": 0,
+      "name": "ModelDownloadManager.BundleDownloadState",
+      "properties": 6,
+      "static_members": 0
+    },
+    "ModelRowState": {
+      "file": "Sources/App/MainViewPresentation.swift",
+      "kind": "struct",
+      "lcom4": 0,
+      "line": 12,
+      "lines": 5,
+      "methods": 0,
+      "name": "ModelRowState",
+      "properties": 4,
+      "static_members": 0
+    },
+    "ModelRowTapAction": {
+      "file": "Sources/App/MainViewPresentation.swift",
+      "kind": "enum",
+      "lcom4": 0,
+      "line": 5,
+      "lines": 4,
+      "methods": 0,
+      "name": "ModelRowTapAction",
+      "properties": 0,
+      "static_members": 0
+    },
+    "NSAppDockIconHost": {
+      "file": "Sources/App/AppState.swift",
+      "kind": "struct",
+      "lcom4": 4,
+      "line": 802,
+      "lines": 14,
+      "methods": 4,
+      "name": "NSAppDockIconHost",
+      "properties": 0,
+      "static_members": 0
+    },
+    "Notification.Name": {
+      "file": "Sources/App/KeyboardShortcuts.swift",
+      "kind": "extension",
+      "lcom4": 0,
+      "line": 164,
+      "lines": 2,
+      "methods": 0,
+      "name": "Notification.Name",
+      "properties": 0,
+      "static_members": 1
+    },
+    "RealtimeAudioRingBuffer": {
+      "file": "Sources/App/LiveAudioStreamer.swift",
+      "kind": "class",
+      "lcom4": 1,
+      "line": 6,
+      "lines": 67,
+      "methods": 6,
+      "name": "RealtimeAudioRingBuffer",
+      "properties": 6,
+      "static_members": 0
+    },
+    "SegmentedIconToggle": {
+      "file": "Sources/App/MinimalMainView.swift",
+      "kind": "struct",
+      "lcom4": 1,
+      "line": 610,
+      "lines": 23,
+      "methods": 1,
+      "name": "SegmentedIconToggle",
+      "properties": 5,
+      "static_members": 0
+    },
+    "SingleInstanceManager": {
+      "file": "Sources/App/SingleInstanceManager.swift",
+      "kind": "class",
+      "lcom4": 1,
+      "line": 4,
+      "lines": 103,
+      "methods": 7,
+      "name": "SingleInstanceManager",
+      "properties": 2,
+      "static_members": 9
+    },
+    "SingleInstanceManager.LockAttempt": {
+      "file": "Sources/App/SingleInstanceManager.swift",
+      "kind": "enum",
+      "lcom4": 0,
+      "line": 11,
+      "lines": 4,
+      "methods": 0,
+      "name": "SingleInstanceManager.LockAttempt",
+      "properties": 0,
+      "static_members": 0
+    },
+    "StatusBarController": {
+      "file": "Sources/App/StatusBarController.swift",
+      "kind": "class",
+      "lcom4": 1,
+      "line": 5,
+      "lines": 112,
+      "methods": 8,
+      "name": "StatusBarController",
+      "properties": 2,
+      "static_members": 12
+    },
+    "StatusBarController.ClickAction": {
+      "file": "Sources/App/StatusBarController.swift",
+      "kind": "enum",
+      "lcom4": 0,
+      "line": 12,
+      "lines": 3,
+      "methods": 0,
+      "name": "StatusBarController.ClickAction",
+      "properties": 0,
+      "static_members": 0
+    },
+    "TextPaster": {
+      "file": "Sources/App/TextPaster.swift",
+      "kind": "class",
+      "lcom4": 0,
+      "line": 5,
+      "lines": 192,
+      "methods": 0,
+      "name": "TextPaster",
+      "properties": 0,
+      "static_members": 37
+    },
+    "TextPaster.ClipboardRestore": {
+      "file": "Sources/App/TextPaster.swift",
+      "kind": "struct",
+      "lcom4": 0,
+      "line": 82,
+      "lines": 4,
+      "methods": 0,
+      "name": "TextPaster.ClipboardRestore",
+      "properties": 3,
+      "static_members": 0
+    },
+    "TextPaster.Keystroke": {
+      "file": "Sources/App/TextPaster.swift",
+      "kind": "struct",
+      "lcom4": 0,
+      "line": 238,
+      "lines": 4,
+      "methods": 0,
+      "name": "TextPaster.Keystroke",
+      "properties": 3,
+      "static_members": 0
+    },
+    "TextPaster.SecureInputReason": {
+      "file": "Sources/App/TextPaster.swift",
+      "kind": "enum",
+      "lcom4": 0,
+      "line": 17,
+      "lines": 3,
+      "methods": 0,
+      "name": "TextPaster.SecureInputReason",
+      "properties": 0,
+      "static_members": 0
+    },
+    "ToastView": {
+      "file": "Sources/App/ToastWindowController.swift",
+      "kind": "struct",
+      "lcom4": 1,
+      "line": 92,
+      "lines": 38,
+      "methods": 1,
+      "name": "ToastView",
+      "properties": 1,
+      "static_members": 0
+    },
+    "ToastViewModel": {
+      "file": "Sources/App/ToastWindowController.swift",
+      "kind": "class",
+      "lcom4": 0,
+      "line": 86,
+      "lines": 4,
+      "methods": 0,
+      "name": "ToastViewModel",
+      "properties": 3,
+      "static_members": 0
+    },
+    "ToastWindowController": {
+      "file": "Sources/App/ToastWindowController.swift",
+      "kind": "class",
+      "lcom4": 2,
+      "line": 4,
+      "lines": 67,
+      "methods": 4,
+      "name": "ToastWindowController",
+      "properties": 2,
+      "static_members": 1
+    },
+    "TranscriberError": {
+      "file": "Sources/App/AudioTranscriber.swift",
+      "kind": "enum",
+      "lcom4": 1,
+      "line": 63,
+      "lines": 20,
+      "methods": 1,
+      "name": "TranscriberError",
+      "properties": 0,
+      "static_members": 0
+    },
+    "TranscriptionLanguage": {
+      "file": "Sources/App/AppState.swift",
+      "kind": "struct",
+      "lcom4": 1,
+      "line": 7,
+      "lines": 4,
+      "methods": 1,
+      "name": "TranscriptionLanguage",
+      "properties": 2,
+      "static_members": 0
+    },
+    "TranscriptionResult": {
+      "file": "Sources/App/AudioTranscriber.swift",
+      "kind": "struct",
+      "lcom4": 2,
+      "line": 4,
+      "lines": 43,
+      "methods": 4,
+      "name": "TranscriptionResult",
+      "properties": 9,
+      "static_members": 5
+    },
+    "URLSessionDownloadTask": {
+      "file": "Sources/App/ModelDownloadManager.swift",
+      "kind": "extension",
+      "lcom4": 0,
+      "line": 12,
+      "lines": 1,
+      "methods": 0,
+      "name": "URLSessionDownloadTask",
+      "properties": 0,
+      "static_members": 0
+    },
+    "View": {
+      "file": "Sources/App/MinimalMainView.swift",
+      "kind": "extension",
+      "lcom4": 1,
+      "line": 53,
+      "lines": 4,
+      "methods": 1,
+      "name": "View",
+      "properties": 0,
+      "static_members": 0
+    }
+  }
+}

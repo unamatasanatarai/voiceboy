@@ -217,14 +217,14 @@ public class AppState: ObservableObject {
     /// The stored model when it is still a known model, otherwise the default.
     static func initialModelName(stored: String?) -> String {
         let validStoredModel = stored.flatMap { name in
-            AudioTranscriber.knownModels.contains(where: { $0.filename == name }) ? name : nil
+            ModelCatalog.knownModels.contains(where: { $0.filename == name }) ? name : nil
         }
         return validStoredModel ?? "asr4all-s"
     }
 
     /// The on-disk name a model resolves to, or the name itself when nothing resolves.
     static func resolvedModelName(_ name: String) -> String {
-        AudioTranscriber.resolveModelPath(named: name).map { URL(fileURLWithPath: $0).lastPathComponent } ?? name
+        ModelLocator.resolveModelPath(named: name).map { URL(fileURLWithPath: $0).lastPathComponent } ?? name
     }
 
     // MARK: - Dock icon
@@ -343,7 +343,7 @@ public class AppState: ObservableObject {
             showTransientError(status: "Microphone access denied", toastStatus: "Microphone Access Denied", text: "Please enable microphone permission in System Settings.")
             return
         }
-        guard let resolvedModel = AudioTranscriber.resolveModelPath(named: selectedModel) else {
+        guard let resolvedModel = ModelLocator.resolveModelPath(named: selectedModel) else {
             showTransientError(status: "No speech model found", toastStatus: "No speech model installed", text: "Open VoiceBoy settings to download a speech model.")
             return
         }
@@ -374,7 +374,7 @@ public class AppState: ObservableObject {
         let sessionGen = AudioTranscriber.shared.abortAndAdvanceGeneration()
         _ = AudioTranscriber.shared.resetAbort(ifMatchingGeneration: sessionGen)
         liveSessionGeneration = sessionGen
-        usingIncrementalAsr4allStream = AudioTranscriber.isAsr4allBundle(at: resolvedModel)
+        usingIncrementalAsr4allStream = ModelCatalog.isAsr4allBundle(at: resolvedModel)
         asr4allStreamStartedForSession = false
         asr4allLiveStreamDisabled = false
         liveText = ""
@@ -456,7 +456,7 @@ public class AppState: ObservableObject {
 
     /// Background: advances the incremental ASR4ALL stream by the newly recorded audio.
     private func performAsr4allLiveStep(sessionID: UUID, sessionGen: UInt64, needsRestart: Bool) {
-        guard let modelPath = AudioTranscriber.resolveModelPath(named: selectedModel) else {
+        guard let modelPath = ModelLocator.resolveModelPath(named: selectedModel) else {
             DispatchQueue.main.async { self.isTranscribingChunk = false }
             return
         }
@@ -522,7 +522,7 @@ public class AppState: ObservableObject {
 
     /// Background: transcribes the active sliding window with the selected Whisper model.
     private func performWhisperLiveStep(samples: [Float], activeStart: Int, sessionID: UUID, sessionGen: UInt64, language: String) {
-        guard let modelPath = AudioTranscriber.resolveModelPath(named: selectedModel) else {
+        guard let modelPath = ModelLocator.resolveModelPath(named: selectedModel) else {
             DispatchQueue.main.async { self.isTranscribingChunk = false }
             return
         }
@@ -702,7 +702,7 @@ public class AppState: ObservableObject {
 
     /// Background: resolves the model and computes the final transcript.
     private func performFinalPass(samples: [Float], sessionID: UUID, finalizeGen: UInt64, language: String) {
-        guard let modelPath = AudioTranscriber.resolveModelPath(named: selectedModel) else {
+        guard let modelPath = ModelLocator.resolveModelPath(named: selectedModel) else {
             DispatchQueue.main.async { self.reportMissingModelOnStop(sessionID: sessionID) }
             return
         }
@@ -722,7 +722,7 @@ public class AppState: ObservableObject {
     }
 
     private func finalTranscript(samples: [Float], modelPath: String, finalizeGen: UInt64, language: String) throws -> (text: String, result: TranscriptionResult) {
-        if AudioTranscriber.isAsr4allBundle(at: modelPath) {
+        if ModelCatalog.isAsr4allBundle(at: modelPath) {
             return try finishAsr4allFinalPass(samples: samples, modelPath: modelPath, finalizeGen: finalizeGen)
         }
         return try whisperFinalTranscript(samples: samples) { audio in

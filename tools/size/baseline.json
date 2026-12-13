@@ -14,7 +14,7 @@
     },
     "Sources/App/AudioTranscriber.swift": {
       "file": "Sources/App/AudioTranscriber.swift",
-      "lines": 1133
+      "lines": 510
     },
     "Sources/App/GlobalHotkeyManager.swift": {
       "file": "Sources/App/GlobalHotkeyManager.swift",
@@ -40,9 +40,21 @@
       "file": "Sources/App/MinimalMainView.swift",
       "lines": 573
     },
+    "Sources/App/ModelCatalog.swift": {
+      "file": "Sources/App/ModelCatalog.swift",
+      "lines": 275
+    },
     "Sources/App/ModelDownloadManager.swift": {
       "file": "Sources/App/ModelDownloadManager.swift",
       "lines": 419
+    },
+    "Sources/App/ModelIntegrity.swift": {
+      "file": "Sources/App/ModelIntegrity.swift",
+      "lines": 112
+    },
+    "Sources/App/ModelLocator.swift": {
+      "file": "Sources/App/ModelLocator.swift",
+      "lines": 109
     },
     "Sources/App/SingleInstanceManager.swift": {
       "file": "Sources/App/SingleInstanceManager.swift",
@@ -59,6 +71,10 @@
     "Sources/App/ToastWindowController.swift": {
       "file": "Sources/App/ToastWindowController.swift",
       "lines": 114
+    },
+    "Sources/App/TranscriberLogic.swift": {
+      "file": "Sources/App/TranscriberLogic.swift",
+      "lines": 140
     }
   },
   "functions": {
@@ -1054,30 +1070,6 @@
       "lines": 8,
       "name": "AudioLoaderError.errorDescription"
     },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.BundleFile.init": {
-      "complexity": 1,
-      "end_line": 204,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 199,
-      "lines": 4,
-      "name": "AudioTranscriber.BundleFile.init"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.ModelInfo.id": {
-      "complexity": 1,
-      "end_line": 208,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 208,
-      "lines": 1,
-      "name": "AudioTranscriber.ModelInfo.id"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.ModelInfo.init": {
-      "complexity": 1,
-      "end_line": 245,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 221,
-      "lines": 11,
-      "name": "AudioTranscriber.ModelInfo.init"
-    },
     "Sources/App/AudioTranscriber.swift::AudioTranscriber._abortUnlockedState": {
       "complexity": 2,
       "end_line": 129,
@@ -1088,219 +1080,131 @@
     },
     "Sources/App/AudioTranscriber.swift::AudioTranscriber._admit": {
       "complexity": 2,
-      "end_line": 1025,
+      "end_line": 290,
       "file": "Sources/App/AudioTranscriber.swift",
-      "line": 1019,
+      "line": 284,
       "lines": 5,
       "name": "AudioTranscriber._admit"
     },
     "Sources/App/AudioTranscriber.swift::AudioTranscriber._beginStreamUnlocked": {
       "complexity": 1,
-      "end_line": 1244,
+      "end_line": 492,
       "file": "Sources/App/AudioTranscriber.swift",
-      "line": 1230,
+      "line": 478,
       "lines": 13,
       "name": "AudioTranscriber._beginStreamUnlocked"
     },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber._cleanAsr4allText": {
-      "complexity": 1,
-      "end_line": 1007,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 1002,
-      "lines": 4,
-      "name": "AudioTranscriber._cleanAsr4allText"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber._cleanWhisperText": {
-      "complexity": 1,
-      "end_line": 893,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 887,
-      "lines": 5,
-      "name": "AudioTranscriber._cleanWhisperText"
-    },
     "Sources/App/AudioTranscriber.swift::AudioTranscriber._decodeAsr4allResult": {
       "complexity": 1,
-      "end_line": 1209,
+      "end_line": 457,
       "file": "Sources/App/AudioTranscriber.swift",
-      "line": 1201,
+      "line": 449,
       "lines": 4,
       "name": "AudioTranscriber._decodeAsr4allResult"
     },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber._elapsedMs": {
-      "complexity": 1,
-      "end_line": 903,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 901,
-      "lines": 1,
-      "name": "AudioTranscriber._elapsedMs"
-    },
     "Sources/App/AudioTranscriber.swift::AudioTranscriber._ensureActiveStreamLocked": {
       "complexity": 2,
-      "end_line": 1227,
+      "end_line": 475,
       "file": "Sources/App/AudioTranscriber.swift",
-      "line": 1211,
+      "line": 459,
       "lines": 10,
       "name": "AudioTranscriber._ensureActiveStreamLocked"
     },
     "Sources/App/AudioTranscriber.swift::AudioTranscriber._ensureAsr4allContextUnlocked": {
       "complexity": 1,
-      "end_line": 989,
+      "end_line": 272,
       "file": "Sources/App/AudioTranscriber.swift",
-      "line": 986,
+      "line": 269,
       "lines": 2,
       "name": "AudioTranscriber._ensureAsr4allContextUnlocked"
     },
     "Sources/App/AudioTranscriber.swift::AudioTranscriber._feedTrailingSamplesUnlocked": {
       "complexity": 2,
-      "end_line": 1310,
+      "end_line": 558,
       "file": "Sources/App/AudioTranscriber.swift",
-      "line": 1293,
+      "line": 541,
       "lines": 16,
       "name": "AudioTranscriber._feedTrailingSamplesUnlocked"
     },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber._fileIdentity": {
-      "complexity": 2,
-      "end_line": 704,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 691,
-      "lines": 12,
-      "name": "AudioTranscriber._fileIdentity"
-    },
     "Sources/App/AudioTranscriber.swift::AudioTranscriber._freeActiveStreamUnlocked": {
       "complexity": 2,
-      "end_line": 775,
+      "end_line": 198,
       "file": "Sources/App/AudioTranscriber.swift",
-      "line": 765,
+      "line": 188,
       "lines": 9,
       "name": "AudioTranscriber._freeActiveStreamUnlocked"
     },
     "Sources/App/AudioTranscriber.swift::AudioTranscriber._freeAllContextsUnlocked": {
       "complexity": 2,
-      "end_line": 796,
+      "end_line": 219,
       "file": "Sources/App/AudioTranscriber.swift",
-      "line": 785,
+      "line": 208,
       "lines": 10,
       "name": "AudioTranscriber._freeAllContextsUnlocked"
     },
     "Sources/App/AudioTranscriber.swift::AudioTranscriber._freeWhisperContextUnlocked": {
       "complexity": 2,
-      "end_line": 783,
+      "end_line": 206,
       "file": "Sources/App/AudioTranscriber.swift",
-      "line": 777,
+      "line": 200,
       "lines": 5,
       "name": "AudioTranscriber._freeWhisperContextUnlocked"
     },
     "Sources/App/AudioTranscriber.swift::AudioTranscriber._handleWhisperStatus": {
       "complexity": 2,
-      "end_line": 1099,
+      "end_line": 347,
       "file": "Sources/App/AudioTranscriber.swift",
-      "line": 1095,
+      "line": 343,
       "lines": 3,
       "name": "AudioTranscriber._handleWhisperStatus"
     },
     "Sources/App/AudioTranscriber.swift::AudioTranscriber._installAsr4allContext": {
       "complexity": 2,
-      "end_line": 983,
+      "end_line": 266,
       "file": "Sources/App/AudioTranscriber.swift",
-      "line": 975,
+      "line": 258,
       "lines": 7,
       "name": "AudioTranscriber._installAsr4allContext"
     },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber._isVerifiedInCache": {
-      "complexity": 2,
-      "end_line": 726,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 720,
-      "lines": 5,
-      "name": "AudioTranscriber._isVerifiedInCache"
-    },
     "Sources/App/AudioTranscriber.swift::AudioTranscriber._loadAsr4allUnlocked": {
       "complexity": 2,
-      "end_line": 972,
+      "end_line": 255,
       "file": "Sources/App/AudioTranscriber.swift",
-      "line": 958,
+      "line": 241,
       "lines": 12,
       "name": "AudioTranscriber._loadAsr4allUnlocked"
     },
     "Sources/App/AudioTranscriber.swift::AudioTranscriber._loadModelUnlocked": {
       "complexity": 2,
-      "end_line": 956,
+      "end_line": 239,
       "file": "Sources/App/AudioTranscriber.swift",
-      "line": 940,
+      "line": 223,
       "lines": 13,
       "name": "AudioTranscriber._loadModelUnlocked"
     },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber._recordVerification": {
-      "complexity": 4,
-      "end_line": 737,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 729,
-      "lines": 7,
-      "name": "AudioTranscriber._recordVerification"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber._require": {
-      "complexity": 2,
-      "end_line": 804,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 801,
-      "lines": 2,
-      "name": "AudioTranscriber._require"
-    },
     "Sources/App/AudioTranscriber.swift::AudioTranscriber._requireGeneration": {
       "complexity": 2,
-      "end_line": 1016,
+      "end_line": 281,
       "file": "Sources/App/AudioTranscriber.swift",
-      "line": 1012,
+      "line": 277,
       "lines": 3,
       "name": "AudioTranscriber._requireGeneration"
     },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber._throwIf": {
-      "complexity": 2,
-      "end_line": 811,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 807,
-      "lines": 3,
-      "name": "AudioTranscriber._throwIf"
-    },
     "Sources/App/AudioTranscriber.swift::AudioTranscriber._transcribeAsr4allUnlocked": {
       "complexity": 1,
-      "end_line": 1191,
+      "end_line": 439,
       "file": "Sources/App/AudioTranscriber.swift",
-      "line": 1150,
+      "line": 398,
       "lines": 31,
       "name": "AudioTranscriber._transcribeAsr4allUnlocked"
     },
     "Sources/App/AudioTranscriber.swift::AudioTranscriber._transcribeWhisperUnlocked": {
       "complexity": 2,
-      "end_line": 1148,
+      "end_line": 396,
       "file": "Sources/App/AudioTranscriber.swift",
-      "line": 1101,
+      "line": 349,
       "lines": 31,
       "name": "AudioTranscriber._transcribeWhisperUnlocked"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber._verifyBundleIntegrity": {
-      "complexity": 3,
-      "end_line": 763,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 753,
-      "lines": 9,
-      "name": "AudioTranscriber._verifyBundleIntegrity"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber._verifyFileIntegrityMemoized": {
-      "complexity": 2,
-      "end_line": 717,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 708,
-      "lines": 8,
-      "name": "AudioTranscriber._verifyFileIntegrityMemoized"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber._whisperParams": {
-      "complexity": 1,
-      "end_line": 1092,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 1078,
-      "lines": 12,
-      "name": "AudioTranscriber._whisperParams"
     },
     "Sources/App/AudioTranscriber.swift::AudioTranscriber.abortAndAdvanceGeneration": {
       "complexity": 1,
@@ -1326,29 +1230,13 @@
       "lines": 4,
       "name": "AudioTranscriber.advanceGenerationWithoutAbort"
     },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.asr4allTierName": {
-      "complexity": 3,
-      "end_line": 848,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 845,
-      "lines": 2,
-      "name": "AudioTranscriber.asr4allTierName"
-    },
     "Sources/App/AudioTranscriber.swift::AudioTranscriber.cancelAsr4allStreamAsync": {
       "complexity": 1,
-      "end_line": 1198,
+      "end_line": 446,
       "file": "Sources/App/AudioTranscriber.swift",
-      "line": 1194,
+      "line": 442,
       "lines": 3,
       "name": "AudioTranscriber.cancelAsr4allStreamAsync"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.computeSHA256": {
-      "complexity": 3,
-      "end_line": 655,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 641,
-      "lines": 13,
-      "name": "AudioTranscriber.computeSHA256"
     },
     "Sources/App/AudioTranscriber.swift::AudioTranscriber.currentGeneration": {
       "complexity": 1,
@@ -1366,61 +1254,13 @@
       "lines": 4,
       "name": "AudioTranscriber.deinit"
     },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.directoryModelCandidate": {
-      "complexity": 4,
-      "end_line": 594,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 590,
-      "lines": 3,
-      "name": "AudioTranscriber.directoryModelCandidate"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.fallbackModelOrder": {
-      "complexity": 2,
-      "end_line": 551,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 549,
-      "lines": 1,
-      "name": "AudioTranscriber.fallbackModelOrder"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.findModelOnDisk": {
-      "complexity": 2,
-      "end_line": 638,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 635,
-      "lines": 2,
-      "name": "AudioTranscriber.findModelOnDisk"
-    },
     "Sources/App/AudioTranscriber.swift::AudioTranscriber.finishAsr4allStream": {
       "complexity": 1,
-      "end_line": 1363,
+      "end_line": 611,
       "file": "Sources/App/AudioTranscriber.swift",
-      "line": 1314,
+      "line": 562,
       "lines": 38,
       "name": "AudioTranscriber.finishAsr4allStream"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.firstModelInDirectory": {
-      "complexity": 2,
-      "end_line": 587,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 583,
-      "lines": 3,
-      "name": "AudioTranscriber.firstModelInDirectory"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.firstNonNil": {
-      "complexity": 3,
-      "end_line": 561,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 554,
-      "lines": 6,
-      "name": "AudioTranscriber.firstNonNil"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.inferenceThreadCount": {
-      "complexity": 1,
-      "end_line": 924,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 922,
-      "lines": 1,
-      "name": "AudioTranscriber.inferenceThreadCount"
     },
     "Sources/App/AudioTranscriber.swift::AudioTranscriber.init": {
       "complexity": 1,
@@ -1430,14 +1270,6 @@
       "lines": 3,
       "name": "AudioTranscriber.init"
     },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.interpretAsr4allResult": {
-      "complexity": 3,
-      "end_line": 855,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 851,
-      "lines": 3,
-      "name": "AudioTranscriber.interpretAsr4allResult"
-    },
     "Sources/App/AudioTranscriber.swift::AudioTranscriber.isAborted": {
       "complexity": 1,
       "end_line": 186,
@@ -1445,150 +1277,6 @@
       "line": 184,
       "lines": 1,
       "name": "AudioTranscriber.isAborted"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.isAsr4allBundle": {
-      "complexity": 4,
-      "end_line": 486,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 478,
-      "lines": 7,
-      "name": "AudioTranscriber.isAsr4allBundle"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.isCandidateInstalled": {
-      "complexity": 2,
-      "end_line": 633,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 630,
-      "lines": 2,
-      "name": "AudioTranscriber.isCandidateInstalled"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.isDigitalSilence": {
-      "complexity": 1,
-      "end_line": 860,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 858,
-      "lines": 1,
-      "name": "AudioTranscriber.isDigitalSilence"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.isEnglishOnlyModel": {
-      "complexity": 3,
-      "end_line": 475,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 470,
-      "lines": 4,
-      "name": "AudioTranscriber.isEnglishOnlyModel"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.isLookupableName": {
-      "complexity": 3,
-      "end_line": 521,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 519,
-      "lines": 1,
-      "name": "AudioTranscriber.isLookupableName"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.isModelInstalled": {
-      "complexity": 4,
-      "end_line": 498,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 489,
-      "lines": 8,
-      "name": "AudioTranscriber.isModelInstalled"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.isNonEnglishLanguage": {
-      "complexity": 4,
-      "end_line": 527,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 524,
-      "lines": 2,
-      "name": "AudioTranscriber.isNonEnglishLanguage"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.isPathTraversal": {
-      "complexity": 3,
-      "end_line": 516,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 514,
-      "lines": 1,
-      "name": "AudioTranscriber.isPathTraversal"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.isRegularFile": {
-      "complexity": 2,
-      "end_line": 504,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 501,
-      "lines": 2,
-      "name": "AudioTranscriber.isRegularFile"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.isUsableModelPath": {
-      "complexity": 3,
-      "end_line": 511,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 507,
-      "lines": 3,
-      "name": "AudioTranscriber.isUsableModelPath"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.makeResult": {
-      "complexity": 1,
-      "end_line": 919,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 906,
-      "lines": 11,
-      "name": "AudioTranscriber.makeResult"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.modelSearchCandidates": {
-      "complexity": 1,
-      "end_line": 627,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 611,
-      "lines": 11,
-      "name": "AudioTranscriber.modelSearchCandidates"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.nativeErrorMessage": {
-      "complexity": 2,
-      "end_line": 834,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 831,
-      "lines": 2,
-      "name": "AudioTranscriber.nativeErrorMessage"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.needsModelLoad": {
-      "complexity": 2,
-      "end_line": 816,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 814,
-      "lines": 1,
-      "name": "AudioTranscriber.needsModelLoad"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.normalizeGain": {
-      "complexity": 4,
-      "end_line": 1000,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 993,
-      "lines": 6,
-      "name": "AudioTranscriber.normalizeGain"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.physicalCoreCount": {
-      "complexity": 3,
-      "end_line": 467,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 460,
-      "lines": 6,
-      "name": "AudioTranscriber.physicalCoreCount"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.realTimeFactor": {
-      "complexity": 2,
-      "end_line": 898,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 896,
-      "lines": 1,
-      "name": "AudioTranscriber.realTimeFactor"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.requireIntegrity": {
-      "complexity": 3,
-      "end_line": 828,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 824,
-      "lines": 3,
-      "name": "AudioTranscriber.requireIntegrity"
     },
     "Sources/App/AudioTranscriber.swift::AudioTranscriber.resetAbort": {
       "complexity": 3,
@@ -1598,133 +1286,21 @@
       "lines": 10,
       "name": "AudioTranscriber.resetAbort"
     },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.resolveExactModel": {
-      "complexity": 4,
-      "end_line": 580,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 573,
-      "lines": 6,
-      "name": "AudioTranscriber.resolveExactModel"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.resolveModelPath": {
-      "complexity": 4,
-      "end_line": 570,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 564,
-      "lines": 4,
-      "name": "AudioTranscriber.resolveModelPath"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.segmentBytes": {
-      "complexity": 2,
-      "end_line": 881,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 878,
-      "lines": 2,
-      "name": "AudioTranscriber.segmentBytes"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.selectModelPath": {
-      "complexity": 4,
-      "end_line": 842,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 837,
-      "lines": 4,
-      "name": "AudioTranscriber.selectModelPath"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.shouldRestartStream": {
-      "complexity": 3,
-      "end_line": 821,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 819,
-      "lines": 1,
-      "name": "AudioTranscriber.shouldRestartStream"
-    },
     "Sources/App/AudioTranscriber.swift::AudioTranscriber.stepAsr4allStream": {
       "complexity": 2,
-      "end_line": 1290,
+      "end_line": 538,
       "file": "Sources/App/AudioTranscriber.swift",
-      "line": 1248,
+      "line": 496,
       "lines": 32,
       "name": "AudioTranscriber.stepAsr4allStream"
     },
     "Sources/App/AudioTranscriber.swift::AudioTranscriber.transcribe": {
       "complexity": 3,
-      "end_line": 1075,
+      "end_line": 340,
       "file": "Sources/App/AudioTranscriber.swift",
-      "line": 1028,
+      "line": 293,
       "lines": 39,
       "name": "AudioTranscriber.transcribe"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.validateAsr4allBundle": {
-      "complexity": 1,
-      "end_line": 938,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 935,
-      "lines": 2,
-      "name": "AudioTranscriber.validateAsr4allBundle"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.validateWhisperModel": {
-      "complexity": 1,
-      "end_line": 932,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 929,
-      "lines": 2,
-      "name": "AudioTranscriber.validateWhisperModel"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.verifyFileIntegrity": {
-      "complexity": 5,
-      "end_line": 674,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 657,
-      "lines": 16,
-      "name": "AudioTranscriber.verifyFileIntegrity"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.verifyKnownModelIntegrityIfMatched": {
-      "complexity": 4,
-      "end_line": 750,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 739,
-      "lines": 10,
-      "name": "AudioTranscriber.verifyKnownModelIntegrityIfMatched"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.whisperFailed": {
-      "complexity": 2,
-      "end_line": 865,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 863,
-      "lines": 1,
-      "name": "AudioTranscriber.whisperFailed"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.whisperFailureError": {
-      "complexity": 2,
-      "end_line": 870,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 868,
-      "lines": 1,
-      "name": "AudioTranscriber.whisperFailureError"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.whisperLanguageCode": {
-      "complexity": 3,
-      "end_line": 875,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 873,
-      "lines": 1,
-      "name": "AudioTranscriber.whisperLanguageCode"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.whisperWindow": {
-      "complexity": 3,
-      "end_line": 608,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 601,
-      "lines": 6,
-      "name": "AudioTranscriber.whisperWindow"
-    },
-    "Sources/App/AudioTranscriber.swift::AudioTranscriber.xdgModelsDirectory": {
-      "complexity": 3,
-      "end_line": 457,
-      "file": "Sources/App/AudioTranscriber.swift",
-      "line": 444,
-      "lines": 12,
-      "name": "AudioTranscriber.xdgModelsDirectory"
     },
     "Sources/App/AudioTranscriber.swift::TranscriberError.errorDescription": {
       "complexity": 6,
@@ -3070,6 +2646,54 @@
       "lines": 1,
       "name": "View.hoverPopup"
     },
+    "Sources/App/ModelCatalog.swift::BundleFile.init": {
+      "complexity": 1,
+      "end_line": 19,
+      "file": "Sources/App/ModelCatalog.swift",
+      "line": 14,
+      "lines": 4,
+      "name": "BundleFile.init"
+    },
+    "Sources/App/ModelCatalog.swift::ModelCatalog.isAsr4allBundle": {
+      "complexity": 4,
+      "end_line": 277,
+      "file": "Sources/App/ModelCatalog.swift",
+      "line": 269,
+      "lines": 7,
+      "name": "ModelCatalog.isAsr4allBundle"
+    },
+    "Sources/App/ModelCatalog.swift::ModelCatalog.isEnglishOnlyModel": {
+      "complexity": 3,
+      "end_line": 266,
+      "file": "Sources/App/ModelCatalog.swift",
+      "line": 261,
+      "lines": 4,
+      "name": "ModelCatalog.isEnglishOnlyModel"
+    },
+    "Sources/App/ModelCatalog.swift::ModelCatalog.isModelInstalled": {
+      "complexity": 4,
+      "end_line": 289,
+      "file": "Sources/App/ModelCatalog.swift",
+      "line": 280,
+      "lines": 8,
+      "name": "ModelCatalog.isModelInstalled"
+    },
+    "Sources/App/ModelCatalog.swift::ModelInfo.id": {
+      "complexity": 1,
+      "end_line": 23,
+      "file": "Sources/App/ModelCatalog.swift",
+      "line": 23,
+      "lines": 1,
+      "name": "ModelInfo.id"
+    },
+    "Sources/App/ModelCatalog.swift::ModelInfo.init": {
+      "complexity": 1,
+      "end_line": 60,
+      "file": "Sources/App/ModelCatalog.swift",
+      "line": 36,
+      "lines": 11,
+      "name": "ModelInfo.init"
+    },
     "Sources/App/ModelDownloadManager.swift::ModelDownloadManager._advanceBundle": {
       "complexity": 1,
       "end_line": 466,
@@ -3445,6 +3069,190 @@
       "line": 380,
       "lines": 1,
       "name": "ModelDownloadManager.verifyFileIntegrity"
+    },
+    "Sources/App/ModelIntegrity.swift::ModelIntegrity._fileIdentity": {
+      "complexity": 2,
+      "end_line": 71,
+      "file": "Sources/App/ModelIntegrity.swift",
+      "line": 58,
+      "lines": 12,
+      "name": "ModelIntegrity._fileIdentity"
+    },
+    "Sources/App/ModelIntegrity.swift::ModelIntegrity._isVerifiedInCache": {
+      "complexity": 2,
+      "end_line": 93,
+      "file": "Sources/App/ModelIntegrity.swift",
+      "line": 87,
+      "lines": 5,
+      "name": "ModelIntegrity._isVerifiedInCache"
+    },
+    "Sources/App/ModelIntegrity.swift::ModelIntegrity._recordVerification": {
+      "complexity": 4,
+      "end_line": 104,
+      "file": "Sources/App/ModelIntegrity.swift",
+      "line": 96,
+      "lines": 7,
+      "name": "ModelIntegrity._recordVerification"
+    },
+    "Sources/App/ModelIntegrity.swift::ModelIntegrity._verifyBundleIntegrity": {
+      "complexity": 3,
+      "end_line": 130,
+      "file": "Sources/App/ModelIntegrity.swift",
+      "line": 120,
+      "lines": 9,
+      "name": "ModelIntegrity._verifyBundleIntegrity"
+    },
+    "Sources/App/ModelIntegrity.swift::ModelIntegrity._verifyFileIntegrityMemoized": {
+      "complexity": 2,
+      "end_line": 84,
+      "file": "Sources/App/ModelIntegrity.swift",
+      "line": 75,
+      "lines": 8,
+      "name": "ModelIntegrity._verifyFileIntegrityMemoized"
+    },
+    "Sources/App/ModelIntegrity.swift::ModelIntegrity.computeSHA256": {
+      "complexity": 3,
+      "end_line": 21,
+      "file": "Sources/App/ModelIntegrity.swift",
+      "line": 7,
+      "lines": 13,
+      "name": "ModelIntegrity.computeSHA256"
+    },
+    "Sources/App/ModelIntegrity.swift::ModelIntegrity.verifyFileIntegrity": {
+      "complexity": 5,
+      "end_line": 40,
+      "file": "Sources/App/ModelIntegrity.swift",
+      "line": 23,
+      "lines": 16,
+      "name": "ModelIntegrity.verifyFileIntegrity"
+    },
+    "Sources/App/ModelIntegrity.swift::ModelIntegrity.verifyKnownModelIntegrityIfMatched": {
+      "complexity": 4,
+      "end_line": 117,
+      "file": "Sources/App/ModelIntegrity.swift",
+      "line": 106,
+      "lines": 10,
+      "name": "ModelIntegrity.verifyKnownModelIntegrityIfMatched"
+    },
+    "Sources/App/ModelLocator.swift::ModelLocator.directoryModelCandidate": {
+      "complexity": 4,
+      "end_line": 115,
+      "file": "Sources/App/ModelLocator.swift",
+      "line": 111,
+      "lines": 3,
+      "name": "ModelLocator.directoryModelCandidate"
+    },
+    "Sources/App/ModelLocator.swift::ModelLocator.fallbackModelOrder": {
+      "complexity": 2,
+      "end_line": 72,
+      "file": "Sources/App/ModelLocator.swift",
+      "line": 70,
+      "lines": 1,
+      "name": "ModelLocator.fallbackModelOrder"
+    },
+    "Sources/App/ModelLocator.swift::ModelLocator.findModelOnDisk": {
+      "complexity": 2,
+      "end_line": 145,
+      "file": "Sources/App/ModelLocator.swift",
+      "line": 142,
+      "lines": 2,
+      "name": "ModelLocator.findModelOnDisk"
+    },
+    "Sources/App/ModelLocator.swift::ModelLocator.firstModelInDirectory": {
+      "complexity": 2,
+      "end_line": 108,
+      "file": "Sources/App/ModelLocator.swift",
+      "line": 104,
+      "lines": 3,
+      "name": "ModelLocator.firstModelInDirectory"
+    },
+    "Sources/App/ModelLocator.swift::ModelLocator.firstNonNil": {
+      "complexity": 3,
+      "end_line": 82,
+      "file": "Sources/App/ModelLocator.swift",
+      "line": 75,
+      "lines": 6,
+      "name": "ModelLocator.firstNonNil"
+    },
+    "Sources/App/ModelLocator.swift::ModelLocator.isCandidateInstalled": {
+      "complexity": 2,
+      "end_line": 140,
+      "file": "Sources/App/ModelLocator.swift",
+      "line": 137,
+      "lines": 2,
+      "name": "ModelLocator.isCandidateInstalled"
+    },
+    "Sources/App/ModelLocator.swift::ModelLocator.isLookupableName": {
+      "complexity": 3,
+      "end_line": 42,
+      "file": "Sources/App/ModelLocator.swift",
+      "line": 40,
+      "lines": 1,
+      "name": "ModelLocator.isLookupableName"
+    },
+    "Sources/App/ModelLocator.swift::ModelLocator.isNonEnglishLanguage": {
+      "complexity": 4,
+      "end_line": 48,
+      "file": "Sources/App/ModelLocator.swift",
+      "line": 45,
+      "lines": 2,
+      "name": "ModelLocator.isNonEnglishLanguage"
+    },
+    "Sources/App/ModelLocator.swift::ModelLocator.isPathTraversal": {
+      "complexity": 3,
+      "end_line": 37,
+      "file": "Sources/App/ModelLocator.swift",
+      "line": 35,
+      "lines": 1,
+      "name": "ModelLocator.isPathTraversal"
+    },
+    "Sources/App/ModelLocator.swift::ModelLocator.isRegularFile": {
+      "complexity": 2,
+      "end_line": 25,
+      "file": "Sources/App/ModelLocator.swift",
+      "line": 22,
+      "lines": 2,
+      "name": "ModelLocator.isRegularFile"
+    },
+    "Sources/App/ModelLocator.swift::ModelLocator.isUsableModelPath": {
+      "complexity": 3,
+      "end_line": 32,
+      "file": "Sources/App/ModelLocator.swift",
+      "line": 28,
+      "lines": 3,
+      "name": "ModelLocator.isUsableModelPath"
+    },
+    "Sources/App/ModelLocator.swift::ModelLocator.modelSearchCandidates": {
+      "complexity": 1,
+      "end_line": 134,
+      "file": "Sources/App/ModelLocator.swift",
+      "line": 118,
+      "lines": 11,
+      "name": "ModelLocator.modelSearchCandidates"
+    },
+    "Sources/App/ModelLocator.swift::ModelLocator.resolveExactModel": {
+      "complexity": 4,
+      "end_line": 101,
+      "file": "Sources/App/ModelLocator.swift",
+      "line": 94,
+      "lines": 6,
+      "name": "ModelLocator.resolveExactModel"
+    },
+    "Sources/App/ModelLocator.swift::ModelLocator.resolveModelPath": {
+      "complexity": 4,
+      "end_line": 91,
+      "file": "Sources/App/ModelLocator.swift",
+      "line": 85,
+      "lines": 4,
+      "name": "ModelLocator.resolveModelPath"
+    },
+    "Sources/App/ModelLocator.swift::ModelLocator.xdgModelsDirectory": {
+      "complexity": 3,
+      "end_line": 19,
+      "file": "Sources/App/ModelLocator.swift",
+      "line": 6,
+      "lines": 12,
+      "name": "ModelLocator.xdgModelsDirectory"
     },
     "Sources/App/SingleInstanceManager.swift::SingleInstanceManager.acquireSingleInstanceLock": {
       "complexity": 2,
@@ -3981,9 +3789,217 @@
       "line": 76,
       "lines": 6,
       "name": "ToastWindowController.truncateToLastWords"
+    },
+    "Sources/App/TranscriberLogic.swift::TranscriberLogic._cleanAsr4allText": {
+      "complexity": 1,
+      "end_line": 185,
+      "file": "Sources/App/TranscriberLogic.swift",
+      "line": 180,
+      "lines": 4,
+      "name": "TranscriberLogic._cleanAsr4allText"
+    },
+    "Sources/App/TranscriberLogic.swift::TranscriberLogic._cleanWhisperText": {
+      "complexity": 1,
+      "end_line": 122,
+      "file": "Sources/App/TranscriberLogic.swift",
+      "line": 116,
+      "lines": 5,
+      "name": "TranscriberLogic._cleanWhisperText"
+    },
+    "Sources/App/TranscriberLogic.swift::TranscriberLogic._elapsedMs": {
+      "complexity": 1,
+      "end_line": 132,
+      "file": "Sources/App/TranscriberLogic.swift",
+      "line": 130,
+      "lines": 1,
+      "name": "TranscriberLogic._elapsedMs"
+    },
+    "Sources/App/TranscriberLogic.swift::TranscriberLogic._require": {
+      "complexity": 2,
+      "end_line": 33,
+      "file": "Sources/App/TranscriberLogic.swift",
+      "line": 30,
+      "lines": 2,
+      "name": "TranscriberLogic._require"
+    },
+    "Sources/App/TranscriberLogic.swift::TranscriberLogic._throwIf": {
+      "complexity": 2,
+      "end_line": 40,
+      "file": "Sources/App/TranscriberLogic.swift",
+      "line": 36,
+      "lines": 3,
+      "name": "TranscriberLogic._throwIf"
+    },
+    "Sources/App/TranscriberLogic.swift::TranscriberLogic._whisperParams": {
+      "complexity": 1,
+      "end_line": 204,
+      "file": "Sources/App/TranscriberLogic.swift",
+      "line": 190,
+      "lines": 12,
+      "name": "TranscriberLogic._whisperParams"
+    },
+    "Sources/App/TranscriberLogic.swift::TranscriberLogic.asr4allTierName": {
+      "complexity": 3,
+      "end_line": 77,
+      "file": "Sources/App/TranscriberLogic.swift",
+      "line": 74,
+      "lines": 2,
+      "name": "TranscriberLogic.asr4allTierName"
+    },
+    "Sources/App/TranscriberLogic.swift::TranscriberLogic.inferenceThreadCount": {
+      "complexity": 1,
+      "end_line": 153,
+      "file": "Sources/App/TranscriberLogic.swift",
+      "line": 151,
+      "lines": 1,
+      "name": "TranscriberLogic.inferenceThreadCount"
+    },
+    "Sources/App/TranscriberLogic.swift::TranscriberLogic.interpretAsr4allResult": {
+      "complexity": 3,
+      "end_line": 84,
+      "file": "Sources/App/TranscriberLogic.swift",
+      "line": 80,
+      "lines": 3,
+      "name": "TranscriberLogic.interpretAsr4allResult"
+    },
+    "Sources/App/TranscriberLogic.swift::TranscriberLogic.isDigitalSilence": {
+      "complexity": 1,
+      "end_line": 89,
+      "file": "Sources/App/TranscriberLogic.swift",
+      "line": 87,
+      "lines": 1,
+      "name": "TranscriberLogic.isDigitalSilence"
+    },
+    "Sources/App/TranscriberLogic.swift::TranscriberLogic.makeResult": {
+      "complexity": 1,
+      "end_line": 148,
+      "file": "Sources/App/TranscriberLogic.swift",
+      "line": 135,
+      "lines": 11,
+      "name": "TranscriberLogic.makeResult"
+    },
+    "Sources/App/TranscriberLogic.swift::TranscriberLogic.nativeErrorMessage": {
+      "complexity": 2,
+      "end_line": 63,
+      "file": "Sources/App/TranscriberLogic.swift",
+      "line": 60,
+      "lines": 2,
+      "name": "TranscriberLogic.nativeErrorMessage"
+    },
+    "Sources/App/TranscriberLogic.swift::TranscriberLogic.needsModelLoad": {
+      "complexity": 2,
+      "end_line": 45,
+      "file": "Sources/App/TranscriberLogic.swift",
+      "line": 43,
+      "lines": 1,
+      "name": "TranscriberLogic.needsModelLoad"
+    },
+    "Sources/App/TranscriberLogic.swift::TranscriberLogic.normalizeGain": {
+      "complexity": 4,
+      "end_line": 178,
+      "file": "Sources/App/TranscriberLogic.swift",
+      "line": 171,
+      "lines": 6,
+      "name": "TranscriberLogic.normalizeGain"
+    },
+    "Sources/App/TranscriberLogic.swift::TranscriberLogic.physicalCoreCount": {
+      "complexity": 3,
+      "end_line": 13,
+      "file": "Sources/App/TranscriberLogic.swift",
+      "line": 6,
+      "lines": 6,
+      "name": "TranscriberLogic.physicalCoreCount"
+    },
+    "Sources/App/TranscriberLogic.swift::TranscriberLogic.realTimeFactor": {
+      "complexity": 2,
+      "end_line": 127,
+      "file": "Sources/App/TranscriberLogic.swift",
+      "line": 125,
+      "lines": 1,
+      "name": "TranscriberLogic.realTimeFactor"
+    },
+    "Sources/App/TranscriberLogic.swift::TranscriberLogic.requireIntegrity": {
+      "complexity": 3,
+      "end_line": 57,
+      "file": "Sources/App/TranscriberLogic.swift",
+      "line": 53,
+      "lines": 3,
+      "name": "TranscriberLogic.requireIntegrity"
+    },
+    "Sources/App/TranscriberLogic.swift::TranscriberLogic.segmentBytes": {
+      "complexity": 2,
+      "end_line": 110,
+      "file": "Sources/App/TranscriberLogic.swift",
+      "line": 107,
+      "lines": 2,
+      "name": "TranscriberLogic.segmentBytes"
+    },
+    "Sources/App/TranscriberLogic.swift::TranscriberLogic.selectModelPath": {
+      "complexity": 4,
+      "end_line": 71,
+      "file": "Sources/App/TranscriberLogic.swift",
+      "line": 66,
+      "lines": 4,
+      "name": "TranscriberLogic.selectModelPath"
+    },
+    "Sources/App/TranscriberLogic.swift::TranscriberLogic.shouldRestartStream": {
+      "complexity": 3,
+      "end_line": 50,
+      "file": "Sources/App/TranscriberLogic.swift",
+      "line": 48,
+      "lines": 1,
+      "name": "TranscriberLogic.shouldRestartStream"
+    },
+    "Sources/App/TranscriberLogic.swift::TranscriberLogic.validateAsr4allBundle": {
+      "complexity": 1,
+      "end_line": 167,
+      "file": "Sources/App/TranscriberLogic.swift",
+      "line": 164,
+      "lines": 2,
+      "name": "TranscriberLogic.validateAsr4allBundle"
+    },
+    "Sources/App/TranscriberLogic.swift::TranscriberLogic.validateWhisperModel": {
+      "complexity": 1,
+      "end_line": 161,
+      "file": "Sources/App/TranscriberLogic.swift",
+      "line": 158,
+      "lines": 2,
+      "name": "TranscriberLogic.validateWhisperModel"
+    },
+    "Sources/App/TranscriberLogic.swift::TranscriberLogic.whisperFailed": {
+      "complexity": 2,
+      "end_line": 94,
+      "file": "Sources/App/TranscriberLogic.swift",
+      "line": 92,
+      "lines": 1,
+      "name": "TranscriberLogic.whisperFailed"
+    },
+    "Sources/App/TranscriberLogic.swift::TranscriberLogic.whisperFailureError": {
+      "complexity": 2,
+      "end_line": 99,
+      "file": "Sources/App/TranscriberLogic.swift",
+      "line": 97,
+      "lines": 1,
+      "name": "TranscriberLogic.whisperFailureError"
+    },
+    "Sources/App/TranscriberLogic.swift::TranscriberLogic.whisperLanguageCode": {
+      "complexity": 3,
+      "end_line": 104,
+      "file": "Sources/App/TranscriberLogic.swift",
+      "line": 102,
+      "lines": 1,
+      "name": "TranscriberLogic.whisperLanguageCode"
+    },
+    "Sources/App/TranscriberLogic.swift::TranscriberLogic.whisperWindow": {
+      "complexity": 3,
+      "end_line": 27,
+      "file": "Sources/App/TranscriberLogic.swift",
+      "line": 20,
+      "lines": 6,
+      "name": "TranscriberLogic.whisperWindow"
     }
   },
-  "generated_at": "2026-12-13T11:37:33",
+  "generated_at": "2026-12-13T21:10:03",
   "limits": {
     "file_lines": 400,
     "function_lines": 50,
@@ -4063,54 +4079,21 @@
       "kind": "class",
       "lcom4": 1,
       "line": 86,
-      "lines": 1004,
+      "lines": 442,
       "methods": 29,
       "name": "AudioTranscriber",
       "properties": 11,
-      "static_members": 58
+      "static_members": 1
     },
-    "AudioTranscriber.BundleFile": {
-      "file": "Sources/App/AudioTranscriber.swift",
+    "BundleFile": {
+      "file": "Sources/App/ModelCatalog.swift",
       "kind": "struct",
       "lcom4": 1,
-      "line": 193,
+      "line": 8,
       "lines": 11,
       "methods": 1,
-      "name": "AudioTranscriber.BundleFile",
+      "name": "BundleFile",
       "properties": 4,
-      "static_members": 0
-    },
-    "AudioTranscriber.FileIdentity": {
-      "file": "Sources/App/AudioTranscriber.swift",
-      "kind": "struct",
-      "lcom4": 0,
-      "line": 677,
-      "lines": 9,
-      "methods": 0,
-      "name": "AudioTranscriber.FileIdentity",
-      "properties": 8,
-      "static_members": 0
-    },
-    "AudioTranscriber.ModelEngine": {
-      "file": "Sources/App/AudioTranscriber.swift",
-      "kind": "enum",
-      "lcom4": 0,
-      "line": 188,
-      "lines": 3,
-      "methods": 0,
-      "name": "AudioTranscriber.ModelEngine",
-      "properties": 0,
-      "static_members": 0
-    },
-    "AudioTranscriber.ModelInfo": {
-      "file": "Sources/App/AudioTranscriber.swift",
-      "kind": "struct",
-      "lcom4": 1,
-      "line": 207,
-      "lines": 38,
-      "methods": 2,
-      "name": "AudioTranscriber.ModelInfo",
-      "properties": 11,
       "static_members": 0
     },
     "GlobalHotkeyManager": {
@@ -4311,6 +4294,17 @@
       "properties": 3,
       "static_members": 7
     },
+    "ModelCatalog": {
+      "file": "Sources/App/ModelCatalog.swift",
+      "kind": "enum",
+      "lcom4": 0,
+      "line": 64,
+      "lines": 218,
+      "methods": 0,
+      "name": "ModelCatalog",
+      "properties": 0,
+      "static_members": 4
+    },
     "ModelDownloadManager": {
       "file": "Sources/App/ModelDownloadManager.swift",
       "kind": "class",
@@ -4332,6 +4326,61 @@
       "name": "ModelDownloadManager.BundleDownloadState",
       "properties": 6,
       "static_members": 0
+    },
+    "ModelEngine": {
+      "file": "Sources/App/ModelCatalog.swift",
+      "kind": "enum",
+      "lcom4": 0,
+      "line": 3,
+      "lines": 3,
+      "methods": 0,
+      "name": "ModelEngine",
+      "properties": 0,
+      "static_members": 0
+    },
+    "ModelInfo": {
+      "file": "Sources/App/ModelCatalog.swift",
+      "kind": "struct",
+      "lcom4": 1,
+      "line": 22,
+      "lines": 38,
+      "methods": 2,
+      "name": "ModelInfo",
+      "properties": 11,
+      "static_members": 0
+    },
+    "ModelIntegrity": {
+      "file": "Sources/App/ModelIntegrity.swift",
+      "kind": "enum",
+      "lcom4": 0,
+      "line": 5,
+      "lines": 100,
+      "methods": 0,
+      "name": "ModelIntegrity",
+      "properties": 0,
+      "static_members": 10
+    },
+    "ModelIntegrity.FileIdentity": {
+      "file": "Sources/App/ModelIntegrity.swift",
+      "kind": "struct",
+      "lcom4": 0,
+      "line": 43,
+      "lines": 9,
+      "methods": 0,
+      "name": "ModelIntegrity.FileIdentity",
+      "properties": 8,
+      "static_members": 0
+    },
+    "ModelLocator": {
+      "file": "Sources/App/ModelLocator.swift",
+      "kind": "enum",
+      "lcom4": 0,
+      "line": 4,
+      "lines": 107,
+      "methods": 0,
+      "name": "ModelLocator",
+      "properties": 0,
+      "static_members": 17
     },
     "ModelRowState": {
       "file": "Sources/App/MainViewPresentation.swift",
@@ -4530,6 +4579,17 @@
       "name": "TranscriberError",
       "properties": 0,
       "static_members": 0
+    },
+    "TranscriberLogic": {
+      "file": "Sources/App/TranscriberLogic.swift",
+      "kind": "enum",
+      "lcom4": 0,
+      "line": 4,
+      "lines": 138,
+      "methods": 0,
+      "name": "TranscriberLogic",
+      "properties": 0,
+      "static_members": 26
     },
     "TranscriptionLanguage": {
       "file": "Sources/App/AppState.swift",

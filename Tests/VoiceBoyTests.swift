@@ -241,7 +241,7 @@ struct VoiceBoyTests {
         print("\n[Issue 5] Testing Whisper Abort Callback...")
         let transcriber = AudioTranscriber.shared
         
-        guard let modelPath = AudioTranscriber.resolveModelPath() else {
+        guard let modelPath = ModelLocator.resolveModelPath() else {
             print("  ⚠️ Skipping live inference abort test (no local model found)")
             return
         }
@@ -294,20 +294,20 @@ struct VoiceBoyTests {
         print("\n[Issue 6] Testing Continuous Audio Over 30 Seconds Handling...")
         
         // Short clip: dynamic context = ceil(dur * 50) + 32 frames, single segment
-        let short = AudioTranscriber.whisperWindow(sampleCount: 16000 * 15, useDynamicContext: true)
+        let short = TranscriberLogic.whisperWindow(sampleCount: 16000 * 15, useDynamicContext: true)
         assert(short.singleSegment, "Audio <= 30s is decoded as a single segment")
         assert(short.audioContext == 782, "15 s audio gets dynamic context of 750 + 32 margin frames (got \(short.audioContext))")
         
         // Very short clip is clamped to the 64-frame minimum (+ margin)
-        let tiny = AudioTranscriber.whisperWindow(sampleCount: 1600, useDynamicContext: true)
+        let tiny = TranscriberLogic.whisperWindow(sampleCount: 1600, useDynamicContext: true)
         assert(tiny.audioContext == 64, "0.1 s audio (5 + 32 frames) is raised to the 64-frame minimum (got \(tiny.audioContext))")
         
         // Dynamic context off: full window
-        let fixed = AudioTranscriber.whisperWindow(sampleCount: 16000 * 15, useDynamicContext: false)
+        let fixed = TranscriberLogic.whisperWindow(sampleCount: 16000 * 15, useDynamicContext: false)
         assert(fixed.audioContext == 0 && fixed.singleSegment, "Without dynamic context, short audio uses the full window")
         
         // Continuous utterance > 30s (e.g. 35 s)
-        let long = AudioTranscriber.whisperWindow(sampleCount: 16000 * 35, useDynamicContext: true)
+        let long = TranscriberLogic.whisperWindow(sampleCount: 16000 * 35, useDynamicContext: true)
         assert(long.audioContext == 0, "Long continuous audio unlocks full context (0) for multi-window sliding")
         assert(!long.singleSegment, "single_segment set to false for long audio, preventing truncation")
     }
@@ -316,7 +316,7 @@ struct VoiceBoyTests {
     static func testIssue8_SilentAudioDoesNotPaste() {
         print("\n[Issue 8] Testing Phantom Output on Pure Silence...")
         
-        guard let modelPath = AudioTranscriber.resolveModelPath() else {
+        guard let modelPath = ModelLocator.resolveModelPath() else {
             print("  ⚠️ Skipping live silence test (no local model found)")
             return
         }
@@ -476,8 +476,8 @@ struct VoiceBoyTests {
         assert(hashMismatch.error?.contains("checksum mismatch") == true, "Checksum mismatch produces descriptive error message")
         
         // 4. Verify existing installed model integrity if present
-        for model in AudioTranscriber.knownModels {
-            let modelURL = AudioTranscriber.xdgModelsDirectory.appendingPathComponent(model.filename)
+        for model in ModelCatalog.knownModels {
+            let modelURL = ModelLocator.xdgModelsDirectory.appendingPathComponent(model.filename)
             if model.engine == .whisper, FileManager.default.fileExists(atPath: modelURL.path) {
                 let modelCheck = ModelDownloadManager.verifyFileIntegrity(
                     at: modelURL,
@@ -593,7 +593,7 @@ struct VoiceBoyTests {
     // MARK: - Issue 13: Intel Physical Core Count & Hyperthreading Optimization
     static func testIssue13_IntelPhysicalCoreOptimization() {
         print("\n[Issue 13] Testing Intel Physical Core Count Optimization...")
-        let physicalCores = AudioTranscriber.physicalCoreCount
+        let physicalCores = TranscriberLogic.physicalCoreCount
         let logicalCores = ProcessInfo.processInfo.activeProcessorCount
         print("  - Hardware reported: \(physicalCores) physical cores, \(logicalCores) logical cores")
         
@@ -612,16 +612,16 @@ struct VoiceBoyTests {
         
         // 1. Attempt directory traversal
         let traversalAttempt = "../../../../../etc/passwd"
-        let resolved = AudioTranscriber.resolveModelPath(named: traversalAttempt)
+        let resolved = ModelLocator.resolveModelPath(named: traversalAttempt)
         assert(resolved == nil || !resolved!.contains("/etc/passwd"), "Path traversal attempt cannot escape models directory to /etc/passwd")
         
         // 2. Traversal with dots only
         let dotAttempt = "../../"
-        let resolvedDot = AudioTranscriber.resolveModelPath(named: dotAttempt)
+        let resolvedDot = ModelLocator.resolveModelPath(named: dotAttempt)
         assert(resolvedDot == nil, "Traversal with relative dots returns nil")
         
         // 3. Legitimate model name
-        if let existing = AudioTranscriber.resolveModelPath(named: "asr4all-s") {
+        if let existing = ModelLocator.resolveModelPath(named: "asr4all-s") {
             assert(FileManager.default.fileExists(atPath: existing), "Legitimate model name resolves to valid existing path: \(existing)")
         }
     }
@@ -808,7 +808,7 @@ struct VoiceBoyTests {
             assert(false, "Failed to load jfk.wav for dynamic context test")
             return
         }
-        guard let modelPath = AudioTranscriber.resolveModelPath() else {
+        guard let modelPath = ModelLocator.resolveModelPath() else {
             assert(false, "No model found for dynamic context test")
             return
         }
@@ -857,7 +857,7 @@ struct VoiceBoyTests {
     // MARK: - Regression Test: Whisper Context Recovery After Mid-Flight Abort
     static func testContextReinitializationAfterAbort() {
         print("\n[Regression Test] Testing Whisper Context Recovery After Abort...")
-        guard let modelPath = AudioTranscriber.resolveModelPath() else {
+        guard let modelPath = ModelLocator.resolveModelPath() else {
             assert(false, "No model found for abort recovery test")
             return
         }
@@ -916,18 +916,18 @@ struct VoiceBoyTests {
         ]
         
         for removed in ["futo-english-39.bin", "voice-input-english-74.bin", "voice-input-english-244.bin"] {
-            assert(!AudioTranscriber.knownModels.contains(where: { $0.filename == removed }), "\(removed) removed from knownModels")
+            assert(!ModelCatalog.knownModels.contains(where: { $0.filename == removed }), "\(removed) removed from knownModels")
         }
         
         for name in expectedNames {
-            let model = AudioTranscriber.knownModels.first(where: { $0.filename == name })
+            let model = ModelCatalog.knownModels.first(where: { $0.filename == name })
             assert(model != nil, "knownModels contains \(name)")
             guard let m = model else { continue }
             
             assert(m.engine == .asr4all, "\(name) uses .asr4all engine")
             assert(m.displayName.contains("English"), "\(name) displayName clearly indicates English")
             assert(!m.bundleFiles.isEmpty, "\(name) defines bundleFiles")
-            assert(AudioTranscriber.isEnglishOnlyModel(name), "\(name) is marked English-only")
+            assert(ModelCatalog.isEnglishOnlyModel(name), "\(name) is marked English-only")
             
             let sumBytes = m.bundleFiles.reduce(Int64(0)) { $0 + $1.expectedSizeBytes }
             assert(m.expectedSizeBytes == sumBytes, "\(name) expectedSizeBytes matches sum of bundleFiles")
@@ -948,25 +948,25 @@ struct VoiceBoyTests {
             }
         }
         
-        assert(!AudioTranscriber.isEnglishOnlyModel("voice-input-multilingual-74.bin"), "multilingual-74 is not English-only")
-        assert(!AudioTranscriber.isEnglishOnlyModel("voice-input-multilingual-244.bin"), "multilingual-244 is not English-only")
+        assert(!ModelCatalog.isEnglishOnlyModel("voice-input-multilingual-74.bin"), "multilingual-74 is not English-only")
+        assert(!ModelCatalog.isEnglishOnlyModel("voice-input-multilingual-244.bin"), "multilingual-244 is not English-only")
         
         // Incomplete directory must not be considered installed
-        if let smallModel = AudioTranscriber.knownModels.first(where: { $0.filename == "asr4all-s" }) {
+        if let smallModel = ModelCatalog.knownModels.first(where: { $0.filename == "asr4all-s" }) {
             let tmpBundle = FileManager.default.temporaryDirectory.appendingPathComponent("voiceboy-incomplete-\(UUID().uuidString)")
             try? FileManager.default.createDirectory(at: tmpBundle, withIntermediateDirectories: true)
             defer { try? FileManager.default.removeItem(at: tmpBundle) }
             try? Data("{}".utf8).write(to: tmpBundle.appendingPathComponent("config.json"))
-            assert(!AudioTranscriber.isModelInstalled(smallModel, at: tmpBundle.path), "incomplete bundle dir is rejected")
+            assert(!ModelCatalog.isModelInstalled(smallModel, at: tmpBundle.path), "incomplete bundle dir is rejected")
         }
         
         // Live inference check if local asr4all-s and jfk.wav are present
         let jfkPath = FileManager.default.currentDirectoryPath + "/deps/whisper.cpp/samples/jfk.wav"
-        let smallPath = AudioTranscriber.xdgModelsDirectory.appendingPathComponent("asr4all-s").path
-        if let smallModel = AudioTranscriber.knownModels.first(where: { $0.filename == "asr4all-s" }),
-           AudioTranscriber.isModelInstalled(smallModel, at: smallPath),
+        let smallPath = ModelLocator.xdgModelsDirectory.appendingPathComponent("asr4all-s").path
+        if let smallModel = ModelCatalog.knownModels.first(where: { $0.filename == "asr4all-s" }),
+           ModelCatalog.isModelInstalled(smallModel, at: smallPath),
            let wavData = try? Data(contentsOf: URL(fileURLWithPath: jfkPath)) {
-            assert(AudioTranscriber.isAsr4allBundle(at: smallPath), "local asr4all-s detected as asr4all bundle")
+            assert(ModelCatalog.isAsr4allBundle(at: smallPath), "local asr4all-s detected as asr4all bundle")
             
             // Locate "data" subchunk in 16kHz mono 16-bit PCM WAV
             var offset = 12
@@ -1115,7 +1115,7 @@ struct VoiceBoyTests {
             try FileManager.default.createDirectory(at: fakeKnownDir, withIntermediateDirectories: true)
             try Data("{}".utf8).write(to: fakeKnownDir.appendingPathComponent("metadata.json"))
             try Data("bad".utf8).write(to: fakeKnownDir.appendingPathComponent("asr4all.onnx.data"))
-            let check = AudioTranscriber.verifyKnownModelIntegrityIfMatched(at: fakeKnownDir.path)
+            let check = ModelIntegrity.verifyKnownModelIntegrityIfMatched(at: fakeKnownDir.path)
             assert(!check.isValid, "verifyKnownModelIntegrityIfMatched rejects tampered asr4all-s bundle")
         } catch {
             assert(false, "Failed setting up fake known model dir: \(error)")
@@ -1124,9 +1124,9 @@ struct VoiceBoyTests {
         
         // F-03: Incremental stateful ONNX stream equivalence on jfk.wav
         let jfkPath = FileManager.default.currentDirectoryPath + "/deps/whisper.cpp/samples/jfk.wav"
-        let smallPath = AudioTranscriber.xdgModelsDirectory.appendingPathComponent("asr4all-s").path
-        if let smallModel = AudioTranscriber.knownModels.first(where: { $0.filename == "asr4all-s" }),
-           AudioTranscriber.isModelInstalled(smallModel, at: smallPath),
+        let smallPath = ModelLocator.xdgModelsDirectory.appendingPathComponent("asr4all-s").path
+        if let smallModel = ModelCatalog.knownModels.first(where: { $0.filename == "asr4all-s" }),
+           ModelCatalog.isModelInstalled(smallModel, at: smallPath),
            let wavData = try? Data(contentsOf: URL(fileURLWithPath: jfkPath)) {
             var offset = 12
             var samples: [Float] = []
@@ -1253,9 +1253,9 @@ struct VoiceBoyTests {
         // F2: advancing the generation for stop must not abort, must reject stale queued steps,
         // and must keep the incremental stream so finish() only feeds the tail.
         let t = AudioTranscriber.shared
-        let smallPath = AudioTranscriber.xdgModelsDirectory.appendingPathComponent("asr4all-s").path
-        if let smallModel = AudioTranscriber.knownModels.first(where: { $0.filename == "asr4all-s" }),
-           AudioTranscriber.isModelInstalled(smallModel, at: smallPath),
+        let smallPath = ModelLocator.xdgModelsDirectory.appendingPathComponent("asr4all-s").path
+        if let smallModel = ModelCatalog.knownModels.first(where: { $0.filename == "asr4all-s" }),
+           ModelCatalog.isModelInstalled(smallModel, at: smallPath),
            let samples = loadJfkSamples() {
             let gen1 = t.abortAndAdvanceGeneration()
             _ = t.resetAbort(ifMatchingGeneration: gen1)
@@ -1298,16 +1298,16 @@ struct VoiceBoyTests {
         }
 
         // F3: integrity verification is memoized per file identity and invalidated by modification.
-        if let smallModel = AudioTranscriber.knownModels.first(where: { $0.filename == "asr4all-s" }),
-           AudioTranscriber.isModelInstalled(smallModel, at: smallPath) {
+        if let smallModel = ModelCatalog.knownModels.first(where: { $0.filename == "asr4all-s" }),
+           ModelCatalog.isModelInstalled(smallModel, at: smallPath) {
             let cloneRoot = FileManager.default.temporaryDirectory.appendingPathComponent("voiceboy-clone-\(UUID().uuidString)")
             let cloneDir = cloneRoot.appendingPathComponent("asr4all-s")
             do {
                 try FileManager.default.createDirectory(at: cloneRoot, withIntermediateDirectories: true)
                 try FileManager.default.copyItem(at: URL(fileURLWithPath: smallPath), to: cloneDir) // APFS clone
-                let first = AudioTranscriber.verifyKnownModelIntegrityIfMatched(at: cloneDir.path)
+                let first = ModelIntegrity.verifyKnownModelIntegrityIfMatched(at: cloneDir.path)
                 let s = Date()
-                let second = AudioTranscriber.verifyKnownModelIntegrityIfMatched(at: cloneDir.path)
+                let second = ModelIntegrity.verifyKnownModelIntegrityIfMatched(at: cloneDir.path)
                 let ms = Date().timeIntervalSince(s) * 1000
                 assert(first.isValid && second.isValid, "F3: clean bundle verifies")
                 assert(ms < 100, "F3: repeated verification is memoized (\(Int(ms)) ms)")
@@ -1316,7 +1316,7 @@ struct VoiceBoyTests {
                 var bytes = try Data(contentsOf: meta)
                 bytes[bytes.count - 2] ^= 0x01
                 try bytes.write(to: meta)
-                let third = AudioTranscriber.verifyKnownModelIntegrityIfMatched(at: cloneDir.path)
+                let third = ModelIntegrity.verifyKnownModelIntegrityIfMatched(at: cloneDir.path)
                 assert(!third.isValid, "F3: modification after a cached success is detected")
             } catch {
                 assert(false, "F3: failed to set up cloned bundle: \(error)")

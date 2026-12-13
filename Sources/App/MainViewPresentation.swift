@@ -121,7 +121,7 @@ enum MainViewPresentation {
     }
 
     /// Icon and hint describing the model kind (multilingual, diarization, plain English streaming).
-    static func modelKind(engine: AudioTranscriber.ModelEngine, filename: String, languageName: String) -> (icon: String, hint: String) {
+    static func modelKind(engine: ModelEngine, filename: String, languageName: String) -> (icon: String, hint: String) {
         if engine == .whisper {
             return ("globe", "Multilingual · \(languageName)")
         }

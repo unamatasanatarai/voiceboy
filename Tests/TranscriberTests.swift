@@ -124,53 +124,53 @@ extension VoiceBoyTests {
     // MARK: - Path and language helpers
 
     static func testTranscriberPurePathHelpers() {
-        assert(AudioTranscriber.isPathTraversal("../x"), "'..' is traversal")
-        assert(AudioTranscriber.isPathTraversal("a/b"), "Relative sub-path is traversal")
-        assert(!AudioTranscriber.isPathTraversal("/abs/model.bin"), "Absolute path is not traversal")
-        assert(!AudioTranscriber.isPathTraversal("asr4all-s"), "Plain name is not traversal")
+        assert(ModelLocator.isPathTraversal("../x"), "'..' is traversal")
+        assert(ModelLocator.isPathTraversal("a/b"), "Relative sub-path is traversal")
+        assert(!ModelLocator.isPathTraversal("/abs/model.bin"), "Absolute path is not traversal")
+        assert(!ModelLocator.isPathTraversal("asr4all-s"), "Plain name is not traversal")
 
-        assert(!AudioTranscriber.isLookupableName(""), "Empty name is not lookupable")
-        assert(!AudioTranscriber.isLookupableName("."), "'.' is not lookupable")
-        assert(!AudioTranscriber.isLookupableName(".."), "'..' is not lookupable")
-        assert(AudioTranscriber.isLookupableName("model.bin"), "Plain name is lookupable")
+        assert(!ModelLocator.isLookupableName(""), "Empty name is not lookupable")
+        assert(!ModelLocator.isLookupableName("."), "'.' is not lookupable")
+        assert(!ModelLocator.isLookupableName(".."), "'..' is not lookupable")
+        assert(ModelLocator.isLookupableName("model.bin"), "Plain name is lookupable")
 
-        assert(!AudioTranscriber.isNonEnglishLanguage(nil), "nil language is English")
-        assert(!AudioTranscriber.isNonEnglishLanguage(""), "Empty language is English")
-        assert(!AudioTranscriber.isNonEnglishLanguage("EN"), "EN is English")
-        assert(!AudioTranscriber.isNonEnglishLanguage("Auto"), "auto is English")
-        assert(AudioTranscriber.isNonEnglishLanguage("pl"), "pl is non-English")
+        assert(!ModelLocator.isNonEnglishLanguage(nil), "nil language is English")
+        assert(!ModelLocator.isNonEnglishLanguage(""), "Empty language is English")
+        assert(!ModelLocator.isNonEnglishLanguage("EN"), "EN is English")
+        assert(!ModelLocator.isNonEnglishLanguage("Auto"), "auto is English")
+        assert(ModelLocator.isNonEnglishLanguage("pl"), "pl is non-English")
 
-        assert(AudioTranscriber.fallbackModelOrder(language: "pl").first == "voice-input-multilingual-74.bin", "Non-English fallback starts multilingual")
-        assert(AudioTranscriber.fallbackModelOrder(language: nil).first == "asr4all-s", "English fallback starts ASR4ALL")
-        assert(AudioTranscriber.fallbackModelOrder(language: "en").count == 8, "English fallback lists 8 models")
+        assert(ModelLocator.fallbackModelOrder(language: "pl").first == "voice-input-multilingual-74.bin", "Non-English fallback starts multilingual")
+        assert(ModelLocator.fallbackModelOrder(language: nil).first == "asr4all-s", "English fallback starts ASR4ALL")
+        assert(ModelLocator.fallbackModelOrder(language: "en").count == 8, "English fallback lists 8 models")
 
         var calls: [String] = []
-        let found = AudioTranscriber.firstNonNil(["a", "b", "c"]) { item in
+        let found = ModelLocator.firstNonNil(["a", "b", "c"]) { item in
             calls.append(item)
             return item == "b" ? "B" : nil
         }
         assert(found == "B" && calls == ["a", "b"], "firstNonNil stops at the first hit")
-        assert(AudioTranscriber.firstNonNil([]) { $0 } == nil, "firstNonNil of nothing is nil")
-        assert(AudioTranscriber.firstNonNil(["x"]) { _ in nil } == nil, "firstNonNil without hits is nil")
+        assert(ModelLocator.firstNonNil([]) { $0 } == nil, "firstNonNil of nothing is nil")
+        assert(ModelLocator.firstNonNil(["x"]) { _ in nil } == nil, "firstNonNil without hits is nil")
 
-        assert(AudioTranscriber.isEnglishOnlyModel("asr4all-s"), "Known ASR4ALL model is English-only")
-        assert(!AudioTranscriber.isEnglishOnlyModel("voice-input-multilingual-74.bin"), "Known multilingual model is not English-only")
-        assert(AudioTranscriber.isEnglishOnlyModel("custom-english.bin"), "Unknown english-named model is English-only")
-        assert(AudioTranscriber.isEnglishOnlyModel("asr4all-custom"), "Unknown asr4all- model is English-only")
-        assert(!AudioTranscriber.isEnglishOnlyModel("custom.bin"), "Unknown plain model is not English-only")
+        assert(ModelCatalog.isEnglishOnlyModel("asr4all-s"), "Known ASR4ALL model is English-only")
+        assert(!ModelCatalog.isEnglishOnlyModel("voice-input-multilingual-74.bin"), "Known multilingual model is not English-only")
+        assert(ModelCatalog.isEnglishOnlyModel("custom-english.bin"), "Unknown english-named model is English-only")
+        assert(ModelCatalog.isEnglishOnlyModel("asr4all-custom"), "Unknown asr4all- model is English-only")
+        assert(!ModelCatalog.isEnglishOnlyModel("custom.bin"), "Unknown plain model is not English-only")
 
-        let shortWindow = AudioTranscriber.whisperWindow(sampleCount: 16000, useDynamicContext: true)
+        let shortWindow = TranscriberLogic.whisperWindow(sampleCount: 16000, useDynamicContext: true)
         assert(shortWindow.audioContext == 82 && shortWindow.singleSegment, "1 s dynamic window is 50+32 frames, single segment")
-        assert(AudioTranscriber.whisperWindow(sampleCount: 160, useDynamicContext: true).audioContext == 64, "Tiny clip window floors at 64")
-        let fixedWindow = AudioTranscriber.whisperWindow(sampleCount: 16000, useDynamicContext: false)
+        assert(TranscriberLogic.whisperWindow(sampleCount: 160, useDynamicContext: true).audioContext == 64, "Tiny clip window floors at 64")
+        let fixedWindow = TranscriberLogic.whisperWindow(sampleCount: 16000, useDynamicContext: false)
         assert(fixedWindow.audioContext == 0 && fixedWindow.singleSegment, "Fixed context uses full window")
-        let longWindow = AudioTranscriber.whisperWindow(sampleCount: 16000 * 31, useDynamicContext: true)
+        let longWindow = TranscriberLogic.whisperWindow(sampleCount: 16000 * 31, useDynamicContext: true)
         assert(longWindow.audioContext == 0 && !longWindow.singleSegment, "Long clip uses full multi-segment window")
 
-        assert(AudioTranscriber.resolveModelPath(named: "../../etc/passwd") == nil, "Traversal is rejected")
-        assert(AudioTranscriber.resolveExactModel(named: "/nonexistent-voiceboy-dir/.") == nil, "Unlookupable '.' component resolves to nil")
-        assert(AudioTranscriber.resolveExactModel(named: "voiceboy-no-such-model-\(UUID().uuidString)") == nil, "Unknown missing name has no exact match")
-        let anyModel = AudioTranscriber.resolveModelPath(named: "voiceboy-no-such-model-\(UUID().uuidString)", language: "pl")
+        assert(ModelLocator.resolveModelPath(named: "../../etc/passwd") == nil, "Traversal is rejected")
+        assert(ModelLocator.resolveExactModel(named: "/nonexistent-voiceboy-dir/.") == nil, "Unlookupable '.' component resolves to nil")
+        assert(ModelLocator.resolveExactModel(named: "voiceboy-no-such-model-\(UUID().uuidString)") == nil, "Unknown missing name has no exact match")
+        let anyModel = ModelLocator.resolveModelPath(named: "voiceboy-no-such-model-\(UUID().uuidString)", language: "pl")
         assert(anyModel == nil || FileManager.default.fileExists(atPath: anyModel!), "Fallback resolution returns nil or an existing model")
     }
 
@@ -184,50 +184,50 @@ extension VoiceBoyTests {
         let bundle = makeFakeBundle(root.appendingPathComponent("bundle", isDirectory: true))
         let missing = root.appendingPathComponent("missing.bin").path
 
-        assert(AudioTranscriber.isRegularFile(atPath: file.path), "Regular file detected")
-        assert(!AudioTranscriber.isRegularFile(atPath: plainDir.path), "Directory is not a regular file")
-        assert(!AudioTranscriber.isRegularFile(atPath: missing), "Missing path is not a regular file")
+        assert(ModelLocator.isRegularFile(atPath: file.path), "Regular file detected")
+        assert(!ModelLocator.isRegularFile(atPath: plainDir.path), "Directory is not a regular file")
+        assert(!ModelLocator.isRegularFile(atPath: missing), "Missing path is not a regular file")
 
-        assert(AudioTranscriber.isUsableModelPath(file.path), "Regular file is a usable model")
-        assert(AudioTranscriber.isUsableModelPath(bundle.path), "Bundle dir is a usable model")
-        assert(!AudioTranscriber.isUsableModelPath(plainDir.path), "Plain dir is not a usable model")
-        assert(!AudioTranscriber.isUsableModelPath(missing), "Missing path is not a usable model")
+        assert(ModelLocator.isUsableModelPath(file.path), "Regular file is a usable model")
+        assert(ModelLocator.isUsableModelPath(bundle.path), "Bundle dir is a usable model")
+        assert(!ModelLocator.isUsableModelPath(plainDir.path), "Plain dir is not a usable model")
+        assert(!ModelLocator.isUsableModelPath(missing), "Missing path is not a usable model")
 
-        guard let whisperModel = AudioTranscriber.knownModels.first(where: { $0.engine == .whisper }),
-              let asrModel = AudioTranscriber.knownModels.first(where: { $0.filename == "asr4all-s" }) else {
+        guard let whisperModel = ModelCatalog.knownModels.first(where: { $0.engine == .whisper }),
+              let asrModel = ModelCatalog.knownModels.first(where: { $0.filename == "asr4all-s" }) else {
             assert(false, "Known model catalogue has whisper and asr4all-s entries")
             return
         }
-        assert(AudioTranscriber.isModelInstalled(whisperModel, at: file.path), "Whisper model installed as a file")
-        assert(!AudioTranscriber.isModelInstalled(whisperModel, at: plainDir.path), "Whisper model not installed as a dir")
-        assert(!AudioTranscriber.isModelInstalled(asrModel, at: plainDir.path), "ASR4ALL model needs a bundle")
-        assert(!AudioTranscriber.isModelInstalled(asrModel, at: bundle.path), "ASR4ALL bundle missing files is incomplete")
+        assert(ModelCatalog.isModelInstalled(whisperModel, at: file.path), "Whisper model installed as a file")
+        assert(!ModelCatalog.isModelInstalled(whisperModel, at: plainDir.path), "Whisper model not installed as a dir")
+        assert(!ModelCatalog.isModelInstalled(asrModel, at: plainDir.path), "ASR4ALL model needs a bundle")
+        assert(!ModelCatalog.isModelInstalled(asrModel, at: bundle.path), "ASR4ALL bundle missing files is incomplete")
         let complete = makeFakeBundle(root.appendingPathComponent("complete", isDirectory: true),
                                       extraFiles: asrModel.bundleFiles.map { $0.relativePath })
-        assert(AudioTranscriber.isModelInstalled(asrModel, at: complete.path), "ASR4ALL bundle with every file is installed")
+        assert(ModelCatalog.isModelInstalled(asrModel, at: complete.path), "ASR4ALL bundle with every file is installed")
 
-        assert(AudioTranscriber.isCandidateInstalled(file.path, known: nil), "Unknown candidate file accepted")
-        assert(!AudioTranscriber.isCandidateInstalled(plainDir.path, known: nil), "Unknown candidate dir rejected")
-        assert(!AudioTranscriber.isCandidateInstalled(plainDir.path, known: asrModel), "Known candidate must be installed")
+        assert(ModelLocator.isCandidateInstalled(file.path, known: nil), "Unknown candidate file accepted")
+        assert(!ModelLocator.isCandidateInstalled(plainDir.path, known: nil), "Unknown candidate dir rejected")
+        assert(!ModelLocator.isCandidateInstalled(plainDir.path, known: asrModel), "Known candidate must be installed")
 
-        assert(AudioTranscriber.resolveExactModel(named: file.path) == file.path, "Absolute file path resolves to itself")
-        assert(AudioTranscriber.resolveModelPath(named: bundle.path) == bundle.path, "Absolute bundle path resolves to itself")
-        assert(AudioTranscriber.findModelOnDisk(named: file.path) == file.path, "Absolute unknown name is found via its own path")
-        assert(AudioTranscriber.modelSearchCandidates(for: "m.bin").count >= 5, "Search candidates cover several locations")
+        assert(ModelLocator.resolveExactModel(named: file.path) == file.path, "Absolute file path resolves to itself")
+        assert(ModelLocator.resolveModelPath(named: bundle.path) == bundle.path, "Absolute bundle path resolves to itself")
+        assert(ModelLocator.findModelOnDisk(named: file.path) == file.path, "Absolute unknown name is found via its own path")
+        assert(ModelLocator.modelSearchCandidates(for: "m.bin").count >= 5, "Search candidates cover several locations")
 
         // Step 3 directory scan.
         let scan = root.appendingPathComponent("scan", isDirectory: true)
         makeFile(scan.appendingPathComponent(".hidden.bin"))
         makeFile(scan.appendingPathComponent("a-notes.txt"))
         makeFile(scan.appendingPathComponent("b-model.bin"))
-        assert(AudioTranscriber.firstModelInDirectory(scan) == scan.appendingPathComponent("b-model.bin").path, "Directory scan finds first visible .bin")
+        assert(ModelLocator.firstModelInDirectory(scan) == scan.appendingPathComponent("b-model.bin").path, "Directory scan finds first visible .bin")
         let bundleScan = root.appendingPathComponent("bundlescan", isDirectory: true)
         _ = makeFakeBundle(bundleScan.appendingPathComponent("my-bundle", isDirectory: true))
-        assert(AudioTranscriber.firstModelInDirectory(bundleScan) == bundleScan.appendingPathComponent("my-bundle").path, "Directory scan finds bundle")
-        assert(AudioTranscriber.firstModelInDirectory(plainDir) == nil, "Empty directory has no model")
-        assert(AudioTranscriber.firstModelInDirectory(root.appendingPathComponent("nope")) == nil, "Missing directory has no model")
-        assert(AudioTranscriber.directoryModelCandidate(in: scan, file: "a-notes.txt") == nil, "Non-model file is not a candidate")
-        assert(AudioTranscriber.directoryModelCandidate(in: scan, file: "gone.bin") == nil, "Missing .bin is not a candidate")
+        assert(ModelLocator.firstModelInDirectory(bundleScan) == bundleScan.appendingPathComponent("my-bundle").path, "Directory scan finds bundle")
+        assert(ModelLocator.firstModelInDirectory(plainDir) == nil, "Empty directory has no model")
+        assert(ModelLocator.firstModelInDirectory(root.appendingPathComponent("nope")) == nil, "Missing directory has no model")
+        assert(ModelLocator.directoryModelCandidate(in: scan, file: "a-notes.txt") == nil, "Non-model file is not a candidate")
+        assert(ModelLocator.directoryModelCandidate(in: scan, file: "gone.bin") == nil, "Missing .bin is not a candidate")
     }
 
     // MARK: - Integrity and model validation
@@ -238,119 +238,119 @@ extension VoiceBoyTests {
         let fakeKnownWhisper = makeFile(root.appendingPathComponent("voice-input-multilingual-74.bin"), "tiny")
         let fakeKnownBundle = makeFakeBundle(root.appendingPathComponent("asr4all-s", isDirectory: true))
 
-        assert(AudioTranscriber.verifyKnownModelIntegrityIfMatched(at: unknown.path).isValid, "Unknown model name skips integrity check")
-        let whisperCheck = AudioTranscriber.verifyKnownModelIntegrityIfMatched(at: fakeKnownWhisper.path)
+        assert(ModelIntegrity.verifyKnownModelIntegrityIfMatched(at: unknown.path).isValid, "Unknown model name skips integrity check")
+        let whisperCheck = ModelIntegrity.verifyKnownModelIntegrityIfMatched(at: fakeKnownWhisper.path)
         assert(!whisperCheck.isValid && whisperCheck.error?.contains("size mismatch") == true, "Truncated known whisper model fails size check")
-        assert(!AudioTranscriber.verifyKnownModelIntegrityIfMatched(at: fakeKnownBundle.path).isValid, "Corrupt known bundle fails integrity")
+        assert(!ModelIntegrity.verifyKnownModelIntegrityIfMatched(at: fakeKnownBundle.path).isValid, "Corrupt known bundle fails integrity")
 
-        assert(isModelNotFound(transcriberCaught { try AudioTranscriber.validateWhisperModel(at: root.appendingPathComponent("none.bin").path) }), "Missing whisper model is modelNotFound")
-        assert(transcriberCaught { try AudioTranscriber.validateWhisperModel(at: unknown.path) } == nil, "Unknown whisper file passes validation")
-        assert(initFailureMessage(transcriberCaught { try AudioTranscriber.validateWhisperModel(at: fakeKnownWhisper.path) })?.contains("size mismatch") == true, "Corrupt known whisper model fails validation")
+        assert(isModelNotFound(transcriberCaught { try TranscriberLogic.validateWhisperModel(at: root.appendingPathComponent("none.bin").path) }), "Missing whisper model is modelNotFound")
+        assert(transcriberCaught { try TranscriberLogic.validateWhisperModel(at: unknown.path) } == nil, "Unknown whisper file passes validation")
+        assert(initFailureMessage(transcriberCaught { try TranscriberLogic.validateWhisperModel(at: fakeKnownWhisper.path) })?.contains("size mismatch") == true, "Corrupt known whisper model fails validation")
 
-        assert(isModelNotFound(transcriberCaught { try AudioTranscriber.validateAsr4allBundle(at: unknown.path) }), "File is not an ASR4ALL bundle")
+        assert(isModelNotFound(transcriberCaught { try TranscriberLogic.validateAsr4allBundle(at: unknown.path) }), "File is not an ASR4ALL bundle")
         let unknownBundle = makeFakeBundle(root.appendingPathComponent("other-bundle", isDirectory: true))
-        assert(transcriberCaught { try AudioTranscriber.validateAsr4allBundle(at: unknownBundle.path) } == nil, "Unknown bundle passes validation")
-        assert(initFailureMessage(transcriberCaught { try AudioTranscriber.validateAsr4allBundle(at: fakeKnownBundle.path) }) != nil, "Corrupt known bundle fails validation")
+        assert(transcriberCaught { try TranscriberLogic.validateAsr4allBundle(at: unknownBundle.path) } == nil, "Unknown bundle passes validation")
+        assert(initFailureMessage(transcriberCaught { try TranscriberLogic.validateAsr4allBundle(at: fakeKnownBundle.path) }) != nil, "Corrupt known bundle fails validation")
 
         // Memoized verification: a matching file passes, then hits the cache; a changed file is re-hashed and rejected.
         let memo = makeFile(root.appendingPathComponent("memo.bin"), "memoized contents")
-        if let sha = try? AudioTranscriber.computeSHA256(of: memo) {
+        if let sha = try? ModelIntegrity.computeSHA256(of: memo) {
             let size = Int64("memoized contents".utf8.count)
-            assert(AudioTranscriber._verifyFileIntegrityMemoized(at: memo, expectedSize: size, expectedSHA256: sha).isValid, "Matching file verifies")
-            assert(AudioTranscriber._verifyFileIntegrityMemoized(at: memo, expectedSize: size, expectedSHA256: sha).isValid, "Cached file verifies again")
+            assert(ModelIntegrity._verifyFileIntegrityMemoized(at: memo, expectedSize: size, expectedSHA256: sha).isValid, "Matching file verifies")
+            assert(ModelIntegrity._verifyFileIntegrityMemoized(at: memo, expectedSize: size, expectedSHA256: sha).isValid, "Cached file verifies again")
             makeFile(memo, "changed contents!")
-            assert(!AudioTranscriber._verifyFileIntegrityMemoized(at: memo, expectedSize: size, expectedSHA256: sha).isValid, "Changed file fails verification")
+            assert(!ModelIntegrity._verifyFileIntegrityMemoized(at: memo, expectedSize: size, expectedSHA256: sha).isValid, "Changed file fails verification")
         } else {
             assert(false, "SHA-256 of test file computed")
         }
-        assert(!AudioTranscriber._verifyFileIntegrityMemoized(at: root.appendingPathComponent("absent.bin"), expectedSize: 1, expectedSHA256: "00").isValid, "Missing file fails verification")
+        assert(!ModelIntegrity._verifyFileIntegrityMemoized(at: root.appendingPathComponent("absent.bin"), expectedSize: 1, expectedSHA256: "00").isValid, "Missing file fails verification")
 
-        assert(transcriberCaught { try AudioTranscriber.requireIntegrity((true, nil), fallback: "f") } == nil, "Valid integrity passes")
-        assert(initFailureMessage(transcriberCaught { try AudioTranscriber.requireIntegrity((false, "bad"), fallback: "f") }) == "bad", "Integrity error message is kept")
-        assert(initFailureMessage(transcriberCaught { try AudioTranscriber.requireIntegrity((false, nil), fallback: "f") }) == "f", "Missing integrity message uses fallback")
+        assert(transcriberCaught { try TranscriberLogic.requireIntegrity((true, nil), fallback: "f") } == nil, "Valid integrity passes")
+        assert(initFailureMessage(transcriberCaught { try TranscriberLogic.requireIntegrity((false, "bad"), fallback: "f") }) == "bad", "Integrity error message is kept")
+        assert(initFailureMessage(transcriberCaught { try TranscriberLogic.requireIntegrity((false, nil), fallback: "f") }) == "f", "Missing integrity message uses fallback")
     }
 
     // MARK: - Engine decision helpers
 
     static func testTranscriberDecisionHelpers() {
-        assert((try? AudioTranscriber._require(5, orThrow: TranscriberError.emptyAudio)) == 5, "require passes a value through")
-        assert(transcriberCaught { _ = try AudioTranscriber._require(Int?.none, orThrow: TranscriberError.emptyAudio) } != nil, "require throws for nil")
-        assert(transcriberCaught { try AudioTranscriber._throwIf(false, TranscriberError.emptyAudio) } == nil, "throwIf(false) passes")
-        assert(transcriberCaught { try AudioTranscriber._throwIf(true, TranscriberError.emptyAudio) } != nil, "throwIf(true) throws")
+        assert((try? TranscriberLogic._require(5, orThrow: TranscriberError.emptyAudio)) == 5, "require passes a value through")
+        assert(transcriberCaught { _ = try TranscriberLogic._require(Int?.none, orThrow: TranscriberError.emptyAudio) } != nil, "require throws for nil")
+        assert(transcriberCaught { try TranscriberLogic._throwIf(false, TranscriberError.emptyAudio) } == nil, "throwIf(false) passes")
+        assert(transcriberCaught { try TranscriberLogic._throwIf(true, TranscriberError.emptyAudio) } != nil, "throwIf(true) throws")
 
-        assert(AudioTranscriber.needsModelLoad(hasContext: false, currentPath: "/a", requestedPath: "/a"), "No context needs load")
-        assert(AudioTranscriber.needsModelLoad(hasContext: true, currentPath: "/a", requestedPath: "/b"), "Other model needs load")
-        assert(!AudioTranscriber.needsModelLoad(hasContext: true, currentPath: "/a", requestedPath: "/a"), "Same model is reused")
+        assert(TranscriberLogic.needsModelLoad(hasContext: false, currentPath: "/a", requestedPath: "/a"), "No context needs load")
+        assert(TranscriberLogic.needsModelLoad(hasContext: true, currentPath: "/a", requestedPath: "/b"), "Other model needs load")
+        assert(!TranscriberLogic.needsModelLoad(hasContext: true, currentPath: "/a", requestedPath: "/a"), "Same model is reused")
 
-        assert(AudioTranscriber.shouldRestartStream(restart: true, hasStream: true, activePath: "/a", requestedPath: "/a"), "Explicit restart")
-        assert(AudioTranscriber.shouldRestartStream(restart: false, hasStream: false, activePath: "/a", requestedPath: "/a"), "No stream restarts")
-        assert(AudioTranscriber.shouldRestartStream(restart: false, hasStream: true, activePath: "/b", requestedPath: "/a"), "Stream of another model restarts")
-        assert(!AudioTranscriber.shouldRestartStream(restart: false, hasStream: true, activePath: "/a", requestedPath: "/a"), "Matching stream is reused")
+        assert(TranscriberLogic.shouldRestartStream(restart: true, hasStream: true, activePath: "/a", requestedPath: "/a"), "Explicit restart")
+        assert(TranscriberLogic.shouldRestartStream(restart: false, hasStream: false, activePath: "/a", requestedPath: "/a"), "No stream restarts")
+        assert(TranscriberLogic.shouldRestartStream(restart: false, hasStream: true, activePath: "/b", requestedPath: "/a"), "Stream of another model restarts")
+        assert(!TranscriberLogic.shouldRestartStream(restart: false, hasStream: true, activePath: "/a", requestedPath: "/a"), "Matching stream is reused")
 
-        assert(AudioTranscriber.nativeErrorMessage([0, 0], fallback: "fb") == "fb", "Empty native error uses fallback")
+        assert(TranscriberLogic.nativeErrorMessage([0, 0], fallback: "fb") == "fb", "Empty native error uses fallback")
         let abc: [CChar] = [97, 98, 99, 0, 0]
-        assert(AudioTranscriber.nativeErrorMessage(abc, fallback: "fb") == "abc", "Native error message is read up to NUL")
+        assert(TranscriberLogic.nativeErrorMessage(abc, fallback: "fb") == "abc", "Native error message is read up to NUL")
 
         var detectCalls = 0
         let detect: () -> String? = { detectCalls += 1; return "/detected" }
-        assert((try? AudioTranscriber.selectModelPath(requested: "/r", loadedWhisper: "/w", loadedAsr4all: "/a", detect: detect)) == "/r", "Requested path wins")
-        assert((try? AudioTranscriber.selectModelPath(requested: nil, loadedWhisper: "/w", loadedAsr4all: "/a", detect: detect)) == "/w", "Loaded whisper path next")
-        assert((try? AudioTranscriber.selectModelPath(requested: nil, loadedWhisper: nil, loadedAsr4all: "/a", detect: detect)) == "/a", "Loaded ASR4ALL path next")
+        assert((try? TranscriberLogic.selectModelPath(requested: "/r", loadedWhisper: "/w", loadedAsr4all: "/a", detect: detect)) == "/r", "Requested path wins")
+        assert((try? TranscriberLogic.selectModelPath(requested: nil, loadedWhisper: "/w", loadedAsr4all: "/a", detect: detect)) == "/w", "Loaded whisper path next")
+        assert((try? TranscriberLogic.selectModelPath(requested: nil, loadedWhisper: nil, loadedAsr4all: "/a", detect: detect)) == "/a", "Loaded ASR4ALL path next")
         assert(detectCalls == 0, "Detection is skipped when a path is known")
-        assert((try? AudioTranscriber.selectModelPath(requested: nil, loadedWhisper: nil, loadedAsr4all: nil, detect: detect)) == "/detected", "Detection is the last resort")
-        assert(isModelNotFound(transcriberCaught { _ = try AudioTranscriber.selectModelPath(requested: nil, loadedWhisper: nil, loadedAsr4all: nil, detect: { nil }) }), "No model anywhere is modelNotFound")
+        assert((try? TranscriberLogic.selectModelPath(requested: nil, loadedWhisper: nil, loadedAsr4all: nil, detect: detect)) == "/detected", "Detection is the last resort")
+        assert(isModelNotFound(transcriberCaught { _ = try TranscriberLogic.selectModelPath(requested: nil, loadedWhisper: nil, loadedAsr4all: nil, detect: { nil }) }), "No model anywhere is modelNotFound")
 
-        assert(AudioTranscriber.asr4allTierName(sampleCount: 40000, useDynamicContext: true) == "stream_c16r4", "2.5 s dynamic clip uses c16r4")
-        assert(AudioTranscriber.asr4allTierName(sampleCount: 48000, useDynamicContext: true) == "stream_c32r8", "3 s dynamic clip uses c32r8")
-        assert(AudioTranscriber.asr4allTierName(sampleCount: 1000, useDynamicContext: false) == "stream_c256r32", "Fixed context uses c256r32")
+        assert(TranscriberLogic.asr4allTierName(sampleCount: 40000, useDynamicContext: true) == "stream_c16r4", "2.5 s dynamic clip uses c16r4")
+        assert(TranscriberLogic.asr4allTierName(sampleCount: 48000, useDynamicContext: true) == "stream_c32r8", "3 s dynamic clip uses c32r8")
+        assert(TranscriberLogic.asr4allTierName(sampleCount: 1000, useDynamicContext: false) == "stream_c256r32", "Fixed context uses c256r32")
 
-        assert(isCancelled(transcriberCaught { _ = try AudioTranscriber.interpretAsr4allResult(rc: 0, aborted: true, recognized: "x") }), "Abort maps to cancelled")
-        assert(isCancelled(transcriberCaught { _ = try AudioTranscriber.interpretAsr4allResult(rc: -2, aborted: false, recognized: nil) }), "rc -2 maps to cancelled")
-        if case .transcriptionFailed(let code)? = transcriberCaught({ _ = try AudioTranscriber.interpretAsr4allResult(rc: 3, aborted: false, recognized: nil) }) as? TranscriberError {
+        assert(isCancelled(transcriberCaught { _ = try TranscriberLogic.interpretAsr4allResult(rc: 0, aborted: true, recognized: "x") }), "Abort maps to cancelled")
+        assert(isCancelled(transcriberCaught { _ = try TranscriberLogic.interpretAsr4allResult(rc: -2, aborted: false, recognized: nil) }), "rc -2 maps to cancelled")
+        if case .transcriptionFailed(let code)? = transcriberCaught({ _ = try TranscriberLogic.interpretAsr4allResult(rc: 3, aborted: false, recognized: nil) }) as? TranscriberError {
             assert(code == 3, "Other rc maps to transcriptionFailed(rc)")
         } else {
             assert(false, "Other rc maps to transcriptionFailed(rc)")
         }
-        assert((try? AudioTranscriber.interpretAsr4allResult(rc: 0, aborted: false, recognized: nil)) == "", "No text decodes to empty")
-        assert((try? AudioTranscriber.interpretAsr4allResult(rc: 0, aborted: false, recognized: "  hi \u{FFFD}  there \n")) == "hi there", "Text is cleaned")
+        assert((try? TranscriberLogic.interpretAsr4allResult(rc: 0, aborted: false, recognized: nil)) == "", "No text decodes to empty")
+        assert((try? TranscriberLogic.interpretAsr4allResult(rc: 0, aborted: false, recognized: "  hi \u{FFFD}  there \n")) == "hi there", "Text is cleaned")
 
-        assert(AudioTranscriber.whisperFailed(aborted: true, status: 0), "Abort is a whisper failure")
-        assert(AudioTranscriber.whisperFailed(aborted: false, status: 1), "Non-zero status is a whisper failure")
-        assert(!AudioTranscriber.whisperFailed(aborted: false, status: 0), "Clean status is success")
-        assert(isCancelled(AudioTranscriber.whisperFailureError(aborted: true, status: 1)), "Aborted whisper failure is cancellation")
-        if case .transcriptionFailed(let code) = AudioTranscriber.whisperFailureError(aborted: false, status: 4) {
+        assert(TranscriberLogic.whisperFailed(aborted: true, status: 0), "Abort is a whisper failure")
+        assert(TranscriberLogic.whisperFailed(aborted: false, status: 1), "Non-zero status is a whisper failure")
+        assert(!TranscriberLogic.whisperFailed(aborted: false, status: 0), "Clean status is success")
+        assert(isCancelled(TranscriberLogic.whisperFailureError(aborted: true, status: 1)), "Aborted whisper failure is cancellation")
+        if case .transcriptionFailed(let code) = TranscriberLogic.whisperFailureError(aborted: false, status: 4) {
             assert(code == 4, "Whisper failure carries status")
         } else {
             assert(false, "Whisper failure carries status")
         }
 
-        assert(AudioTranscriber.whisperLanguageCode("") == "auto", "Empty language detects")
-        assert(AudioTranscriber.whisperLanguageCode("AUTO") == "auto", "AUTO detects")
-        assert(AudioTranscriber.whisperLanguageCode("pl") == "pl", "Explicit language passes through")
+        assert(TranscriberLogic.whisperLanguageCode("") == "auto", "Empty language detects")
+        assert(TranscriberLogic.whisperLanguageCode("AUTO") == "auto", "AUTO detects")
+        assert(TranscriberLogic.whisperLanguageCode("pl") == "pl", "Explicit language passes through")
 
-        let threads = AudioTranscriber.inferenceThreadCount
+        let threads = TranscriberLogic.inferenceThreadCount
         assert(threads >= 1 && threads <= 8, "Inference threads within 1...8")
     }
 
     // MARK: - Result helpers
 
     static func testTranscriberResultHelpers() {
-        assert(AudioTranscriber.segmentBytes(nil).isEmpty, "Null segment has no bytes")
-        let bytes = "zażółć".withCString { AudioTranscriber.segmentBytes($0) }
+        assert(TranscriberLogic.segmentBytes(nil).isEmpty, "Null segment has no bytes")
+        let bytes = "zażółć".withCString { TranscriberLogic.segmentBytes($0) }
         assert(String(decoding: bytes, as: UTF8.self) == "zażółć", "Segment bytes round-trip UTF-8")
 
-        assert(AudioTranscriber._cleanWhisperText(" [BLANK_AUDIO] ") == "", "Blank-audio annotation cleans to empty")
-        assert(AudioTranscriber._cleanWhisperText(" hello  [noise] world\u{FFFD} ") == "hello world", "Annotations, U+FFFD and extra spaces removed")
+        assert(TranscriberLogic._cleanWhisperText(" [BLANK_AUDIO] ") == "", "Blank-audio annotation cleans to empty")
+        assert(TranscriberLogic._cleanWhisperText(" hello  [noise] world\u{FFFD} ") == "hello world", "Annotations, U+FFFD and extra spaces removed")
 
-        assert(AudioTranscriber.realTimeFactor(elapsedMs: 500, durationSec: 2) == 0.25, "RTF is inference time over duration")
-        assert(AudioTranscriber.realTimeFactor(elapsedMs: 500, durationSec: 0) == 0, "RTF of zero-length clip is 0")
-        assert(AudioTranscriber._elapsedMs(since: DispatchTime.now()) >= 0, "Elapsed time is non-negative")
+        assert(TranscriberLogic.realTimeFactor(elapsedMs: 500, durationSec: 2) == 0.25, "RTF is inference time over duration")
+        assert(TranscriberLogic.realTimeFactor(elapsedMs: 500, durationSec: 0) == 0, "RTF of zero-length clip is 0")
+        assert(TranscriberLogic._elapsedMs(since: DispatchTime.now()) >= 0, "Elapsed time is non-negative")
 
-        let result = AudioTranscriber.makeResult(text: "", originalDurationSec: 2, trimmedDurationSec: 1,
+        let result = TranscriberLogic.makeResult(text: "", originalDurationSec: 2, trimmedDurationSec: 1,
                                                  elapsedMs: 100, audioContextSize: 3, modelPath: "/m/model.bin")
         assert(result.isSilence && result.modelName == "model.bin", "Empty result is silence with model file name")
         assert(result.realTimeFactor == 0.05 && result.processedDurationSec == 1 && result.audioContextSize == 3, "Result fields carried over")
-        let spoken = AudioTranscriber.makeResult(text: "hi", originalDurationSec: 1, trimmedDurationSec: 1,
+        let spoken = TranscriberLogic.makeResult(text: "hi", originalDurationSec: 1, trimmedDurationSec: 1,
                                                  elapsedMs: 10, audioContextSize: 0, modelPath: "/m")
         assert(!spoken.isSilence, "Non-empty result is not silence")
     }
@@ -388,8 +388,8 @@ extension VoiceBoyTests {
         } catch {
             assert(false, "Digital silence does not reach the engine: \(error)")
         }
-        assert(AudioTranscriber.isDigitalSilence([0, 0, -0.0]), "All-zero samples are digital silence")
-        assert(!AudioTranscriber.isDigitalSilence([0, 1e-7, 0]), "Any non-zero sample is signal")
+        assert(TranscriberLogic.isDigitalSilence([0, 0, -0.0]), "All-zero samples are digital silence")
+        assert(!TranscriberLogic.isDigitalSilence([0, 1e-7, 0]), "Any non-zero sample is signal")
         let autoError = transcriberCaught { _ = try t.transcribe(audioData: empty) }
         assert(autoError != nil, "Auto-detected model with empty audio still throws")
 

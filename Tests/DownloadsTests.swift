@@ -30,7 +30,7 @@ final class DownloadsTestHarness {
     var tasks: [FakeModelDownloadTask] = []
     private var nextTaskID = 7000
 
-    init(catalog: [AudioTranscriber.ModelInfo]) {
+    init(catalog: [ModelInfo]) {
         root = FileManager.default.temporaryDirectory.appendingPathComponent("voiceboy-downloads-\(UUID().uuidString)", isDirectory: true)
         try? FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         let box = DownloadsTestDirectoryBox(root.appendingPathComponent("models", isDirectory: true))
@@ -84,8 +84,8 @@ extension VoiceBoyTests {
         return (try? ModelDownloadManager.computeSHA256(of: url)) ?? ""
     }
 
-    static func downloadsSingleModel(filename: String, url: String, data: Data) -> AudioTranscriber.ModelInfo {
-        return AudioTranscriber.ModelInfo(
+    static func downloadsSingleModel(filename: String, url: String, data: Data) -> ModelInfo {
+        return ModelInfo(
             filename: filename,
             displayName: "Test",
             category: "English",
@@ -101,12 +101,12 @@ extension VoiceBoyTests {
     static let downloadsBundleMeta = Data("{\"meta\":true}".utf8)
     static let downloadsBundleWeights = Data(repeating: 7, count: 300)
 
-    static func downloadsBundleModel(filename: String = "asr4all-test", firstURL: String = "https://huggingface.co/futo-org/t/metadata.json", secondPath: String = "asr4all.onnx.data") -> AudioTranscriber.ModelInfo {
+    static func downloadsBundleModel(filename: String = "asr4all-test", firstURL: String = "https://huggingface.co/futo-org/t/metadata.json", secondPath: String = "asr4all.onnx.data") -> ModelInfo {
         let files = [
-            AudioTranscriber.BundleFile(relativePath: "metadata.json", downloadURL: firstURL, expectedSizeBytes: Int64(downloadsBundleMeta.count), sha256: downloadsSHA(downloadsBundleMeta)),
-            AudioTranscriber.BundleFile(relativePath: secondPath, downloadURL: "https://huggingface.co/futo-org/t/w.data", expectedSizeBytes: Int64(downloadsBundleWeights.count), sha256: downloadsSHA(downloadsBundleWeights)),
+            BundleFile(relativePath: "metadata.json", downloadURL: firstURL, expectedSizeBytes: Int64(downloadsBundleMeta.count), sha256: downloadsSHA(downloadsBundleMeta)),
+            BundleFile(relativePath: secondPath, downloadURL: "https://huggingface.co/futo-org/t/w.data", expectedSizeBytes: Int64(downloadsBundleWeights.count), sha256: downloadsSHA(downloadsBundleWeights)),
         ]
-        return AudioTranscriber.ModelInfo(
+        return ModelInfo(
             filename: filename,
             displayName: "Bundle",
             category: "English",
@@ -130,7 +130,7 @@ extension VoiceBoyTests {
     static func testDownloadsPureHelpers() {
         let single = downloadsSingleModel(filename: "s.bin", url: "https://huggingface.co/s.bin", data: Data([1]))
         let bundle = downloadsBundleModel()
-        let emptyBundle = AudioTranscriber.ModelInfo(filename: "e", displayName: "", category: "", parameterCount: "", bestFor: "", recommendation: "", downloadURL: "", expectedSizeBytes: 0, sha256: "", engine: .asr4all, bundleFiles: [])
+        let emptyBundle = ModelInfo(filename: "e", displayName: "", category: "", parameterCount: "", bestFor: "", recommendation: "", downloadURL: "", expectedSizeBytes: 0, sha256: "", engine: .asr4all, bundleFiles: [])
         assert(!ModelDownloadManager.usesBundleDownload(single), "Whisper model uses single-file download")
         assert(ModelDownloadManager.usesBundleDownload(bundle), "ASR4ALL model with files uses bundle download")
         assert(!ModelDownloadManager.usesBundleDownload(emptyBundle), "ASR4ALL model without bundle files falls back to single download")

@@ -206,7 +206,7 @@ public struct MinimalMainView: View {
     }
     
     private var selectedModelIsMultilingual: Bool {
-        AudioTranscriber.knownModels.first(where: { $0.filename == appState.selectedModel })?.engine == .whisper
+        ModelCatalog.knownModels.first(where: { $0.filename == appState.selectedModel })?.engine == .whisper
     }
     
     private var languageCell: some View {
@@ -319,7 +319,7 @@ public struct MinimalMainView: View {
     // MARK: - Compact Models Card (all 8 models visible without scrolling)
     
     private var modelsVerticalControl: some View {
-        let models = AudioTranscriber.knownModels
+        let models = ModelCatalog.knownModels
         return ScrollView(.vertical, showsIndicators: false) {
             VStack(spacing: 0) {
                 ForEach(0..<models.count, id: \.self) { index in
@@ -339,7 +339,7 @@ public struct MinimalMainView: View {
         .clipShape(RoundedRectangle(cornerRadius: 7))
     }
 
-    private func rowState(for model: AudioTranscriber.ModelInfo) -> ModelRowState {
+    private func rowState(for model: ModelInfo) -> ModelRowState {
         let isDownloaded = downloadManager.isModelDownloaded(model.filename)
         return ModelRowState(
             isDownloaded: isDownloaded,
@@ -353,7 +353,7 @@ public struct MinimalMainView: View {
         )
     }
 
-    private func modelDivider(isSelected: Bool, next nextModel: AudioTranscriber.ModelInfo) -> some View {
+    private func modelDivider(isSelected: Bool, next nextModel: ModelInfo) -> some View {
         let isNextSelected = rowState(for: nextModel).isSelected
         return Rectangle()
             .fill(MinimalMainView.dividerColor)
@@ -361,7 +361,7 @@ public struct MinimalMainView: View {
             .opacity(MainViewPresentation.dividerOpacity(isSelected: isSelected, isNextSelected: isNextSelected))
     }
 
-    private func modelRow(model: AudioTranscriber.ModelInfo, state: ModelRowState) -> some View {
+    private func modelRow(model: ModelInfo, state: ModelRowState) -> some View {
         let kind = MainViewPresentation.modelKind(
             engine: model.engine,
             filename: model.filename,
@@ -401,7 +401,7 @@ public struct MinimalMainView: View {
         .hoverPopup("\(kind.hint) · \(model.bestFor) (\(actionHint))", id: "model-\(model.filename)")
     }
 
-    private func handleModelTap(_ model: AudioTranscriber.ModelInfo, state: ModelRowState) {
+    private func handleModelTap(_ model: ModelInfo, state: ModelRowState) {
         MainViewPresentation.performModelTap(
             state,
             select: {
@@ -415,7 +415,7 @@ public struct MinimalMainView: View {
     }
 
     @ViewBuilder
-    private func modelTrailingIndicator(model: AudioTranscriber.ModelInfo, state: ModelRowState) -> some View {
+    private func modelTrailingIndicator(model: ModelInfo, state: ModelRowState) -> some View {
         if state.isDownloaded {
             downloadedIndicator(isSelected: state.isSelected)
         } else {
@@ -437,7 +437,7 @@ public struct MinimalMainView: View {
     }
 
     @ViewBuilder
-    private func notDownloadedIndicator(model: AudioTranscriber.ModelInfo, state: ModelRowState) -> some View {
+    private func notDownloadedIndicator(model: ModelInfo, state: ModelRowState) -> some View {
         if state.isDownloading {
             HStack(spacing: 6) {
                 ProgressView()
@@ -592,7 +592,7 @@ public struct MinimalMainView: View {
     }
     
     private var activeModelDisplayName: String {
-        AudioTranscriber.knownModels.first(where: { $0.filename == appState.selectedModel })?.displayName
+        ModelCatalog.knownModels.first(where: { $0.filename == appState.selectedModel })?.displayName
             ?? appState.selectedModel
     }
     

@@ -4,12 +4,12 @@ func runCLI(arguments: [String]) {
     if arguments.contains("--list-models") {
         print("Available FUTO Voice Input Models (from https://keyboard.futo.tech/voice-input-models):\n")
         var currentCategory = ""
-        for model in AudioTranscriber.knownModels {
+        for model in ModelCatalog.knownModels {
             if model.category != currentCategory {
                 currentCategory = model.category
                 print("[\(currentCategory) Models]")
             }
-            let isInstalled = AudioTranscriber.findModelOnDisk(named: model.filename) != nil
+            let isInstalled = ModelLocator.findModelOnDisk(named: model.filename) != nil
             let tag = isInstalled ? "✅ INSTALLED" : "⬇️ AVAILABLE"
             print("  • \(model.displayName) (\(model.filename)) [\(tag)]")
             print("    Specs:    \(model.parameterCount)")
@@ -90,7 +90,7 @@ func runCLI(arguments: [String]) {
         exit(1)
     }
     
-    guard let modelPath = AudioTranscriber.resolveModelPath(named: modelName) else {
+    guard let modelPath = ModelLocator.resolveModelPath(named: modelName) else {
         fputs("Error: Model '\(modelName)' not found in models/ directory.\n", stderr)
         exit(1)
     }

@@ -181,12 +181,12 @@ extension VoiceBoyTests {
 
         assert(AppState.initialModelName(stored: nil) == "asr4all-s", "AppState: no stored model uses asr4all-s")
         assert(AppState.initialModelName(stored: "no-such-model.bin") == "asr4all-s", "AppState: unknown stored model uses asr4all-s")
-        if let known = AudioTranscriber.knownModels.last?.filename {
+        if let known = ModelCatalog.knownModels.last?.filename {
             assert(AppState.initialModelName(stored: known) == known, "AppState: known stored model is restored")
         }
         // Unknown names fall back to any installed model; only rejected names (path traversal) resolve to nothing.
         assert(AppState.resolvedModelName("../no-such-model.bin") == "../no-such-model.bin", "AppState: unresolvable model keeps its name")
-        if let path = AudioTranscriber.resolveModelPath(named: "asr4all-s") {
+        if let path = ModelLocator.resolveModelPath(named: "asr4all-s") {
             assert(AppState.resolvedModelName("asr4all-s") == URL(fileURLWithPath: path).lastPathComponent, "AppState: resolvable model uses its on-disk name")
         }
     }

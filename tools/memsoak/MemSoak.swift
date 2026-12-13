@@ -125,11 +125,11 @@ struct MemSoak {
 
         var paths: [(name: String, path: String, stream: Bool)] = []
         for name in o.models {
-            guard let path = AudioTranscriber.resolveExactModel(named: name) else {
-                print("❌ model \(name) is not installed in \(AudioTranscriber.xdgModelsDirectory.path)")
+            guard let path = ModelLocator.resolveExactModel(named: name) else {
+                print("❌ model \(name) is not installed in \(ModelLocator.xdgModelsDirectory.path)")
                 exit(2)
             }
-            let isStream = AudioTranscriber.isAsr4allBundle(at: path)
+            let isStream = ModelCatalog.isAsr4allBundle(at: path)
             let stream = o.mode == "auto" ? isStream : o.mode == "stream"
             if stream && !isStream { print("❌ \(name) is not an ASR4ALL bundle; it cannot stream"); exit(2) }
             paths.append((name, path, stream))

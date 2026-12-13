@@ -20,7 +20,7 @@ public class ModelDownloadManager: NSObject, ObservableObject, URLSessionDownloa
     @Published public var lastError: String? = nil
 
     private struct BundleDownloadState {
-        let model: AudioTranscriber.ModelInfo
+        let model: ModelInfo
         let stagingDir: URL
         var nextFileIndex: Int
         let totalExpectedBytes: Int64
@@ -42,7 +42,7 @@ public class ModelDownloadManager: NSObject, ObservableObject, URLSessionDownloa
     /// Where models are installed (injectable so tests never touch the user's models directory).
     let modelsDirectoryProvider: () -> URL
     /// Catalog used to look up integrity metadata of single-file models.
-    var modelCatalog: [AudioTranscriber.ModelInfo] = AudioTranscriber.knownModels
+    var modelCatalog: [ModelInfo] = ModelCatalog.knownModels
     /// Creates (but does not start) a download task for a URL.
     lazy var taskFactory: (URL) -> ModelDownloadTaskHandle = { [unowned self] url in
         self.session.downloadTask(with: url)
@@ -53,10 +53,10 @@ public class ModelDownloadManager: NSObject, ObservableObject, URLSessionDownloa
     }
 
     public override convenience init() {
-        self.init(modelsDirectoryProvider: { AudioTranscriber.xdgModelsDirectory })
+        self.init(modelsDirectoryProvider: { ModelLocator.xdgModelsDirectory })
     }
 
-    init(modelsDirectoryProvider: @escaping () -> URL, modelCatalog: [AudioTranscriber.ModelInfo] = AudioTranscriber.knownModels) {
+    init(modelsDirectoryProvider: @escaping () -> URL, modelCatalog: [ModelInfo] = ModelCatalog.knownModels) {
         self.modelsDirectoryProvider = modelsDirectoryProvider
         self.modelCatalog = modelCatalog
         super.init()
@@ -78,9 +78,9 @@ public class ModelDownloadManager: NSObject, ObservableObject, URLSessionDownloa
         self.downloadedModels = Self.installedModelFilenames(in: modelsDirectory, models: modelCatalog)
     }
 
-    static func installedModelFilenames(in dir: URL, models: [AudioTranscriber.ModelInfo]) -> Set<String> {
+    static func installedModelFilenames(in dir: URL, models: [ModelInfo]) -> Set<String> {
         var found = Set<String>()
-        for model in models where AudioTranscriber.isModelInstalled(model, at: dir.appendingPathComponent(model.filename).path) {
+        for model in models where ModelCatalog.isModelInstalled(model, at: dir.appendingPathComponent(model.filename).path) {
             found.insert(model.filename)
         }
         return found
@@ -124,12 +124,12 @@ public class ModelDownloadManager: NSObject, ObservableObject, URLSessionDownloa
         return _matchesHTTPSHost(url, allowedHosts: allowedRedirectHosts)
     }
 
-    static func usesBundleDownload(_ model: AudioTranscriber.ModelInfo) -> Bool {
+    static func usesBundleDownload(_ model: ModelInfo) -> Bool {
         return model.engine == .asr4all && !model.bundleFiles.isEmpty
     }
 
     /// True when every bundle file URL parses and passes the HTTPS host allow-list.
-    static func allBundleURLsAllowed(_ model: AudioTranscriber.ModelInfo) -> Bool {
+    static func allBundleURLsAllowed(_ model: ModelInfo) -> Bool {
         for file in model.bundleFiles {
             guard let url = URL(string: file.downloadURL), isURLAllowedForDownload(url) else { return false }
         }
@@ -138,7 +138,7 @@ public class ModelDownloadManager: NSObject, ObservableObject, URLSessionDownloa
 
     // MARK: - Starting downloads
 
-    public func startDownload(model: AudioTranscriber.ModelInfo) {
+    public func startDownload(model: ModelInfo) {
         guard !activeDownloads.contains(model.filename) else { return }
 
         if Self.usesBundleDownload(model) {
@@ -171,7 +171,7 @@ public class ModelDownloadManager: NSObject, ObservableObject, URLSessionDownloa
         downloadProgress[filename] = 0.01
     }
 
-    private func startBundleDownload(model: AudioTranscriber.ModelInfo) {
+    private func startBundleDownload(model: ModelInfo) {
         guard Self.allBundleURLsAllowed(model) else {
             self.lastError = Self.untrustedURLMessage
             return
@@ -372,13 +372,13 @@ public class ModelDownloadManager: NSObject, ObservableObject, URLSessionDownloa
         return totalBytesExpectedToWrite > 0 ? Double(totalBytesWritten) / Double(totalBytesExpectedToWrite) : nil
     }
 
-    // MARK: - Integrity Verification (Shared via AudioTranscriber)
+    // MARK: - Integrity Verification (Shared via ModelIntegrity)
     public static func computeSHA256(of url: URL) throws -> String {
-        return try AudioTranscriber.computeSHA256(of: url)
+        return try ModelIntegrity.computeSHA256(of: url)
     }
 
     public static func verifyFileIntegrity(at url: URL, expectedSize: Int64, expectedSHA256: String) -> (isValid: Bool, error: String?) {
-        return AudioTranscriber.verifyFileIntegrity(at: url, expectedSize: expectedSize, expectedSHA256: expectedSHA256)
+        return ModelIntegrity.verifyFileIntegrity(at: url, expectedSize: expectedSize, expectedSHA256: expectedSHA256)
     }
 
     /// nil when the file passes size + SHA-256 verification, otherwise the error message to report.

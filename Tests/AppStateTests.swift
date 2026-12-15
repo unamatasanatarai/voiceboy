@@ -6,7 +6,7 @@ import AVFoundation
 // Everything here calls the extracted decision logic directly with prepared state, so coverage does
 // not depend on the microphone or on how many 0.7 s live-timer ticks happen to fire.
 
-/// Records what AppState.applyDockIconSetting asks of the application.
+/// Records what DockIcon.applyDockIconSetting asks of the application.
 private final class FakeDockIconHost: DockIconHost {
     var policy: NSApplication.ActivationPolicy
     var setPolicies: [NSApplication.ActivationPolicy] = []
@@ -109,51 +109,51 @@ extension VoiceBoyTests {
     // MARK: - Pure helpers
 
     static func testAppStatePureHelpers() {
-        assert(!AppState.hasEnoughNewAudio(7999), "AppState: < 0.5 s of new audio does not start a live cycle")
-        assert(AppState.hasEnoughNewAudio(8000), "AppState: 0.5 s of new audio starts a live cycle")
-        assert(!AppState.hasEnoughNewAudio(-5), "AppState: negative new-audio count does not start a live cycle")
+        assert(!DictationRules.hasEnoughNewAudio(7999), "AppState: < 0.5 s of new audio does not start a live cycle")
+        assert(DictationRules.hasEnoughNewAudio(8000), "AppState: 0.5 s of new audio starts a live cycle")
+        assert(!DictationRules.hasEnoughNewAudio(-5), "AppState: negative new-audio count does not start a live cycle")
 
-        assert(AppState.joinTranscript(prefix: "", active: "b") == "b", "AppState: join without prefix is the active text")
-        assert(AppState.joinTranscript(prefix: "a", active: "") == "a", "AppState: join with empty active text is the prefix")
-        assert(AppState.joinTranscript(prefix: "a", active: "b") == "a b", "AppState: join separates prefix and active text by a space")
-        assert(AppState.joinTranscript(prefix: "", active: "") == "", "AppState: join of two empty texts is empty")
+        assert(DictationRules.joinTranscript(prefix: "", active: "b") == "b", "AppState: join without prefix is the active text")
+        assert(DictationRules.joinTranscript(prefix: "a", active: "") == "a", "AppState: join with empty active text is the prefix")
+        assert(DictationRules.joinTranscript(prefix: "a", active: "b") == "a b", "AppState: join separates prefix and active text by a space")
+        assert(DictationRules.joinTranscript(prefix: "", active: "") == "", "AppState: join of two empty texts is empty")
 
-        assert(!AppState.isPasteableTranscript(""), "AppState: empty transcript is not pasted")
-        assert(!AppState.isPasteableTranscript("[Silence / No speech detected]"), "AppState: silence marker is not pasted")
-        assert(AppState.isPasteableTranscript("hello"), "AppState: real transcript is pasted")
+        assert(!DictationRules.isPasteableTranscript(""), "AppState: empty transcript is not pasted")
+        assert(!DictationRules.isPasteableTranscript("[Silence / No speech detected]"), "AppState: silence marker is not pasted")
+        assert(DictationRules.isPasteableTranscript("hello"), "AppState: real transcript is pasted")
 
-        let empty = AppState.trimmedAudio([])
+        let empty = DictationRules.trimmedAudio([])
         assert(empty.samples.isEmpty && empty.originalDurationSec == 0 && empty.trimmedDurationSec == 0, "AppState: trimmedAudio of no samples falls back to the raw (empty) slice")
         let tone: [Float] = (0..<16000).map { Float(sin(Double($0) * 0.05) * 0.5) }
-        let toneAudio = AppState.trimmedAudio(tone)
+        let toneAudio = DictationRules.trimmedAudio(tone)
         assert(!toneAudio.samples.isEmpty && toneAudio.originalDurationSec == 1.0 && toneAudio.sampleRate == 16000, "AppState: trimmedAudio keeps speech and reports the original duration")
 
         let samples: [Float] = [1, 2, 3, 4]
-        assert(AppState.sampleTail(samples, from: 0) == samples, "AppState: sampleTail from 0 is everything")
-        assert(AppState.sampleTail(samples, from: 2) == [3, 4], "AppState: sampleTail from the middle")
-        assert(AppState.sampleTail(samples, from: 4).isEmpty, "AppState: sampleTail at the end is empty")
-        assert(AppState.sampleTail(samples, from: 9).isEmpty, "AppState: sampleTail past the end is empty")
+        assert(DictationRules.sampleTail(samples, from: 0) == samples, "AppState: sampleTail from 0 is everything")
+        assert(DictationRules.sampleTail(samples, from: 2) == [3, 4], "AppState: sampleTail from the middle")
+        assert(DictationRules.sampleTail(samples, from: 4).isEmpty, "AppState: sampleTail at the end is empty")
+        assert(DictationRules.sampleTail(samples, from: 9).isEmpty, "AppState: sampleTail past the end is empty")
 
-        let whole = AppState.finalTranscriptionWindow(samples: samples, committedOffset: 0, committedPrefix: "x")
+        let whole = DictationRules.finalTranscriptionWindow(samples: samples, committedOffset: 0, committedPrefix: "x")
         assert(whole.samples == samples && whole.prefix == "", "AppState: final window without committed offset is the whole recording")
-        let noPrefix = AppState.finalTranscriptionWindow(samples: samples, committedOffset: 2, committedPrefix: "")
+        let noPrefix = DictationRules.finalTranscriptionWindow(samples: samples, committedOffset: 2, committedPrefix: "")
         assert(noPrefix.samples == samples && noPrefix.prefix == "", "AppState: final window without committed text is the whole recording")
-        let pastEnd = AppState.finalTranscriptionWindow(samples: samples, committedOffset: 4, committedPrefix: "x")
+        let pastEnd = DictationRules.finalTranscriptionWindow(samples: samples, committedOffset: 4, committedPrefix: "x")
         assert(pastEnd.samples == samples && pastEnd.prefix == "", "AppState: committed offset at the end falls back to the whole recording")
-        let tail = AppState.finalTranscriptionWindow(samples: samples, committedOffset: 1, committedPrefix: "hello")
+        let tail = DictationRules.finalTranscriptionWindow(samples: samples, committedOffset: 1, committedPrefix: "hello")
         assert(tail.samples == [2, 3, 4] && tail.prefix == "hello", "AppState: final window is the uncommitted tail plus the committed prefix")
 
-        assert(AppState.transcribePrefix([0, 0], with: { _ in throw AppStateTestError() }) == nil, "AppState: failed prefix transcription commits nothing")
-        assert(AppState.transcribePrefix([0, 0], with: { _ in fakeResult("  \n") }) == nil, "AppState: blank prefix transcription commits nothing")
+        assert(DictationRules.transcribePrefix([0, 0], with: { _ in throw AppStateTestError() }) == nil, "AppState: failed prefix transcription commits nothing")
+        assert(DictationRules.transcribePrefix([0, 0], with: { _ in fakeResult("  \n") }) == nil, "AppState: blank prefix transcription commits nothing")
         var seenDuration = -1.0
-        let prefix = AppState.transcribePrefix([Float](repeating: 0, count: 8000), with: { audio in
+        let prefix = DictationRules.transcribePrefix([Float](repeating: 0, count: 8000), with: { audio in
             seenDuration = audio.trimmedDurationSec
             return fakeResult("  hello world ")
         })
         assert(prefix == "hello world" && seenDuration == 0.5, "AppState: prefix transcription is trimmed and transcribes the untrimmed slice")
 
-        assert(AppState.finalPassErrorMessage(TranscriberError.transcriptionCancelled) == "Transcription cancelled", "AppState: cancelled final pass message")
-        assert(AppState.finalPassErrorMessage(AppStateTestError()).hasPrefix("Transcription failed: "), "AppState: failed final pass message")
+        assert(DictationRules.finalPassErrorMessage(TranscriberError.transcriptionCancelled) == "Transcription cancelled", "AppState: cancelled final pass message")
+        assert(DictationRules.finalPassErrorMessage(AppStateTestError()).hasPrefix("Transcription failed: "), "AppState: failed final pass message")
     }
 
     // MARK: - Settings restore
@@ -161,57 +161,75 @@ extension VoiceBoyTests {
     static func testAppStateSettingsRestoreHelpers() {
         let suiteName = "VoiceBoyTests-AppState-\(UUID().uuidString)"
         if let defaults = UserDefaults(suiteName: suiteName) {
-            assert(AppState.storedBool("k", default: true, in: defaults), "AppState: missing bool setting uses its default (true)")
-            assert(!AppState.storedBool("k", default: false, in: defaults), "AppState: missing bool setting uses its default (false)")
+            assert(StoredSettings.storedBool("k", default: true, in: defaults), "AppState: missing bool setting uses its default (true)")
+            assert(!StoredSettings.storedBool("k", default: false, in: defaults), "AppState: missing bool setting uses its default (false)")
             defaults.set(false, forKey: "k")
-            assert(!AppState.storedBool("k", default: true, in: defaults), "AppState: stored false overrides a true default")
+            assert(!StoredSettings.storedBool("k", default: true, in: defaults), "AppState: stored false overrides a true default")
             defaults.set(true, forKey: "k")
-            assert(AppState.storedBool("k", default: false, in: defaults), "AppState: stored true overrides a false default")
+            assert(StoredSettings.storedBool("k", default: false, in: defaults), "AppState: stored true overrides a false default")
             defaults.removePersistentDomain(forName: suiteName)
         } else {
             assert(false, "AppState: could not create a private UserDefaults suite")
         }
 
-        assert(AppState.initialLanguage(stored: nil) == "en", "AppState: no stored language falls back to English")
-        assert(AppState.initialLanguage(stored: "pl") == "pl", "AppState: supported stored language is restored")
-        assert(AppState.initialLanguage(stored: "xx") == "en", "AppState: unsupported stored language falls back to English")
+        assert(StoredSettings.initialLanguage(stored: nil) == "en", "AppState: no stored language falls back to English")
+        assert(StoredSettings.initialLanguage(stored: "pl") == "pl", "AppState: supported stored language is restored")
+        assert(StoredSettings.initialLanguage(stored: "xx") == "en", "AppState: unsupported stored language falls back to English")
 
-        let defaultDir = AppState.defaultRecordingsDirectory()
-        assert(defaultDir.lastPathComponent == "VaultBoy-Recordings", "AppState: default recordings directory name")
+        let defaultDir = StoredSettings.defaultRecordingsDirectory()
+        assert(defaultDir.deletingLastPathComponent().lastPathComponent == "Music", "AppState: default recordings directory is in Music")
+        testDefaultRecordingsDirectoryName()
         let fallback = URL(fileURLWithPath: "/tmp/fallback")
-        assert(AppState.initialRecordingsDirectory(saved: nil, fallback: fallback) == fallback, "AppState: no saved recordings directory uses the default")
-        assert(AppState.initialRecordingsDirectory(saved: "/tmp/saved", fallback: fallback).path == "/tmp/saved", "AppState: saved recordings directory is restored")
+        assert(StoredSettings.initialRecordingsDirectory(saved: nil, fallback: fallback) == fallback, "AppState: no saved recordings directory uses the default")
+        assert(StoredSettings.initialRecordingsDirectory(saved: "/tmp/saved", fallback: fallback).path == "/tmp/saved", "AppState: saved recordings directory is restored")
 
-        assert(AppState.initialModelName(stored: nil) == "asr4all-s", "AppState: no stored model uses asr4all-s")
-        assert(AppState.initialModelName(stored: "no-such-model.bin") == "asr4all-s", "AppState: unknown stored model uses asr4all-s")
+        assert(StoredSettings.initialModelName(stored: nil) == "asr4all-s", "AppState: no stored model uses asr4all-s")
+        assert(StoredSettings.initialModelName(stored: "no-such-model.bin") == "asr4all-s", "AppState: unknown stored model uses asr4all-s")
         if let known = ModelCatalog.knownModels.last?.filename {
-            assert(AppState.initialModelName(stored: known) == known, "AppState: known stored model is restored")
+            assert(StoredSettings.initialModelName(stored: known) == known, "AppState: known stored model is restored")
         }
         // Unknown names fall back to any installed model; only rejected names (path traversal) resolve to nothing.
-        assert(AppState.resolvedModelName("../no-such-model.bin") == "../no-such-model.bin", "AppState: unresolvable model keeps its name")
+        assert(StoredSettings.resolvedModelName("../no-such-model.bin") == "../no-such-model.bin", "AppState: unresolvable model keeps its name")
         if let path = ModelLocator.resolveModelPath(named: "asr4all-s") {
-            assert(AppState.resolvedModelName("asr4all-s") == URL(fileURLWithPath: path).lastPathComponent, "AppState: resolvable model uses its on-disk name")
+            assert(StoredSettings.resolvedModelName("asr4all-s") == URL(fileURLWithPath: path).lastPathComponent, "AppState: resolvable model uses its on-disk name")
         }
+    }
+
+    /// The folder is VoiceBoy-Recordings; the misspelled VaultBoy-Recordings of v1.1.2 is kept only while it is the one that exists.
+    static func testDefaultRecordingsDirectoryName() {
+        let fm = FileManager.default
+        let music = fm.temporaryDirectory.appendingPathComponent("VoiceBoyTests-Music-\(UUID().uuidString)")
+        defer { try? fm.removeItem(at: music) }
+        let current = music.appendingPathComponent("VoiceBoy-Recordings")
+        let legacy = music.appendingPathComponent("VaultBoy-Recordings")
+
+        assert(StoredSettings.defaultRecordingsDirectory(in: music).path == current.path, "AppState: no recordings folder yet uses VoiceBoy-Recordings")
+        try? fm.createDirectory(at: legacy, withIntermediateDirectories: true)
+        assert(StoredSettings.defaultRecordingsDirectory(in: music).path == legacy.path, "AppState: an existing VaultBoy-Recordings folder keeps being used")
+        try? fm.createDirectory(at: current, withIntermediateDirectories: true)
+        assert(StoredSettings.defaultRecordingsDirectory(in: music).path == current.path, "AppState: VoiceBoy-Recordings wins once it exists")
+        try? fm.removeItem(at: legacy)
+        assert(StoredSettings.defaultRecordingsDirectory(in: music).path == current.path, "AppState: only VoiceBoy-Recordings uses it")
     }
 
     // MARK: - Dock icon
 
     static func testAppStateDockIconSetting() {
-        assert(AppState.activationPolicy(showDockIcon: true) == .regular, "AppState: shown Dock icon means a regular app")
-        assert(AppState.activationPolicy(showDockIcon: false) == .accessory, "AppState: hidden Dock icon means an accessory app")
-        _ = AppState.loadAppIcon()
+        assert(DockIcon.activationPolicy(showDockIcon: true) == .regular, "AppState: shown Dock icon means a regular app")
+        assert(DockIcon.activationPolicy(showDockIcon: false) == .accessory, "AppState: hidden Dock icon means an accessory app")
+        _ = DockIcon.loadAppIcon()
         assert(true, "AppState: loadAppIcon falls back through its icon sources without crashing")
 
         let unchanged = FakeDockIconHost(policy: .regular)
-        AppState.applyDockIconSetting(true, to: unchanged)
+        DockIcon.applyDockIconSetting(true, to: unchanged)
         assert(unchanged.setPolicies.isEmpty && unchanged.activated == 0 && unchanged.iconApplied == 0, "AppState: Dock setting matching the current policy does nothing")
 
         let show = FakeDockIconHost(policy: .accessory)
-        AppState.applyDockIconSetting(true, to: show)
+        DockIcon.applyDockIconSetting(true, to: show)
         assert(show.setPolicies == [.regular] && show.iconApplied == 1 && show.activated == 1, "AppState: showing the Dock icon switches to regular, sets the icon and activates")
 
         let hide = FakeDockIconHost(policy: .regular)
-        AppState.applyDockIconSetting(false, to: hide)
+        DockIcon.applyDockIconSetting(false, to: hide)
         assert(hide.setPolicies == [.accessory] && hide.iconApplied == 0 && hide.activated == 1, "AppState: hiding the Dock icon switches to accessory without touching the icon")
     }
 
@@ -395,7 +413,7 @@ extension VoiceBoyTests {
         let appState = AppState.shared
         resetSession(appState)
         let id = fakeLiveSession(appState)
-        let words: AppState.SliceTranscriber = { _ in fakeResult(" first part ") }
+        let words: SliceTranscriber = { _ in fakeResult(" first part ") }
 
         let short = [Float](repeating: 0.2, count: 16000 * 5)
         assert(appState.commitStablePrefixIfNeeded(samples: short, activeStart: 0, sessionID: id, transcribe: words) == 0, "AppState: windows under 6 s commit no prefix")

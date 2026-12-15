@@ -1263,16 +1263,16 @@ struct VoiceBoyTests {
         print("\n[Hostile Review] Testing F1–F5 fixes...")
 
         // F1: an ASR4ALL live preview never covers the engine's unprocessed tail, so stop must always run finish().
-        assert(!AppState.shouldPasteLivePreviewOnStop(enableFinalizing: false, usingIncrementalAsr4allStream: true,
+        assert(!DictationRules.shouldPasteLivePreviewOnStop(enableFinalizing: false, usingIncrementalAsr4allStream: true,
                                                       totalSamples: 16000, lastTranscribedSampleCount: 16000, liveText: "hello"),
                "F1: ASR4ALL stream session never pastes the un-flushed live preview")
-        assert(AppState.shouldPasteLivePreviewOnStop(enableFinalizing: false, usingIncrementalAsr4allStream: false,
+        assert(DictationRules.shouldPasteLivePreviewOnStop(enableFinalizing: false, usingIncrementalAsr4allStream: false,
                                                      totalSamples: 16000, lastTranscribedSampleCount: 16000, liveText: "hello"),
                "F1: Whisper session still pastes live text when it covers all audio")
-        assert(!AppState.shouldPasteLivePreviewOnStop(enableFinalizing: true, usingIncrementalAsr4allStream: false,
+        assert(!DictationRules.shouldPasteLivePreviewOnStop(enableFinalizing: true, usingIncrementalAsr4allStream: false,
                                                       totalSamples: 16000, lastTranscribedSampleCount: 16000, liveText: "hello"),
                "F1: Finalizing ON never takes the live-paste shortcut")
-        assert(!AppState.shouldPasteLivePreviewOnStop(enableFinalizing: false, usingIncrementalAsr4allStream: false,
+        assert(!DictationRules.shouldPasteLivePreviewOnStop(enableFinalizing: false, usingIncrementalAsr4allStream: false,
                                                       totalSamples: 32000, lastTranscribedSampleCount: 16000, liveText: "hello"),
                "F1: Live text that misses trailing audio is not pasted")
 
@@ -1351,9 +1351,9 @@ struct VoiceBoyTests {
         }
 
         // F4: only non-cancellation errors latch the live stream off for the session.
-        assert(!AppState.isFatalLiveStreamError(TranscriberError.transcriptionCancelled), "F4: cancellation is not fatal")
-        assert(AppState.isFatalLiveStreamError(TranscriberError.contextInitializationFailed("integrity")), "F4: integrity/load failure is fatal")
-        assert(AppState.isFatalLiveStreamError(TranscriberError.modelNotFound("/x")), "F4: missing model is fatal")
+        assert(!DictationRules.isFatalLiveStreamError(TranscriberError.transcriptionCancelled), "F4: cancellation is not fatal")
+        assert(DictationRules.isFatalLiveStreamError(TranscriberError.contextInitializationFailed("integrity")), "F4: integrity/load failure is fatal")
+        assert(DictationRules.isFatalLiveStreamError(TranscriberError.modelNotFound("/x")), "F4: missing model is fatal")
 
         // F5: when paste is blocked by secure input, the text is not lost if the user allows clipboard copies.
         let pb = TextPaster.pasteboard

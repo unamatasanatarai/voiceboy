@@ -47,7 +47,7 @@ Press `⌥[` anywhere across macOS to begin recording. An intuitive floating HUD
 Upon completing dictation, VoiceBoy uses macOS Accessibility APIs to automatically paste your transcribed text directly into whichever text input is active. If you disable the "Copy to clipboard" setting, VoiceBoy captures a snapshot of your existing clipboard, pastes your speech, and restores your previous clipboard contents with full fidelity.
 
 ### Optimized FUTO Voice Input Models
-VoiceBoy integrates specialized speech models from FUTO, ranging from lightweight 39M-parameter streaming models to high-accuracy 244M-parameter models. The built-in model manager enables 1-click downloads directly to your local XDG data directory (`~/.local/share/voiceboy/models`).
+VoiceBoy uses speech models from FUTO: English ASR4ALL streaming models (28M to 104M parameters, run with ONNX) and multilingual Whisper models (74M and 244M parameters, run with whisper.cpp). The built-in model manager downloads a model with one click to your local XDG data directory (`~/.local/share/voiceboy/models`); right-click a downloaded model to move it to the Trash.
 
 ### Adaptive Silence Trimming & Dynamic Context
 Every audio stream passes through an adaptive threshold silence stripper and a dynamic context encoder. By processing only voiced segments and sizing the attention window to the input length, VoiceBoy avoids unnecessary compute and eliminates common Whisper blank-audio artifacts.
@@ -77,11 +77,12 @@ VoiceBoy includes built-in support for FUTO Voice Input models, selectable and d
 
 | Model | Parameters | Size | Target Use Case |
 | :--- | :--- | :--- | :--- |
-| **English-39** (`futo-english-39.bin`) | 39M params | ~43 MB | Ultra-low latency; optimized for real-time streaming and fast typing. |
-| **English-74** (`voice-input-english-74.bin`) | 74M params | ~82 MB | Balanced default; enhanced vocabulary for daily dictation. |
-| **English-244** (`voice-input-english-244.bin`) | 244M params | ~264 MB | Maximum accuracy; handles technical jargon, accents, and noisy environments. |
-| **Multilingual-74** (`voice-input-multilingual-74.bin`) | 74M params | ~82 MB | Fast multi-language transcription (Polish, German, Spanish, French, Japanese, etc.). |
-| **Multilingual-244** (`voice-input-multilingual-244.bin`) | 244M params | ~264 MB | High-precision transcription across diverse international languages. |
+| **ASR4ALL Small** (`asr4all-s`) | 28M params | ~106 MB | Default. Streaming English dictation, fastest on CPU. |
+| **ASR4ALL Medium** (`asr4all-m`) | 56M params | ~208 MB | Balanced streaming speed and accuracy. |
+| **ASR4ALL Large** (`asr4all-l`) | 97M params | ~361 MB | Most accurate English streaming model. |
+| **ASR4ALL Small+ / Medium+ / Large+** (`asr4all-s-plus`, `-m-plus`, `-l-plus`) | 33M / 61M / 104M params | ~125 / 229 / 386 MB | The same three sizes with extra speaker heads. |
+| **Multilingual-74** (`voice-input-multilingual-74.bin`) | 74M params | ~82 MB | whisper.cpp; fast transcription in the language you pick (English or Polish). |
+| **Multilingual-244** (`voice-input-multilingual-244.bin`) | 244M params | ~264 MB | whisper.cpp; most accurate multilingual model, slower. |
 
 ---
 
@@ -159,7 +160,7 @@ VoiceBoy persists your preferences via `UserDefaults`:
 * **Post-Processing Pass:** Toggle between instant live-transcript pasting and an optional high-accuracy finalization pass.
 * **Clipboard Retention:** Toggle whether transcribed text remains on your macOS clipboard after pasting.
 * **Dock Icon Visibility:** Toggle between showing a standard Dock icon or running exclusively in the macOS menu bar.
-* **Recordings Archive:** Audio recordings can automatically save to your preferred directory (`~/Music/VaultBoy-Recordings` by default). Click the path in the footer to change or open the folder in Finder.
+* **Recordings Archive:** Off by default, so no audio is kept. When you turn it on, each recording is saved as a WAV file in `~/Music/VoiceBoy-Recordings` (or a folder you choose with the folder button in the footer).
 * **Accidental Quit Protection:** VoiceBoy intercepts `⌘Q` and requires a double-tap within 2 seconds to prevent accidental app termination during work.
 
 ---

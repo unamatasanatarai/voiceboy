@@ -91,8 +91,8 @@ extension VoiceBoyTests {
         func state(_ downloaded: Bool, _ downloading: Bool, _ selected: Bool) -> ModelRowState {
             ModelRowState(isDownloaded: downloaded, isDownloading: downloading, isSelected: selected, progress: 0.5)
         }
-        assert(P.modelActionHint(state(true, false, true)) == "Active model", "action hint for the active model")
-        assert(P.modelActionHint(state(true, false, false)) == "Click to select", "action hint for a downloaded model")
+        assert(P.modelActionHint(state(true, false, true)) == "Active model · right-click to delete", "action hint for the active model")
+        assert(P.modelActionHint(state(true, false, false)) == "Click to select · right-click to delete", "action hint for a downloaded model")
         assert(P.modelActionHint(state(false, true, false)) == "Downloading…", "action hint while downloading")
         assert(P.modelActionHint(state(false, false, false)) == "Click to download", "action hint for a missing model")
 

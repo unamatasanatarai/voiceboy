@@ -132,8 +132,8 @@ enum MainViewPresentation {
     }
 
     static func modelActionHint(_ state: ModelRowState) -> String {
-        if state.isSelected { return "Active model" }
-        if state.isDownloaded { return "Click to select" }
+        if state.isSelected { return "Active model · right-click to delete" }
+        if state.isDownloaded { return "Click to select · right-click to delete" }
         return state.isDownloading ? "Downloading…" : "Click to download"
     }
 

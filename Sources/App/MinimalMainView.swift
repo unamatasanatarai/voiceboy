@@ -1,60 +1,6 @@
 import SwiftUI
 import AppKit
 
-// MARK: - Instant Minimalist Hover Popup
-
-private struct HoverTipData: Equatable {
-    let id: String
-    let text: String
-    let anchor: Anchor<CGRect>
-    
-    static func == (lhs: HoverTipData, rhs: HoverTipData) -> Bool {
-        lhs.id == rhs.id && lhs.text == rhs.text
-    }
-}
-
-private struct HoverTipKey: PreferenceKey {
-    static var defaultValue: HoverTipData? = nil
-    static func reduce(value: inout HoverTipData?, nextValue: () -> HoverTipData?) {
-        // Keep the innermost hovered child's tooltip instead of letting outer row containers overwrite it
-        MainViewPresentation.keepFirst(&value, nextValue)
-    }
-}
-
-private struct HoverPopupModifier: ViewModifier {
-    let id: String
-    let text: String
-    @State private var isHovered = false
-    
-    func body(content: Content) -> some View {
-        content
-            .help(text)
-            .onHover { hovering in
-                withAnimation(.easeOut(duration: 0.10)) {
-                    isHovered = hovering
-                }
-            }
-            .anchorPreference(key: HoverTipKey.self, value: .bounds) { anchor in
-                MainViewPresentation.hoverTip(isHovered: isHovered, text: text) {
-                    HoverTipData(id: id, text: text, anchor: anchor)
-                }
-            }
-    }
-}
-
-/// Bounds of the language cell, so the custom language picker can drop down right below it.
-private struct LanguageCellAnchorKey: PreferenceKey {
-    static var defaultValue: Anchor<CGRect>? = nil
-    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
-        value = value ?? nextValue()
-    }
-}
-
-private extension View {
-    func hoverPopup(_ text: String, id: String? = nil) -> some View {
-        modifier(HoverPopupModifier(id: id ?? text, text: text))
-    }
-}
 
 // MARK: - Main Minimalist Window
 
@@ -84,7 +30,7 @@ public struct MinimalMainView: View {
                     Divider()
                         .background(MinimalMainView.dividerColor)
                     
-                    modelsVerticalControl
+                    ModelListView()
                 }
                 .padding(.horizontal, 14)
                 .padding(.top, 12)
@@ -96,7 +42,7 @@ public struct MinimalMainView: View {
                     .background(MinimalMainView.dividerColor)
                     .padding(.horizontal, 14)
                 
-                footerBar
+                MainFooterView()
                     .padding(.horizontal, 14)
                     .padding(.vertical, 9)
             }
@@ -112,7 +58,7 @@ public struct MinimalMainView: View {
         .overlayPreferenceValue(HoverTipKey.self) { tip in
             GeometryReader { geo in
                 if let tip = MainViewPresentation.gate(tip, when: !showLanguagePicker) {
-                    hoverTipOverlay(for: tip, in: geo)
+                    HoverTipOverlay(tip: tip, geo: geo)
                 }
             }
             .allowsHitTesting(false)
@@ -316,269 +262,7 @@ public struct MinimalMainView: View {
         }
     }
     
-    // MARK: - Compact Models Card (all 8 models visible without scrolling)
-    
-    private var modelsVerticalControl: some View {
-        let models = ModelCatalog.knownModels
-        return ScrollView(.vertical, showsIndicators: false) {
-            VStack(spacing: 0) {
-                ForEach(0..<models.count, id: \.self) { index in
-                    let model = models[index]
-                    let state = rowState(for: model)
-
-                    modelRow(model: model, state: state)
-
-                    if index < models.count - 1 {
-                        modelDivider(isSelected: state.isSelected, next: models[index + 1])
-                    }
-                }
-            }
-        }
-        .frame(height: 303)
-        .background(MinimalMainView.bgInactive)
-        .clipShape(RoundedRectangle(cornerRadius: 7))
-    }
-
-    private func rowState(for model: ModelInfo) -> ModelRowState {
-        let isDownloaded = downloadManager.isModelDownloaded(model.filename)
-        return ModelRowState(
-            isDownloaded: isDownloaded,
-            isDownloading: downloadManager.isDownloading(model.filename),
-            isSelected: MainViewPresentation.isRowSelected(
-                selectedModel: appState.selectedModel,
-                filename: model.filename,
-                isDownloaded: isDownloaded
-            ),
-            progress: downloadManager.downloadProgress[model.filename] ?? 0.0
-        )
-    }
-
-    private func modelDivider(isSelected: Bool, next nextModel: ModelInfo) -> some View {
-        let isNextSelected = rowState(for: nextModel).isSelected
-        return Rectangle()
-            .fill(MinimalMainView.dividerColor)
-            .frame(height: 1)
-            .opacity(MainViewPresentation.dividerOpacity(isSelected: isSelected, isNextSelected: isNextSelected))
-    }
-
-    private func modelRow(model: ModelInfo, state: ModelRowState) -> some View {
-        let kind = MainViewPresentation.modelKind(
-            engine: model.engine,
-            filename: model.filename,
-            languageName: appState.currentLanguage.name
-        )
-        let actionHint = MainViewPresentation.modelActionHint(state)
-        let isSelected = state.isSelected
-
-        return Button(action: { handleModelTap(model, state: state) }) {
-            HStack(spacing: 9) {
-                Image(systemName: kind.icon)
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundColor(MainViewPresentation.foreground(highlighted: isSelected))
-                    .frame(width: 15)
-
-                Text(model.displayName)
-                    .font(.system(size: 12, weight: MainViewPresentation.weight(selected: isSelected)))
-                    .foregroundColor(MainViewPresentation.foreground(highlighted: isSelected))
-                    .lineLimit(1)
-
-                Text(compactSpecs(model.parameterCount))
-                    .font(.system(size: 10, design: .monospaced))
-                    .foregroundColor(MinimalMainView.textGray.opacity(MainViewPresentation.specsOpacity(selected: isSelected)))
-                    .lineLimit(1)
-
-                Spacer(minLength: 4)
-
-                modelTrailingIndicator(model: model, state: state)
-            }
-            .padding(.horizontal, 12)
-            .frame(maxWidth: .infinity)
-            .frame(height: 37)
-            .background(MainViewPresentation.background(active: isSelected))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .hoverPopup("\(kind.hint) · \(model.bestFor) (\(actionHint))", id: "model-\(model.filename)")
-    }
-
-    private func handleModelTap(_ model: ModelInfo, state: ModelRowState) {
-        MainViewPresentation.performModelTap(
-            state,
-            select: {
-                withAnimation(.easeInOut(duration: 0.15)) {
-                    appState.selectedModel = model.filename
-                    appState.statusMessage = "Switched to \(model.displayName)"
-                }
-            },
-            download: { downloadManager.startDownload(model: model) }
-        )
-    }
-
-    @ViewBuilder
-    private func modelTrailingIndicator(model: ModelInfo, state: ModelRowState) -> some View {
-        if state.isDownloaded {
-            downloadedIndicator(isSelected: state.isSelected)
-        } else {
-            notDownloadedIndicator(model: model, state: state)
-        }
-    }
-
-    @ViewBuilder
-    private func downloadedIndicator(isSelected: Bool) -> some View {
-        if isSelected {
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 12.5))
-                .foregroundColor(MinimalMainView.textBright)
-        } else {
-            Circle()
-                .stroke(MinimalMainView.textGray.opacity(0.40), lineWidth: 1)
-                .frame(width: 9, height: 9)
-        }
-    }
-
-    @ViewBuilder
-    private func notDownloadedIndicator(model: ModelInfo, state: ModelRowState) -> some View {
-        if state.isDownloading {
-            HStack(spacing: 6) {
-                ProgressView()
-                    .scaleEffect(0.45)
-                    .frame(width: 12, height: 12)
-                Text(MainViewPresentation.progressLabel(state.progress))
-                    .font(.system(size: 10, design: .monospaced))
-                    .foregroundColor(MinimalMainView.textGray)
-                Button(action: {
-                    downloadManager.cancelDownload(filename: model.filename)
-                }) {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 12.5))
-                        .foregroundColor(MinimalMainView.textGray)
-                }
-                .buttonStyle(.plain)
-                .hoverPopup("Cancel download", id: "cancel-\(model.filename)")
-            }
-        } else {
-            Image(systemName: "arrow.down.circle")
-                .font(.system(size: 13))
-                .foregroundColor(MinimalMainView.textGray)
-        }
-    }
-
-    // MARK: - Minimalist 1-Line Footer
-
-    private var footerBar: some View {
-        HStack(spacing: 8) {
-            if let errorMsg = MainViewPresentation.visibleError(downloadManager.lastError) {
-                downloadErrorView(errorMsg)
-            } else {
-                footerStatusView
-            }
-
-            Spacer(minLength: 6)
-
-            Button(action: { downloadManager.openModelsDirectory() }) {
-                HStack(spacing: 3) {
-                    Text("Models")
-                        .font(.system(size: 9.5, weight: .medium))
-                    Image(systemName: "arrow.up.right")
-                        .font(.system(size: 8, weight: .semibold))
-                }
-                .foregroundColor(MinimalMainView.textGray)
-            }
-            .buttonStyle(.plain)
-            .hoverPopup("Open models folder: \(abbreviatedPath(downloadManager.modelsDirectory.path))", id: "models-folder")
-
-            Link(destination: URL(string: "https://keyboard.futo.tech/voice-input-models")!) {
-                HStack(spacing: 3) {
-                    Text("FUTO")
-                        .font(.system(size: 9.5, weight: .medium))
-                    Image(systemName: "arrow.up.right")
-                        .font(.system(size: 8, weight: .semibold))
-                }
-                .foregroundColor(MinimalMainView.textGray)
-            }
-            .hoverPopup("Speech models lifted from FUTO (keyboard.futo.tech)", id: "futo-link")
-        }
-        .frame(height: 18)
-    }
-
-    private func downloadErrorView(_ errorMsg: String) -> some View {
-        HStack(spacing: 5) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: 10.5))
-                .foregroundColor(MinimalMainView.textBright)
-            Text(errorMsg)
-                .font(.system(size: 10))
-                .foregroundColor(MinimalMainView.textGray)
-                .lineLimit(1)
-            Button(action: { downloadManager.lastError = nil }) {
-                Image(systemName: "xmark")
-                    .font(.system(size: 9, weight: .semibold))
-                    .foregroundColor(MinimalMainView.textGray)
-            }
-            .buttonStyle(.plain)
-            .hoverPopup("Dismiss error", id: "dismiss-dl-err")
-        }
-        .hoverPopup(errorMsg, id: "dl-err-msg")
-    }
-
-    /// Recordings-folder buttons (when saving audio) followed by the status message; laid out by the footer's HStack.
-    @ViewBuilder
-    private var footerStatusView: some View {
-        if appState.saveRecordingsToDisk {
-            HStack(spacing: 7) {
-                Button(action: { appState.changeRecordingsDirectory() }) {
-                    Image(systemName: "folder")
-                        .font(.system(size: 11))
-                        .foregroundColor(MinimalMainView.textGray)
-                }
-                .buttonStyle(.plain)
-                .hoverPopup("Recordings folder: \(abbreviatedPath(appState.recordingsDirectory.path)) — click to change", id: "rec-folder")
-
-                Button(action: { appState.openRecordingsDirectory() }) {
-                    Image(systemName: "arrow.up.right.square")
-                        .font(.system(size: 11))
-                        .foregroundColor(MinimalMainView.textGray)
-                }
-                .buttonStyle(.plain)
-                .hoverPopup("Open recordings folder in Finder", id: "rec-finder")
-            }
-        }
-
-        Text(appState.statusMessage)
-            .font(.system(size: 10))
-            .foregroundColor(MinimalMainView.textGray)
-            .lineLimit(1)
-    }
     // MARK: - Helpers & Overlays
-    
-    @ViewBuilder
-    private func hoverTipOverlay(for tip: HoverTipData, in geo: GeometryProxy) -> some View {
-        let rect = geo[tip.anchor]
-        let placeBelow = rect.minY < 56
-        let anchorY = placeBelow ? rect.maxY + 20 : max(20, rect.minY - 22)
-        let clampedX = min(max(rect.midX, 136), geo.size.width - 136)
-        
-        Text(tip.text)
-            .font(.system(size: 10.5, weight: .medium))
-            .foregroundColor(MinimalMainView.textBright)
-            .multilineTextAlignment(.center)
-            .lineLimit(2)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 9)
-            .padding(.vertical, 5)
-            .frame(maxWidth: 260)
-            .background(
-                RoundedRectangle(cornerRadius: 6)
-                    .fill(MinimalMainView.bgActive)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 6)
-                    .stroke(MinimalMainView.dividerColor, lineWidth: 1)
-            )
-            .shadow(color: Color.black.opacity(0.45), radius: 6, x: 0, y: 2)
-            .position(x: clampedX, y: anchorY)
-            .transition(.opacity)
-    }
     
     private var quitToastView: some View {
         Text("Press ⌘Q again to quit")
@@ -596,76 +280,7 @@ public struct MinimalMainView: View {
             ?? appState.selectedModel
     }
     
-    private func compactSpecs(_ raw: String) -> String {
-        MainViewPresentation.compactSpecs(raw)
-    }
-    
     private func abbreviatedPath(_ path: String) -> String {
         MainViewPresentation.abbreviatedPath(path)
-    }
-}
-
-// MARK: - Segmented Icon Toggle Cell
-
-private struct SegmentedIconToggle: View {
-    let systemName: String
-    let activeSystemName: String
-    @Binding var isOn: Bool
-    let hoverText: String
-    let id: String
-    
-    var body: some View {
-        Button(action: {
-            withAnimation(.easeInOut(duration: 0.15)) {
-                isOn.toggle()
-            }
-        }) {
-            Image(systemName: MainViewPresentation.toggleIcon(isOn: isOn, on: activeSystemName, off: systemName))
-                .font(.system(size: 13, weight: .medium))
-                .foregroundColor(MainViewPresentation.foreground(highlighted: isOn))
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(MainViewPresentation.background(active: isOn))
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .focusable(false)
-        .hoverPopup(hoverText, id: id)
-    }
-}
-
-// MARK: - Language Picker Row
-
-private struct LanguagePickerRow: View {
-    let language: TranscriptionLanguage
-    let isSelected: Bool
-    let action: () -> Void
-    @State private var isHovered = false
-
-    var body: some View {
-        let highlighted = MainViewPresentation.either(isSelected, isHovered)
-        return Button(action: action) {
-            HStack(spacing: 10) {
-                Text(language.shortLabel)
-                    .font(.system(size: 10.5, weight: .semibold, design: .monospaced))
-                    .foregroundColor(MainViewPresentation.foreground(highlighted: isSelected))
-                    .frame(width: 20, alignment: .leading)
-                Text(language.name)
-                    .font(.system(size: 12.5, weight: MainViewPresentation.weight(selected: isSelected)))
-                    .foregroundColor(MainViewPresentation.foreground(highlighted: highlighted))
-                Spacer(minLength: 0)
-                if isSelected {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: 13))
-                        .foregroundColor(MinimalMainView.textBright)
-                }
-            }
-            .padding(.horizontal, 12)
-            .frame(height: 34)
-            .background(MainViewPresentation.background(active: highlighted))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .focusable(false)
-        .onHover { isHovered = $0 }
     }
 }

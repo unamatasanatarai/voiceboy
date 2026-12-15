@@ -71,6 +71,7 @@ extension VoiceBoyTests {
         testDownloadsRedirectProgressAndCompletion()
         testDownloadsBundleFlow()
         testDownloadsBundleFailures()
+        testModelRemoval()
         testSingleInstanceLock()
         testAppDelegateDecisions()
     }

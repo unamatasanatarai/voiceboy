@@ -3,7 +3,7 @@
 # Usage: scripts/coverage.sh [--check]   (--check: fail unless every function is covered)
 #        make coverage
 # Output (build/coverage/):
-#   export.json    llvm-cov export, input for tools/crap/crap.py
+#   export.json    llvm-cov export, input for the global `crap` CLI and tools/mutation
 #   report.txt     per-file coverage table
 #   uncovered.txt  functions and closures never called
 # Exits non-zero when the tests fail, but only after all report files are written.

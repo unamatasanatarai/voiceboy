@@ -2,6 +2,9 @@
 """
 CRAP (Change Risk Anti-Patterns) score analyzer for VoiceBoy.
 
+The CRAP gate itself now runs through the global `crap` CLI (.crap.toml); this module stays because
+tools/size, tools/mutation and tools/hotspots import its Swift lexer and complexity counter.
+
   CRAP(m) = comp(m)^2 * (1 - cov(m))^3 + comp(m)
 
 comp(m): cyclomatic complexity of m, counted from Swift tokens (see `complexity_of_tokens`).

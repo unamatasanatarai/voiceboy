@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Quality gates for a finished task: run once before merging a branch into master, not on every commit.
 #   size      file/type/function size and cohesion did not get worse          (instant)
-#   crap      no new complex-and-untested function; refreshes coverage        (~2 min)
+#   crap      no new complex-and-untested function; refreshes coverage        (~1.5 min)
+#             (global `crap` CLI, settings in .crap.toml, baseline in .crap/baseline.json)
 #   mutation  the tests catch deliberate bugs in the lines this branch changed (~30 s per mutant)
 #   memsoak   only when audio/transcription code changed: memory stays flat   (~1.5 min)
 # Every gate runs even when an earlier one fails, so one pass reports everything; exits 1 if any failed.
@@ -65,7 +66,7 @@ if [[ -z "$changed" ]]; then
 fi
 
 # Files that define what "passing" means.
-gate_re='^(tools/[^/]+/baseline[^/]*|tools/crap/(crap\.py|run\.sh)|tools/size/size\.py|tools/mutation/mutate\.py|tools/memsoak/|scripts/(check|coverage)\.sh|Makefile|CLAUDE\.md)'
+gate_re='^(tools/[^/]+/baseline[^/]*|tools/crap/crap\.py|\.crap\.toml|\.crap/baseline\.json|tools/size/size\.py|tools/mutation/mutate\.py|tools/memsoak/|scripts/(check|coverage)\.sh|Makefile|CLAUDE\.md)'
 gate_changes="$(grep -E "$gate_re" <<<"$changed" || true)"
 gate_files() {
     [[ -z "$gate_changes" ]] && return 0
@@ -81,7 +82,7 @@ gate_files() {
 gate "gate files" gate_files
 gate "size" make --no-print-directory size
 # crap runs the instrumented test suite, which also leaves fresh coverage for mutation to use.
-gate "crap" make --no-print-directory crap
+gate "crap" crap check --recompute
 gate "mutation" python3 tools/mutation/mutate.py --base "$base"
 
 if grep -Eq "$audio_re" <<<"$changed"; then

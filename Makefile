@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help build run kill test check coverage crap crap-baseline mutation hotspots size size-baseline memsoak dmg release revoke clean
+.PHONY: help build run kill test check coverage mutation hotspots size size-baseline memsoak dmg release revoke clean
 
 APP_NAME  ?= $(shell bash -c 'source ./scripts/config.sh && echo "$$APP_NAME"')
 BUNDLE_ID ?= $(shell bash -c 'source ./scripts/config.sh && echo "$$BUNDLE_ID"')
@@ -31,22 +31,13 @@ kill:
 test:
 	@./scripts/test.sh
 
-## check: Quality gates for a finished task (size, crap, mutation vs master; memsoak if audio code changed)
+## check: Quality gates for a finished task (size, global `crap check`, mutation vs master; memsoak if audio code changed)
 check:
 	@./scripts/check.sh $(if $(BASE),--base $(BASE))
 
 ## coverage: Run the Swift tests with code coverage (report in build/coverage/)
 coverage:
 	@./scripts/coverage.sh
-
-## crap: CRAP risk scores; fails on functions over the threshold that are new or worse than the baseline
-crap:
-	@python3 tools/crap/test_crap.py
-	@./tools/crap/run.sh --recompute
-
-## crap-baseline: Accept the current CRAP scores as the new baseline (tools/crap/baseline.*)
-crap-baseline:
-	@./tools/crap/run.sh --recompute --baseline
 
 ## mutation: Mutation-test the Swift lines changed vs master (MUTATION_ARGS="--files X.swift" / "--all")
 mutation:

@@ -185,9 +185,15 @@ make test
 | `make kill` | Stops all active VoiceBoy processes. |
 | `make test` | Runs the automated verification test suite. |
 | `make dmg` | Packages the application into a styled macOS `.dmg` with custom background art. |
-| `make release <version>` | Bumps version, runs tests, creates styled DMG, and tags release. |
 | `make revoke` | Resets TCC permissions and clears macOS LaunchServices caches for clean testing. |
 | `make clean` | Removes build outputs and temporary compiler caches. |
+
+Two global CLIs cover the rest:
+
+| Command | Description |
+| :--- | :--- |
+| `crap check --recompute` | Runs the instrumented tests and fails on new or worse complex-and-untested functions (settings in `.crap.toml`). |
+| `ggrel <version>` | Generates release notes, bumps `VERSION`, runs tests, builds the DMG, tags and publishes (config in `.git-release.sh`). |
 
 ---
 

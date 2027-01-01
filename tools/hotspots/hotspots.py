@@ -4,17 +4,17 @@ Churn × complexity hotspots for VoiceBoy's Swift sources.
 
 Bugs collect where complicated code keeps changing. Complexity alone flags code that may be stable and
 fine; churn alone flags simple config that changes a lot. Their product points at the code where the next
-change is most likely to break something, which is where tests and mutation testing pay off most.
+change is most likely to break something, which is where tests pay off most.
 
   file hotspot      = commits touching the file × its cyclomatic complexity (all decision points + 1)
   function hotspot  = commits touching the function (`git log -L`) × its cyclomatic complexity
 
 Churn counts commits in the window given by --since (default: the whole history). Uncommitted changes
-are not counted. This is a ranking for deciding where to look and what to mutation-test first, not a
+are not counted. This is a ranking for deciding where to look and what to test first, not a
 pass/fail gate, so it always exits 0.
 
 `--files-only N` prints just the top N file paths, one per line, for feeding other tools:
-  python3 tools/mutation/mutate.py --files $(python3 tools/hotspots/hotspots.py --files-only 3)
+  python3 tools/hotspots/hotspots.py --files-only 3
 """
 
 import argparse

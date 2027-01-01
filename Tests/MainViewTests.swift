@@ -13,6 +13,7 @@ extension VoiceBoyTests {
         testMainViewModelRows()
         testMainViewFooterAndPicker()
         testStatusBarClickRouting()
+        testStatusBarToolTip()
         testStatusBarIconLoading()
     }
 
@@ -140,6 +141,18 @@ extension VoiceBoyTests {
 
         let menu = StatusBarController.shared.buildContextMenu()
         assert(menu.items.map(\.title) == ["Open VoiceBoy", "", "Quit VoiceBoy"], "context menu lists open, separator, quit")
+    }
+
+    static func testStatusBarToolTip() {
+        typealias S = StatusBarController
+        assert(S.toolTip(model: "voice-input-multilingual-244.bin", languageCode: "pl")
+               == "VoiceBoy\nModel: Multilingual-244\nLanguage: Polish", "multilingual model shows its name and the chosen language")
+        assert(S.toolTip(model: "voice-input-multilingual-74.bin", languageCode: "en")
+               == "VoiceBoy\nModel: Multilingual-74\nLanguage: English", "English chosen on a multilingual model")
+        assert(S.toolTip(model: "asr4all-s", languageCode: "pl")
+               == "VoiceBoy\nModel: ASR4ALL Small (English)\nLanguage: English", "English-only model ignores the language setting")
+        assert(S.toolTip(model: "custom.bin", languageCode: "xx")
+               == "VoiceBoy\nModel: custom.bin\nLanguage: English", "unknown model shows its filename; unknown language falls back to the first")
     }
 
     static func testStatusBarIconLoading() {

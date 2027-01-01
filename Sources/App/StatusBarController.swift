@@ -23,7 +23,6 @@ public class StatusBarController: NSObject, NSMenuDelegate {
         statusItem = item
         guard let button = item.button else { return }
         
-        button.toolTip = "VoiceBoy — Live Dictation"
         updateIcon(isRecording: AppState.shared.isRecording)
         
         button.target = self
@@ -37,6 +36,25 @@ public class StatusBarController: NSObject, NSMenuDelegate {
                 self?.updateIcon(isRecording: recording)
             }
             .store(in: &cancellables)
+        
+        // Keep the hover tooltip in step with the selected model and language
+        AppState.shared.$selectedModel
+            .combineLatest(AppState.shared.$transcriptionLanguage)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak button] model, language in
+                button?.toolTip = Self.toolTip(model: model, languageCode: language)
+            }
+            .store(in: &cancellables)
+    }
+    
+    /// Hover text: app name, the selected model, and the language it transcribes.
+    /// English-only models ignore the language setting, so they always show English.
+    static func toolTip(model: String, languageCode: String) -> String {
+        let modelName = ModelCatalog.knownModels.first(where: { $0.filename == model })?.displayName ?? model
+        let language = ModelCatalog.isEnglishOnlyModel(model)
+            ? "English"
+            : (AppState.supportedLanguages.first(where: { $0.code == languageCode }) ?? AppState.supportedLanguages[0]).name
+        return "VoiceBoy\nModel: \(modelName)\nLanguage: \(language)"
     }
     
     /// Right-click (or control-click) opens the context menu; anything else, or no event at all, opens the window.
